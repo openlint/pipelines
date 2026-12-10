@@ -5,7 +5,7 @@ What a good API-linting pipeline looks like, drawn from the [census](../research
 | Practice | Why | Seen in the census |
 |---|---|---|
 | Lint on `pull_request`, plus `push` for a baseline | A third of pipelines lint only after the merge | 67% lint on pull requests |
-| Path-filter to the API descriptions **and the ruleset** | Don't re-lint on unrelated changes; do re-lint when the rules change | 22% path-filter |
+| Path-filter to the API descriptions **and the ruleset**, in a workflow of its own | Don't re-lint on unrelated changes; do re-lint when the rules change. A `paths:` filter skips the whole workflow, and a skipped workflow doesn't report at all, so a required status check in it would leave pull requests waiting forever. Put the lint in its own workflow before filtering it, or filter inside the job instead (for example with a changed-files step). | 22% path-filter |
 | Own a ruleset, ideally a shared organization one | Defaults alone aren't governance | 63% use defaults only; 8 use a remote shared ruleset (Italy's `api-oas-checker` is the model) |
 | Pin the linter and action versions (by SHA for actions) | Governance tooling is supply chain too | 14 of 215 `spectral-action` users pin by SHA |
 | Fail on a chosen severity; no `continue-on-error` | Advisory runs don't gate anything | 13% advisory only |
