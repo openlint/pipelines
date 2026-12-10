@@ -1,0 +1,1289 @@
+# SPDX-FileCopyrightText: SUSE LLC
+# SPDX-License-Identifier: Apache-2.0
+
+name: Continuous Integration
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "VERSION"
+      - "CHANGELOG.md"
+  pull_request:
+    types: [opened, synchronize, labeled]
+    paths-ignore:
+      - "VERSION"
+  workflow_dispatch:
+  workflow_call:
+  repository_dispatch:
+    types: [start-ci, deploy-demo]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  MIX_ENV: test
+  ELIXIR_BC: "1.15.7-otp-26"
+  ERLANG_BC: "26.2.1"
+  NODEJS_BC: "20.20.0"
+  OPENAPI_DIFF_VERSION: "2.1.7" # https://github.com/OpenAPITools/openapi-diff/releases
+  PHOTOFINISH_VERSION: "v1.4.2" # https://github.com/trento-project/photofinish/releases
+  K3S_VERSION: "v1.36.1+k3s1" # https://hub.docker.com/r/rancher/k3s/tags
+  CERT_MANAGER_VERSION: "v1.20.2" # https://github.com/cert-manager/cert-manager/releases
+  HELM_VERSION: "v4.2.0" # https://github.com/helm/helm/releases
+  POSTGRESQL_VERSION: "17" # (major version) https://registry.suse.com/repositories/suse-postgres17?tag=17.5
+
+jobs:
+  # job to detect changed paths
+  # If not a PR, all jobs will run
+  # Otherwise, only jobs that are impacted from changed paths will run
+  detect-changes:
+    runs-on: ubuntu-24.04
+    outputs:
+      elixir-changed: ${{ steps.set-outputs.outputs.elixir-changed }}
+      assets-changed: ${{ steps.set-outputs.outputs.assets-changed }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          fetch-depth: 0
+
+      - name: Check if running against a pull request
+        id: check-pr
+        run: |
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            echo "running-on-pr=true" >> $GITHUB_OUTPUT
+          else
+            echo "running-on-pr=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Detect file changes
+        uses: dorny/paths-filter@fbd0ab8f3e69293af611ebaee6363fc25e6d187d # v4
+        id: filter
+        if: steps.check-pr.outputs.running-on-pr == 'true'
+        with:
+          filters: |
+            # files that always trigger all jobs
+            all:
+              - '.tool-versions'
+              - '.github/**'
+            # files that only trigger elixir jobs
+            elixir:
+              - '*.ex'
+              - '*.exs'
+              - 'lib/**'
+              - 'config/**'
+              - 'mix.lock'
+              - 'test/fixtures/**'
+              - 'test/**/*.ex'
+              - 'test/**/*.exs'
+              - 'priv/repo/migrations/**'
+            # files that only trigger assets jobs
+            assets:
+              - 'assets/**'
+              - 'priv/static/**'
+
+      - name: Set final outputs
+        id: set-outputs
+        run: |
+          if [[ "${{ steps.check-pr.outputs.running-on-pr }}" == "false" ]]; then
+            echo "Not on a PR, running all jobs"
+            echo "elixir-changed=true" >> $GITHUB_OUTPUT
+            echo "assets-changed=true" >> $GITHUB_OUTPUT
+          elif [[ "${{ steps.filter.outputs.all }}" == "true" ]]; then
+            echo "It's a PR with changes in critical files, running all jobs"
+            echo "elixir-changed=true" >> $GITHUB_OUTPUT
+            echo "assets-changed=true" >> $GITHUB_OUTPUT
+          else
+            echo "It's a PR, we can run tests selectively"
+            echo "elixir-changed=${{ steps.filter.outputs.elixir || 'false' }}" >> $GITHUB_OUTPUT
+            echo "assets-changed=${{ steps.filter.outputs.assets || 'false' }}" >> $GITHUB_OUTPUT
+          fi
+
+  setup-matrix-env:
+    runs-on: ubuntu-24.04
+    needs: [detect-changes]
+    outputs:
+      ELIXIR_DEV: ${{ env.ELIXIR_VERSION }}
+      ERLANG_DEV: ${{ env.ERLANG_VERSION }}
+      NODEJS_DEV: ${{ env.NODEJS_VERSION }}
+      ELIXIR_BC: ${{ env.ELIXIR_BC }}
+      ERLANG_BC: ${{ env.ERLANG_BC }}
+      NODEJS_BC: ${{ env.NODEJS_BC }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+      - name: gather versions
+        uses: endorama/asdf-parse-tool-versions@e60863920ff5af9bf1c794ffbaaef91384b07eed # v1.6.0
+      - name: Compute matrix
+        run: |
+          echo "ELIXIR_DEV=${{ env.ELIXIR_VERSION }}" >> $GITHUB_OUTPUT
+          echo "ERLANG_DEV=${{ env.ERLANG_VERSION }}" >> $GITHUB_OUTPUT
+          echo "NODEJS_DEV=${{ env.NODEJS_VERSION }}" >> $GITHUB_OUTPUT
+          echo "ELIXIR_BC=${{ env.ELIXIR_BC }}" >> $GITHUB_OUTPUT
+          echo "ERLANG_BC=${{ env.ERLANG_BC }}" >> $GITHUB_OUTPUT
+          echo "NODEJS_BC=${{ env.NODEJS_BC }}" >> $GITHUB_OUTPUT
+
+  elixir-deps:
+    name: Elixir ${{ matrix.mix_env }} dependencies (Elixir ${{ matrix.elixir }})
+    needs: [setup-matrix-env, detect-changes]
+    if: needs.detect-changes.outputs.elixir-changed == 'true' || always()
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        include:
+          - mix_env: dev
+            elixir: ${{ needs.setup-matrix-env.outputs.ELIXIR_BC }}
+            otp: ${{ needs.setup-matrix-env.outputs.ERLANG_BC }}
+          - mix_env: dev
+            elixir: ${{ needs.setup-matrix-env.outputs.ELIXIR_DEV }}
+            otp: ${{ needs.setup-matrix-env.outputs.ERLANG_DEV }}
+          - mix_env: test
+            elixir: ${{ needs.setup-matrix-env.outputs.ELIXIR_BC }}
+            otp: ${{ needs.setup-matrix-env.outputs.ERLANG_BC }}
+          - mix_env: test
+            elixir: ${{ needs.setup-matrix-env.outputs.ELIXIR_DEV }}
+            otp: ${{ needs.setup-matrix-env.outputs.ERLANG_DEV }}
+          - mix_env: prod
+            elixir: ${{ needs.setup-matrix-env.outputs.ELIXIR_BC }}
+            otp: ${{ needs.setup-matrix-env.outputs.ERLANG_BC }}
+          - mix_env: prod
+            elixir: ${{ needs.setup-matrix-env.outputs.ELIXIR_DEV }}
+            otp: ${{ needs.setup-matrix-env.outputs.ERLANG_DEV }}
+    env:
+      MIX_ENV: ${{ matrix.mix_env }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          fetch-depth: 0
+      - name: Setup
+        id: setup-elixir
+        uses: erlef/setup-beam@fc68ffb90438ef2936bbb3251622353b3dcb2f93 # v1
+        with:
+          otp-version: ${{ matrix.otp }}
+          elixir-version: ${{ matrix.elixir }}
+      - name: Retrieve Elixir Cached Dependencies
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5
+        id: mix-cache
+        with:
+          path: |
+            deps
+            _build/${{ env.MIX_ENV }}
+            priv/plts
+          key: erlang-${{ matrix.otp }}-elixir-${{ matrix.elixir }}-${{ hashFiles('mix.lock') }}-${{ env.MIX_ENV }}
+      - name: Install Dependencies
+        if: steps.mix-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p priv/plts
+          mix local.rebar --force
+          mix local.hex --force
+          mix deps.get
+          mix deps.compile --warnings-as-errors
+      - name: Build Dialyzer PLT
+        if: steps.mix-cache.outputs.cache-hit != 'true' && matrix.mix_env != 'prod'
+        run: mix dialyzer --plt
+
+  npm-deps:
+    name: Npm dependencies
+    needs: [setup-matrix-env, detect-changes]
+    if: needs.detect-changes.outputs.assets-changed == 'true' || always()
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        include:
+          - nodejs: ${{ needs.setup-matrix-env.outputs.NODEJS_BC }}
+          - nodejs: ${{ needs.setup-matrix-env.outputs.NODEJS_DEV }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          fetch-depth: 0
+      - name: Setup Node
+        id: setup-node
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
+        with:
+          node-version: ${{ matrix.nodejs }}
+      - name: Retrieve NPM Cached Dependencies
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5
+        id: npm-cache
+        with:
+          path: |
+            assets/node_modules
+          key: nodejs-${{ steps.setup-node.outputs.node-version }}-${{ hashFiles('assets/package-lock.json') }}
+      - name: Install NPM dependencies
+        if: steps.npm-cache.outputs.cache-hit != 'true'
+        run: cd assets && npm ci
+
+  codespell:
+    name: Check common misspellings
+    needs: [detect-changes]
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          fetch-depth: 0
+      - name: Install codespell
+        run: |
+          sudo apt-get install -y git python3 python3-pip
+          python3 -m pip install codespell
+      - name: codespell
+        run: codespell -S priv*,*package*json,deps*,*node_modules*,*svg,*.git,*.app -L enque,daa,afterall,statics
+
+  license-headers:
+    name: Ensure license headers are present and correct
+    needs: [detect-changes]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          fetch-depth: 0
+      - name: Check license Headers
+        uses: apache/skywalking-eyes/header@61275cc80d0798a405cb070f7d3a8aaf7cf2c2c1 # v0.8.0
+
+  generate-docs:
+    name: Generate project documentation
+    needs: [setup-matrix-env, detect-changes]
+    runs-on: ubuntu-24.04
+    if: github.event_name == 'push' && github.ref_name == 'main'
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+      - name: Set up Elixir
+        id: setup-elixir
+        uses: erlef/setup-beam@fc68ffb90438ef2936bbb3251622353b3dcb2f93 # v1
+        with:
+          otp-version: ${{ needs.setup-matrix-env.outputs.ERLANG_DEV }}
+          elixir-version: ${{ needs.setup-matrix-env.outputs.ELIXIR_DEV }}
+      - name: Retrieve Elixir Cached Dependencies
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5
+        id: mix-cache
+        with:
+          path: |
+            deps
+            _build/${{ env.MIX_ENV }}
+            priv/plts
+          key: erlang-${{ needs.setup-matrix-env.outputs.ERLANG_DEV }}-elixir-${{ needs.setup-matrix-env.outputs.ELIXIR_DEV }}-${{ hashFiles('mix.lock') }}-${{ env.MIX_ENV }}
+      - name: Build docs
+        uses: lee-dohm/generate-elixir-docs@a745603eef443621976df401f45aaff4d849056b # v1
+      - name: Generate openapi.json
+        run: mix openapi.spec.json --start-app=false --spec TrentoWeb.OpenApi.All.ApiSpec
+      - name: Generate Swagger UI
+        uses: Legion2/swagger-ui-action@eff65dc3f193f0a749872be82f74baa35be0797d # v1
+        with:
+          output: ./doc/swaggerui
+          spec-file: openapi.json
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish to Pages
+        uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./doc
+          keep_files: true
+
+  static-code-analysis-js:
+    name: Static Code Analysis JS
+    needs: [setup-matrix-env, npm-deps, detect-changes]
+    if: needs.detect-changes.outputs.assets-changed == 'true'
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        include:
+          - nodejs: ${{ needs.setup-matrix-env.outputs.NODEJS_BC }}
+          - nodejs: ${{ needs.setup-matrix-env.outputs.NODEJS_DEV }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          fetch-depth: 0
+      - name: Setup Node
+        id: setup-node
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
+        with:
+          node-version: ${{ matrix.nodejs }}
+      - name: Retrieve NPM Cached Dependencies
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5
+        id: npm-cache
+        with:
+          path: |
+            assets/node_modules
+          key: nodejs-${{ steps.setup-node.outputs.node-version }}-${{ hashFiles('assets/package-lock.json') }}
+      - name: Run Eslint
+        run: cd assets && npm run lint
+      - name: Check JS Code Format
+        run: cd assets && npm run format:check
+
+  static-code-analysis-elixir:
+    name: Static Code Analysis Elixir (Elixir ${{ matrix.elixir }})
+    needs: [setup-matrix-env, elixir-deps, detect-changes]
+    if: needs.detect-changes.outputs.elixir-changed == 'true'
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        include:
+          - elixir: ${{ needs.setup-matrix-env.outputs.ELIXIR_BC }}
+            otp: ${{ needs.setup-matrix-env.outputs.ERLANG_BC }}
+          - elixir: ${{ needs.setup-matrix-env.outputs.ELIXIR_DEV }}
+            otp: ${{ needs.setup-matrix-env.outputs.ERLANG_DEV }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          fetch-depth: 0
+      - name: Setup
+        id: setup-elixir
+        uses: erlef/setup-beam@fc68ffb90438ef2936bbb3251622353b3dcb2f93 # v1
+        with:
+          otp-version: ${{ matrix.otp }}
+          elixir-version: ${{ matrix.elixir }}
+      - name: Retrieve Elixir Cached Dependencies
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5
+        id: mix-cache
+        with:
+          path: |
+            deps
+            _build/${{ env.MIX_ENV }}
+            priv/plts
+          key: erlang-${{ matrix.otp }}-elixir-${{ matrix.elixir }}-${{ hashFiles('mix.lock') }}-${{ env.MIX_ENV }}
+      - name: Check for unused dependencies
+        run: mix deps.unlock --check-unused
+      - name: Check Code Format
+        run: mix format --check-formatted
+      - name: Run Credo
+        run: mix credo
+      - name: Run Dialyzer
+        run: mix dialyzer
+
+  test-javascript:
+    name: Javascript tests
+    needs: [setup-matrix-env, npm-deps, detect-changes]
+    if: needs.detect-changes.outputs.assets-changed == 'true'
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        include:
+          - nodejs: ${{ needs.setup-matrix-env.outputs.NODEJS_BC }}
+          - nodejs: ${{ needs.setup-matrix-env.outputs.NODEJS_DEV }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          fetch-depth: 0
+      - name: Setup Node
+        id: setup-node
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
+        with:
+          node-version: ${{ matrix.nodejs }}
+      - name: Retrieve NPM Cached Dependencies
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5
+        id: npm-cache
+        with:
+          path: |
+            assets/node_modules
+          key: nodejs-${{ steps.setup-node.outputs.node-version }}-${{ hashFiles('assets/package-lock.json') }}
+      - name: Run JS tests
+        run: cd assets && npm test
+
+  test-elixir:
+    name: Elixir tests (Elixir ${{ matrix.elixir }})
+    needs: [setup-matrix-env, elixir-deps, detect-changes]
+    if: needs.detect-changes.outputs.elixir-changed == 'true'
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        include:
+          - elixir: ${{ needs.setup-matrix-env.outputs.ELIXIR_BC }}
+            otp: ${{ needs.setup-matrix-env.outputs.ERLANG_BC }}
+          - elixir: ${{ needs.setup-matrix-env.outputs.ELIXIR_DEV }}
+            otp: ${{ needs.setup-matrix-env.outputs.ERLANG_DEV }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          fetch-depth: 0
+      - name: Setup
+        id: setup-elixir
+        uses: erlef/setup-beam@fc68ffb90438ef2936bbb3251622353b3dcb2f93 # v1
+        with:
+          otp-version: ${{ matrix.otp }}
+          elixir-version: ${{ matrix.elixir }}
+      - name: Retrieve Elixir Cached Dependencies
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5
+        id: mix-cache
+        with:
+          path: |
+            deps
+            _build/${{ env.MIX_ENV }}
+            priv/plts
+          key: erlang-${{ matrix.otp }}-elixir-${{ matrix.elixir }}-${{ hashFiles('mix.lock') }}-${{ env.MIX_ENV }}
+      - name: Compile
+        run: mix compile --warnings-as-errors
+      - name: "Docker compose dependencies"
+        uses: isbang/compose-action@11beaa1c2dae4e8ed7b1665aa074723b6cecb0e4 # v3.0.0
+        with:
+          compose-file: "./docker-compose.yaml"
+          down-flags: "--volumes"
+      - name: Run test
+        env:
+          MIX_ENV: test
+        run: mix coveralls.json --warnings-as-errors --trace
+      - name: Upload coverage to Coveralls
+        continue-on-error: true
+        uses: coverallsapp/github-action@648a8eb78e6d50909eff900e4ec85cab4524a45b # v2
+        with:
+          file: cover/excoveralls.json
+          format: coveralls
+          parallel: true
+          flag-name: Elixir-${{ matrix.elixir }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+  coveralls-finish:
+    needs: [test-elixir]
+    if: needs.detect-changes.outputs.elixir-changed == 'true' || always()
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Coveralls Finished
+        uses: coverallsapp/github-action@648a8eb78e6d50909eff900e4ec85cab4524a45b # v2
+        with:
+          parallel-finished: true
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+  test-release:
+    name: Test release build (Elixir ${{ matrix.elixir }})
+    needs: [setup-matrix-env, elixir-deps, detect-changes]
+    if: needs.detect-changes.outputs.elixir-changed == 'true'
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        include:
+          - elixir: ${{ needs.setup-matrix-env.outputs.ELIXIR_BC }}
+            otp: ${{ needs.setup-matrix-env.outputs.ERLANG_BC }}
+          - elixir: ${{ needs.setup-matrix-env.outputs.ELIXIR_DEV }}
+            otp: ${{ needs.setup-matrix-env.outputs.ERLANG_DEV }}
+    env:
+      MIX_ENV: prod
+    steps:
+      - name: Checkout
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          fetch-depth: 0
+      - name: Setup
+        id: setup-elixir
+        uses: erlef/setup-beam@fc68ffb90438ef2936bbb3251622353b3dcb2f93 # v1
+        with:
+          otp-version: ${{ matrix.otp }}
+          elixir-version: ${{ matrix.elixir }}
+      - name: Retrieve Elixir Cached Dependencies
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5
+        id: mix-cache
+        with:
+          path: |
+            deps
+            _build/${{ env.MIX_ENV }}
+            priv/plts
+          key: erlang-${{ matrix.otp }}-elixir-${{ matrix.elixir }}-${{ hashFiles('mix.lock') }}-${{ env.MIX_ENV }}
+      - name: Build release
+        run: mix release
+      - name: Start release
+        run: |
+          export DATABASE_URL=ecto://postgres:postgres@localhost/trento_dev
+          export EVENTSTORE_URL=ecto://postgres:postgres@localhost/trento_event_store_dev
+          export DATABASE_POOL_SIZE=10
+          export EVENTSTORE_POOL_SIZE=10
+          export PORT=4000
+          export SECRET_KEY_BASE=OxpmZytAd3dCb8heWykxY02zDQaNeDINbYK0ZCYxVn/xd+Vawc3JFiOLv5kwVBfARp3OT8mWqal0F45AiNP2QA==
+          export TRENTO_WEB_ORIGIN=localhost
+          export ACCESS_TOKEN_ENC_SECRET=Zk9Wm3Qr7Xt1Jv5Hn8Bl2Yp6Uf0Sd4Cg7Ei9Ao3Lw1Nx5Rk8Tj2Mq6Vh0Dp4Fa
+          export REFRESH_TOKEN_ENC_SECRET=Gx2Ym8Kp4Rn0Wj6Ct3Hs9Lv1Bf5Dq7Uo0Ei2Ak4Nz8Mw6Xr1Jl3Tf9Sg5Vh7Py
+          export AMQP_URL=amqp://guest:guest@localhost
+          export ADMIN_USER=admin
+          export CHECKS_SERVICE_BASE_URL=http://localhost:8081
+          export CHECKS_INTERVAL=5
+          export PROMETHEUS_URL=http://localhost:9090
+          export CHARTS_ENABLED=false
+          export HOST_HEARTBEAT_INTERVAL=5
+          export HOST_HEARTBEAT_ALLOWED_MISSED=0
+          export ENABLE_API_KEY=true
+          export ENABLE_OIDC=false
+          export ENABLE_OAUTH2=false
+          export ENABLE_SAML=false
+          export ENABLE_ALERTING=false
+          _build/prod/rel/trento/bin/trento eval "IO.puts(:ok)"
+
+  chromatic:
+    name: Chromatic deployment
+    needs: [setup-matrix-env, elixir-deps, npm-deps, detect-changes]
+    runs-on: ubuntu-24.04
+    if: github.event_name != 'repository_dispatch' && github.secret_source != 'None' && vars.CHROMATIC_ENABLED == 'true' && needs.detect-changes.outputs.assets-changed == 'true'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          fetch-depth: 0
+      - name: Setup
+        id: setup-elixir
+        uses: erlef/setup-beam@fc68ffb90438ef2936bbb3251622353b3dcb2f93 # v1
+        with:
+          otp-version: ${{ needs.setup-matrix-env.outputs.ERLANG_DEV }}
+          elixir-version: ${{ needs.setup-matrix-env.outputs.ELIXIR_DEV }}
+      - name: Setup Node
+        id: setup-node
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
+        with:
+          node-version: ${{ needs.setup-matrix-env.outputs.NODEJS_DEV }}
+      - name: Retrieve Elixir Cached Dependencies
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5
+        id: mix-cache
+        with:
+          path: |
+            deps
+            _build/${{ env.MIX_ENV }}
+            priv/plts
+          key: erlang-${{ needs.setup-matrix-env.outputs.ERLANG_DEV }}-elixir-${{ needs.setup-matrix-env.outputs.ELIXIR_DEV }}-${{ hashFiles('mix.lock') }}-${{ env.MIX_ENV }}
+      - name: Retrieve NPM Cached Dependencies
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5
+        id: npm-cache
+        with:
+          path: |
+            assets/node_modules
+          key: nodejs-${{ steps.setup-node.outputs.node-version }}-${{ hashFiles('assets/package-lock.json') }}
+      - name: Build CSS
+        run: npx tailwindcss --input=css/app.css --output=../priv/static/assets/app.css --postcss
+        working-directory: assets
+      - name: Build Frontend
+        run: npm run build
+        working-directory: assets
+      - name: Publish to Chromatic
+        uses: chromaui/action@1db61b73b7919508ee8e62336f04bd0aed6da756 # v17.4.1
+        with:
+          workingDir: assets
+          projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
+          autoAcceptChanges: true
+          skip: dependabot/**
+
+  npm-e2e-deps:
+    name: Npm E2E dependencies
+    needs: [setup-matrix-env, detect-changes]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          fetch-depth: 0
+      - name: Setup Node
+        id: setup-node
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
+        with:
+          node-version: ${{ needs.setup-matrix-env.outputs.NODEJS_DEV }}
+      - name: Retrieve E2E NPM Cached Dependencies
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5
+        id: npm-e2e-cache
+        with:
+          path: |
+            test/e2e/node_modules
+          key: nodejs-${{ steps.setup-node.outputs.node-version }}-${{ hashFiles('test/e2e/package-lock.json') }}
+      - name: Install E2E NPM dependencies
+        if: steps.npm-e2e-cache.outputs.cache-hit != 'true'
+        run: cd test/e2e && npm ci
+
+  test-e2e:
+    name: E2E Tests
+    needs:
+      [setup-matrix-env, elixir-deps, npm-deps, npm-e2e-deps, detect-changes]
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        containers: [1, 2, 3, 4, 5, 6, 7, 8]
+    env:
+      MIX_ENV: dev
+    steps:
+      - name: Checkout
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          fetch-depth: 0
+      - name: Setup
+        id: setup-elixir
+        uses: erlef/setup-beam@fc68ffb90438ef2936bbb3251622353b3dcb2f93 # v1
+        with:
+          otp-version: ${{ needs.setup-matrix-env.outputs.ERLANG_DEV }}
+          elixir-version: ${{ needs.setup-matrix-env.outputs.ELIXIR_DEV }}
+      - name: Setup Node
+        id: setup-node
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
+        with:
+          node-version: ${{ needs.setup-matrix-env.outputs.NODEJS_DEV }}
+      - name: Retrieve Elixir Cached Dependencies
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5
+        id: mix-cache
+        with:
+          path: |
+            deps
+            _build/${{ env.MIX_ENV }}
+            priv/plts
+          key: erlang-${{ needs.setup-matrix-env.outputs.ERLANG_DEV }}-elixir-${{ needs.setup-matrix-env.outputs.ELIXIR_DEV }}-${{ hashFiles('mix.lock') }}-${{ env.MIX_ENV }}
+      - name: Retrieve NPM Cached Dependencies
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5
+        id: npm-cache
+        with:
+          path: |
+            assets/node_modules
+          key: nodejs-${{ steps.setup-node.outputs.node-version }}-${{ hashFiles('assets/package-lock.json') }}
+      - name: Retrieve E2E NPM Cached Dependencies
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5
+        id: npm-e2e-cache
+        with:
+          path: |
+            test/e2e/node_modules
+          key: nodejs-${{ steps.setup-node.outputs.node-version }}-${{ hashFiles('test/e2e/package-lock.json') }}
+      - name: Check Eslint and JS Code Format
+        run: cd test/e2e && npm run lint && npm run format:check
+      - name: "Docker compose dependencies"
+        uses: isbang/compose-action@11beaa1c2dae4e8ed7b1665aa074723b6cecb0e4 # v3.0.0
+        with:
+          compose-file: "./docker-compose.yaml"
+          compose-flags: "--profile wanda"
+          down-flags: "--volumes"
+      - name: Mix setup
+        run: mix setup
+      - name: Run trento detached
+        run: mix phx.server &
+      - name: Install photofinish
+        uses: jaxxstorm/action-install-gh-release@25e24d2d23ae098373794ef1d6faecb48ee52da8 # v3.0.0
+        with:
+          repo: trento-project/photofinish
+          tag: ${{ env.PHOTOFINISH_VERSION }}
+          cache: enable
+          chmod: 0755
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Get photofinish path
+        id: photofinish-path
+        run: |
+          set -euo pipefail
+          photofinish_path="$(command -v photofinish)"
+          echo "path=$photofinish_path" >> "$GITHUB_OUTPUT"
+      - name: Cypress run
+        uses: cypress-io/github-action@948d67d3074f1bbb6379c8bdbb04e95d2f8e593f # v7.4.0
+        env:
+          SPLIT: ${{ strategy.job-total }}
+          SPLIT_INDEX: ${{ strategy.job-index }}
+          SPLIT_FILE: cypress-split-timings.json
+          cypress_video: false
+        with:
+          working-directory: test/e2e
+          wait-on-timeout: 30
+          config: baseUrl=http://localhost:4000
+          expose: photofinish_binary=${{ steps.photofinish-path.outputs.path }}
+      - name: Upload cypress test screenshots
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        if: failure()
+        with:
+          name: e2e-screenshots-${{ matrix.containers }}
+          path: test/e2e/cypress/screenshots/
+
+  test-regression:
+    name: Regression tests
+    needs:
+      [setup-matrix-env, elixir-deps, npm-deps, npm-e2e-deps, detect-changes]
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        include:
+          - test: sap_system_split
+            cypress_spec: |
+              cypress/e2e/databases_overview.cy.js
+              cypress/e2e/sap_systems_overview.cy.js
+          - test: process_manager_rename
+            cypress_spec: |
+              cypress/e2e/host_details.cy.js
+    env:
+      MIX_ENV: dev
+    steps:
+      - name: Checkout
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          fetch-depth: 0
+      - name: Setup
+        id: setup-elixir
+        uses: erlef/setup-beam@fc68ffb90438ef2936bbb3251622353b3dcb2f93 # v1
+        with:
+          otp-version: ${{ needs.setup-matrix-env.outputs.ERLANG_DEV }}
+          elixir-version: ${{ needs.setup-matrix-env.outputs.ELIXIR_DEV }}
+      - name: Setup Node
+        id: setup-node
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
+        with:
+          node-version: ${{ needs.setup-matrix-env.outputs.NODEJS_DEV }}
+      - name: Retrieve Elixir Cached Dependencies
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5
+        id: mix-cache
+        with:
+          path: |
+            deps
+            _build/${{ env.MIX_ENV }}
+            priv/plts
+          key: erlang-${{ needs.setup-matrix-env.outputs.ERLANG_DEV }}-elixir-${{ needs.setup-matrix-env.outputs.ELIXIR_DEV }}-${{ hashFiles('mix.lock') }}-${{ env.MIX_ENV }}
+      - name: Retrieve NPM Cached Dependencies
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5
+        id: npm-cache
+        with:
+          path: |
+            assets/node_modules
+          key: nodejs-${{ steps.setup-node.outputs.node-version }}-${{ hashFiles('assets/package-lock.json') }}
+      - name: Retrieve E2E NPM Cached Dependencies
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5
+        id: npm-e2e-cache
+        with:
+          path: |
+            test/e2e/node_modules
+          key: nodejs-${{ steps.setup-node.outputs.node-version }}-${{ hashFiles('test/e2e/package-lock.json') }}
+      - name: "Docker compose dependencies"
+        uses: isbang/compose-action@11beaa1c2dae4e8ed7b1665aa074723b6cecb0e4 # v3.0.0
+        with:
+          compose-file: "./docker-compose.yaml"
+          down-flags: "--volumes"
+      - name: Postgres trento_dev restore
+        uses: tj-actions/pg-restore@7ac93da67774277a23b67c31b415760f5bee7441 # v6
+        with:
+          database_url: "postgresql://postgres:postgres@localhost:5433/postgres"
+          backup_file: "test/fixtures/regression/${{ matrix.test }}/trento_dev.sql"
+          postgresql_version: ${{ env.POSTGRESQL_VERSION }}
+      - name: Postgres trento_eventstore_dev restore
+        uses: tj-actions/pg-restore@7ac93da67774277a23b67c31b415760f5bee7441 # v6
+        with:
+          database_url: "postgresql://postgres:postgres@localhost:5433/postgres"
+          backup_file: "test/fixtures/regression/${{ matrix.test }}/trento_eventstore_dev.sql"
+          postgresql_version: ${{ env.POSTGRESQL_VERSION }}
+      - name: Run DB migrations
+        run: mix ecto.migrate
+      - name: Run DB seed
+        run: mix run priv/repo/seeds.exs
+      - name: Run trento detached
+        run: mix phx.server &
+      - name: Install photofinish
+        uses: jaxxstorm/action-install-gh-release@25e24d2d23ae098373794ef1d6faecb48ee52da8 # v3.0.0
+        with:
+          repo: trento-project/photofinish
+          tag: ${{ env.PHOTOFINISH_VERSION }}
+          cache: enable
+          chmod: 0755
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Get photofinish path
+        id: photofinish-path
+        run: |
+          set -euo pipefail
+          photofinish_path="$(command -v photofinish)"
+          echo "path=$photofinish_path" >> "$GITHUB_OUTPUT"
+      - name: Cypress run
+        uses: cypress-io/github-action@948d67d3074f1bbb6379c8bdbb04e95d2f8e593f # v7.4.0
+        env:
+          cypress_video: false
+        with:
+          working-directory: test/e2e
+          spec: ${{ matrix.cypress_spec }}
+          wait-on-timeout: 30
+          config: baseUrl=http://localhost:4000
+          expose: photofinish_binary=${{ steps.photofinish-path.outputs.path }}
+      - name: Upload cypress test screenshots
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        if: failure()
+        with:
+          name: regression-${{ matrix.test }}-e2e-screenshots
+          path: test/e2e/cypress/screenshots/
+
+  test-integration:
+    name: Integration tests
+    needs:
+      [setup-matrix-env, elixir-deps, npm-deps, npm-e2e-deps, detect-changes]
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        include:
+          - test: oidc
+            cypress_spec: |
+              cypress/e2e/sso_integration.cy.js
+            cypress_expose: SSO_INTEGRATION_TESTS=true,SSO_TYPE=oidc
+            config_file_content: |
+              import Config
+
+              config :trento, :oidc, enabled: true
+            env:
+              MIX_ENV: dev
+              NODEJS_VERSION: ${{ needs.setup-matrix-env.outputs.NODEJS_DEV }}
+          - test: oauth2
+            cypress_spec: |
+              cypress/e2e/sso_integration.cy.js
+            cypress_expose: SSO_INTEGRATION_TESTS=true,SSO_TYPE=oauth2
+            config_file_content: |
+              import Config
+
+              config :trento, :oauth2, enabled: true
+            env:
+              MIX_ENV: dev
+              NODEJS_VERSION: ${{ needs.setup-matrix-env.outputs.NODEJS_DEV }}
+          - test: saml
+            cypress_spec: |
+              cypress/e2e/sso_integration.cy.js
+            cypress_expose: SSO_INTEGRATION_TESTS=true,SSO_TYPE=saml
+            config_file_content: |
+              import Config
+
+              config :trento, :saml, enabled: true
+            env:
+              MIX_ENV: dev
+              NODEJS_VERSION: ${{ needs.setup-matrix-env.outputs.NODEJS_DEV }}
+          - test: alerting_db
+            cypress_spec: |
+              cypress/e2e/settings_integration.cy.js
+              cypress/e2e/alerting.cy.js
+            cypress_expose: ALERTING_DB_TESTS=true,ALERTING_TESTS=true
+            config_file_content: |
+              import Config
+
+              config :trento, :alerting,
+                enabled: nil,
+                smtp_server: nil,
+                smtp_port: nil,
+                smtp_username: nil,
+                smtp_password: nil
+            env:
+              MIX_ENV: dev
+              NODEJS_VERSION: ${{ needs.setup-matrix-env.outputs.NODEJS_DEV }}
+          - test: alerting_from_env
+            cypress_spec: |
+              cypress/e2e/alerting.cy.js
+            cypress_expose: ALERTING_TESTS=true
+            env:
+              MIX_ENV: dev
+              NODEJS_VERSION: ${{ needs.setup-matrix-env.outputs.NODEJS_DEV }}
+    env: ${{ matrix.env }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          fetch-depth: 0
+      - name: Setup
+        id: setup-elixir
+        uses: erlef/setup-beam@fc68ffb90438ef2936bbb3251622353b3dcb2f93 # v1
+        with:
+          otp-version: ${{ needs.setup-matrix-env.outputs.ERLANG_DEV }}
+          elixir-version: ${{ needs.setup-matrix-env.outputs.ELIXIR_DEV }}
+      - name: Setup Node
+        id: setup-node
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
+        with:
+          node-version: ${{ env.NODEJS_VERSION }}
+      - name: Retrieve Elixir Cached Dependencies
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5
+        id: mix-cache
+        with:
+          path: |
+            deps
+            _build/${{ env.MIX_ENV }}
+            priv/plts
+          key: erlang-${{ needs.setup-matrix-env.outputs.ERLANG_DEV }}-elixir-${{ needs.setup-matrix-env.outputs.ELIXIR_DEV }}-${{ hashFiles('mix.lock') }}-${{ env.MIX_ENV }}
+      - name: Retrieve NPM Cached Dependencies
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5
+        id: npm-cache
+        with:
+          path: |
+            assets/node_modules
+          key: nodejs-${{ steps.setup-node.outputs.node-version }}-${{ hashFiles('assets/package-lock.json') }}
+      - name: Retrieve E2E NPM Cached Dependencies
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5
+        id: npm-e2e-cache
+        with:
+          path: |
+            test/e2e/node_modules
+          key: nodejs-${{steps.setup-node.outputs.node-version }}-${{ hashFiles('test/e2e/package-lock.json') }}
+      - name: Install photofinish
+        uses: jaxxstorm/action-install-gh-release@25e24d2d23ae098373794ef1d6faecb48ee52da8 # v3.0.0
+        with:
+          repo: trento-project/photofinish
+          tag: ${{ env.PHOTOFINISH_VERSION }}
+          cache: enable
+          chmod: 0755
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Get photofinish path
+        id: photofinish-path
+        run: |
+          set -euo pipefail
+          photofinish_path="$(command -v photofinish)"
+          echo "path=$photofinish_path" >> "$GITHUB_OUTPUT"
+      - name: "Docker compose dependencies"
+        uses: isbang/compose-action@11beaa1c2dae4e8ed7b1665aa074723b6cecb0e4 # v3.0.0
+        with:
+          compose-file: "./docker-compose.yaml"
+          compose-flags: "--profile idp"
+          down-flags: "--volumes"
+      - name: Create dev.local.exs file
+        run: echo "${{ matrix.config_file_content }}" > config/dev.local.exs
+      - name: Mix setup
+        run: mix setup
+      - name: Run trento detached
+        run: mix phx.server &
+      - name: Cypress run
+        uses: cypress-io/github-action@948d67d3074f1bbb6379c8bdbb04e95d2f8e593f # v7.4.0
+        env:
+          cypress_video: false
+        with:
+          working-directory: test/e2e
+          spec: ${{ matrix.cypress_spec }}
+          wait-on-timeout: 30
+          config: baseUrl=http://localhost:4000
+          expose: photofinish_binary=${{ steps.photofinish-path.outputs.path }},${{ matrix.cypress_expose }}
+      - name: Upload cypress test screenshots
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        if: failure()
+        with:
+          name: integration-${{ matrix.test }}-e2e-screenshots
+          path: test/e2e/cypress/screenshots/
+
+  target-branch-deps:
+    name: Rebuild target branch dependencies (Elixir ${{ matrix.elixir }})
+    needs: [setup-matrix-env, detect-changes]
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        include:
+          - elixir: ${{ needs.setup-matrix-env.outputs.ELIXIR_BC }}
+            otp: ${{ needs.setup-matrix-env.outputs.ERLANG_BC }}
+          - elixir: ${{ needs.setup-matrix-env.outputs.ELIXIR_DEV }}
+            otp: ${{ needs.setup-matrix-env.outputs.ERLANG_DEV }}
+    if: github.event_name == 'pull_request'
+    steps:
+      - name: Checkout target branch
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          ref: ${{ github.event.pull_request.base.ref }}
+      - name: Set up Elixir
+        id: setup-elixir
+        uses: erlef/setup-beam@fc68ffb90438ef2936bbb3251622353b3dcb2f93 # v1
+        with:
+          otp-version: ${{ matrix.otp }}
+          elixir-version: ${{ matrix.elixir }}
+      - name: Retrieve Elixir Cached Dependencies - target branch
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5
+        id: mix-cache-target
+        with:
+          path: |
+            deps
+            _build/${{ env.MIX_ENV }}
+            priv/plts
+          key: erlang-${{ matrix.otp }}-elixir-${{ matrix.elixir }}-${{ hashFiles('mix.lock') }}-${{ env.MIX_ENV }}
+      - name: Install missing dependencies
+        if: steps.mix-cache-target.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p priv/plts
+          mix local.rebar --force
+          mix local.hex --force
+          mix deps.get
+          mix deps.compile --warnings-as-errors
+          mix dialyzer --plt
+
+  api-docs-check:
+    name: API docs check (Elixir ${{ matrix.elixir }})
+    needs: [setup-matrix-env, elixir-deps, detect-changes]
+    if: github.event_name == 'pull_request' && !failure() && !cancelled() && needs.detect-changes.outputs.elixir-changed == 'true'
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        include:
+          - elixir: ${{ needs.setup-matrix-env.outputs.ELIXIR_BC }}
+            otp: ${{ needs.setup-matrix-env.outputs.ERLANG_BC }}
+          - elixir: ${{ needs.setup-matrix-env.outputs.ELIXIR_DEV }}
+            otp: ${{ needs.setup-matrix-env.outputs.ERLANG_DEV }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          fetch-depth: 0
+      - name: Set up Elixir
+        id: setup-elixir
+        uses: erlef/setup-beam@fc68ffb90438ef2936bbb3251622353b3dcb2f93 # v1
+        with:
+          otp-version: ${{ matrix.otp }}
+          elixir-version: ${{ matrix.elixir }}
+      - name: Retrieve Elixir Cached Dependencies - current branch
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5
+        id: mix-cache-current
+        with:
+          path: |
+            deps
+            _build/${{ env.MIX_ENV }}
+            priv/plts
+          key: erlang-${{ matrix.otp }}-elixir-${{ matrix.elixir }}-${{ hashFiles('mix.lock') }}-${{ env.MIX_ENV }}
+      - name: Setup Node.js
+        id: setup-node
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
+        with:
+          node-version: ${{ needs.setup-matrix-env.outputs.NODEJS_DEV }}
+      - name: Install API linting tools
+        run: |
+          npm install -g @redocly/cli@latest
+          npm install -g @quobix/vacuum@latest
+          npm install -g @stoplight/spectral-cli
+      - name: Run API docs check
+        run: ./hack/api_docs_check.sh
+
+  api-bc-check:
+    name: API bc check (${{ matrix.version }}, Elixir ${{ matrix.elixir }})
+    needs: [setup-matrix-env, elixir-deps, target-branch-deps, detect-changes]
+    if: github.event_name == 'pull_request' && !failure() && !cancelled() && needs.detect-changes.outputs.elixir-changed == 'true'
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        include:
+          - version: Unversioned
+            elixir: ${{ needs.setup-matrix-env.outputs.ELIXIR_BC }}
+            otp: ${{ needs.setup-matrix-env.outputs.ERLANG_BC }}
+          - version: Unversioned
+            elixir: ${{ needs.setup-matrix-env.outputs.ELIXIR_DEV }}
+            otp: ${{ needs.setup-matrix-env.outputs.ERLANG_DEV }}
+          - version: V1
+            elixir: ${{ needs.setup-matrix-env.outputs.ELIXIR_BC }}
+            otp: ${{ needs.setup-matrix-env.outputs.ERLANG_BC }}
+          - version: V1
+            elixir: ${{ needs.setup-matrix-env.outputs.ELIXIR_DEV }}
+            otp: ${{ needs.setup-matrix-env.outputs.ERLANG_DEV }}
+          - version: V2
+            elixir: ${{ needs.setup-matrix-env.outputs.ELIXIR_BC }}
+            otp: ${{ needs.setup-matrix-env.outputs.ERLANG_BC }}
+          - version: V2
+            elixir: ${{ needs.setup-matrix-env.outputs.ELIXIR_DEV }}
+            otp: ${{ needs.setup-matrix-env.outputs.ERLANG_DEV }}
+    steps:
+      - name: Checkout current branch
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+      - name: Set up Elixir
+        id: setup-elixir
+        uses: erlef/setup-beam@fc68ffb90438ef2936bbb3251622353b3dcb2f93 # v1
+        with:
+          otp-version: ${{ matrix.otp }}
+          elixir-version: ${{ matrix.elixir }}
+      - name: Retrieve Elixir Cached Dependencies - current branch
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5
+        id: mix-cache-current
+        with:
+          path: |
+            deps
+            _build/${{ env.MIX_ENV }}
+            priv/plts
+          key: erlang-${{ matrix.otp }}-elixir-${{ matrix.elixir }}-${{ hashFiles('mix.lock') }}-${{ env.MIX_ENV }}
+      - name: Generate current openapi.json
+        run: |
+          mix openapi.spec.json --start-app=false --spec TrentoWeb.OpenApi.${{ matrix.version }}.ApiSpec /tmp/specs/current-spec.json
+      - name: Checkout target branch
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          ref: ${{ github.event.pull_request.base.ref || github.ref_name }}
+      - name: Retrieve Elixir Cached Dependencies - target branch
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5
+        id: mix-cache-target
+        with:
+          path: |
+            deps
+            _build/${{ env.MIX_ENV }}
+            priv/plts
+          key: erlang-${{ matrix.otp }}-elixir-${{ matrix.elixir }}-${{ hashFiles('mix.lock') }}-${{ env.MIX_ENV }}
+      - name: Generate target openapi.json
+        run: |
+          mix openapi.spec.json --start-app=false --spec TrentoWeb.OpenApi.${{ matrix.version }}.ApiSpec /tmp/specs/target-spec.json
+      - name: Locate generated specs
+        run: mv /tmp/specs .
+      - name: Find difference between OpenAPI specifications
+        run: |
+          docker run -v "$(pwd)/specs:/specs" --rm openapitools/openapi-diff:${{ env.OPENAPI_DIFF_VERSION }} \
+            /specs/target-spec.json \
+            /specs/current-spec.json \
+            --fail-on-incompatible \
+            --markdown /specs/changes.md \
+            --text /specs/changes.txt \
+            --html /specs/changes.html
+      - name: Upload OpenAPI diff report
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        if: failure()
+        with:
+          name: openapi-diff-report-${{ matrix.version }}
+          path: specs/
+
+  publish-containers:
+    name: Publish GHCR Containers
+    needs:
+      - static-code-analysis-js
+      - static-code-analysis-elixir
+      - test-elixir
+      - test-javascript
+      - test-e2e
+      - test-integration
+      - test-regression
+    if: |
+      (
+        (github.event_name == 'push' && github.ref_name == 'main') ||
+        github.event_name == 'workflow_dispatch'
+      )
+    strategy:
+      matrix:
+        include:
+          - mix_env: prod
+            tag: "${{ (github.event_name == 'push' && github.ref_name == 'main' && 'rolling') || github.sha }}"
+          - mix_env: demo
+            tag: demo
+    uses: trento-project/.github/.github/workflows/publish-containers.yaml@7ea6a8a1c3ed8a1f2185328219be4a724dd3686e # v1.8.0
+    with:
+      image_name: trento-web
+      tag: ${{ matrix.tag }}
+      extra_build_args: |
+        MIX_ENV=${{ matrix.mix_env }}
+        GTM_ID=${{ vars.GTM_ID }}
+    secrets:
+      gh_token: ${{ secrets.TRENTOBOT_GH_PAT }}
+      ssh_key: ${{ secrets.TRENTOBOT_SSH_KEY }}
+
+  deploy-demo-env:
+    name: Deploy updated images to the demo environment
+    runs-on: self-hosted
+    needs:
+      - publish-containers
+    if: >-
+      ${{
+        !cancelled()
+        && vars.DEPLOY_DEMO == 'true'
+        && (
+          (github.event_name == 'push' && github.ref_name == 'main' || github.event_name == 'workflow_dispatch')
+          && needs.publish-containers.result == 'success'
+          || github.event_name == 'repository_dispatch'
+             && github.event.action == 'deploy-demo'
+             && needs.publish-containers.result == 'skipped'
+        )
+      }}
+    env:
+      IMAGE_REPOSITORY: ghcr.io/${{ github.repository_owner }}
+      TRENTO_WEB_ORIGIN: ${{ secrets.TRENTO_DEMO_IP }}
+      TRENTO_NAMESPACE: ${{ secrets.TRENTO_NAMESPACE }}
+      TRENTO_ADMIN_EMAIL: ${{ secrets.TRENTO_ADMIN_EMAIL }}
+      TRENTO_INGRESS_CLASS: ${{ secrets.TRENTO_INGRESS_CLASS }}
+    steps:
+      - name: Cleanup previous run
+        run: |
+          rm -fr calico/
+      - name: Start a local k8s cluster
+        uses: jupyterhub/action-k3s-helm@502a9ff4d816dad543e359971fe2c3128d0f4c6e # v4
+        with:
+          k3s-version: ${{ env.K3S_VERSION }}
+          helm-version: ${{ env.HELM_VERSION }}
+          metrics-enabled: false
+      - name: Install cert-manager
+        run: |
+          helm upgrade -i cert-manager oci://quay.io/jetstack/charts/cert-manager \
+            --version ${{ env.CERT_MANAGER_VERSION }} \
+            --namespace cert-manager \
+            --create-namespace \
+            --set crds.enabled=true
+          kubectl wait --for=condition=available --timeout=300s \
+            deployment/cert-manager -n cert-manager
+      - name: Checkout helm-charts repository for cert-manager templates
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          repository: trento-project/helm-charts
+          ref: rolling
+          path: helm-charts
+      - name: Prepare valid cluster-issuer and certificate (for cert-manager) and values for ingress
+        run: |
+          envsubst < helm-charts/hack/cert-manager/cluster-issuer.tpl.yaml > helm-charts/hack/cert-manager/cluster-issuer.yaml
+          envsubst < helm-charts/hack/cert-manager/certificate.tpl.yaml > helm-charts/hack/cert-manager/certificate.yaml
+          envsubst < helm-charts/hack/cert-manager/override-values.tpl.yaml > helm-charts/hack/cert-manager/override-values.yaml
+      - name: Apply cluster-issuer and certificate (for cert-manager)
+        run: |
+          kubectl create namespace ${{ env.TRENTO_NAMESPACE }} || true
+          kubectl apply -f helm-charts/hack/cert-manager/cluster-issuer.yaml
+          kubectl apply -f helm-charts/hack/cert-manager/certificate.yaml
+      - name: Login to GHCR for pulling OCI chart
+        run: |
+          echo "${{ github.token }}" | helm registry login ghcr.io --username ${{ github.actor }} --password-stdin
+      - name: Install trento-server helm chart from OCI registry
+        run: |
+          helm upgrade -i trento oci://ghcr.io/trento-project/helm-charts/trento-server --wait \
+            --devel \
+            --namespace ${{ env.TRENTO_NAMESPACE }} \
+            --create-namespace \
+            --timeout 3m \
+            --set trento-web.adminUser.password="${{ secrets.DEMO_PASSWORD }}" \
+            --set trento-web.image.pullPolicy=Always \
+            --set trento-web.image.repository="${IMAGE_REPOSITORY}/trento-web" \
+            --set trento-web.image.tag="demo" \
+            --set trento-wanda.image.pullPolicy=Always \
+            --set trento-wanda.image.repository="${IMAGE_REPOSITORY}/trento-wanda" \
+            --set trento-wanda.image.tag="demo" \
+            --set trento-wanda.checks.image.pullPolicy=Always \
+            --set trento-wanda.checks.image.repository="${IMAGE_REPOSITORY}/checks" \
+            --set trento-wanda.checks.image.tag="rolling" \
+            --set trento-mcp-server.enabled=true \
+            --set trento-mcp-server.image.pullPolicy=Always \
+            --set trento-mcp-server.image.repository="${IMAGE_REPOSITORY}/mcp-server-trento" \
+            --set trento-mcp-server.image.tag="rolling" \
+            --set prometheus.server.auth.type=none \
+            --set global.trentoWeb.origin="${TRENTO_WEB_ORIGIN}" \
+            --set prometheus.enabled=false \
+            -f helm-charts/hack/cert-manager/override-values.yaml
+
+  run-photofinish-demo-env:
+    name: Use photofinish to push mock data to the demo environment
+    runs-on: ubuntu-24.04
+    if: |
+      vars.DEPLOY_DEMO == 'true' &&
+        (
+          (github.event_name == 'repository_dispatch' && github.event.action == 'deploy-demo') ||
+          (github.event_name == 'push' && github.ref_name == 'main') ||
+          github.event_name == 'workflow_dispatch'
+        )
+    needs: deploy-demo-env
+    env:
+      TRENTO_DEMO_IP: ${{ secrets.TRENTO_DEMO_IP }}
+      TRENTO_API_KEY: ${{ secrets.TRENTO_API_KEY }}
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          fetch-depth: 0
+      - name: Install photofinish
+        uses: jaxxstorm/action-install-gh-release@25e24d2d23ae098373794ef1d6faecb48ee52da8 # v3.0.0
+        with:
+          repo: trento-project/photofinish
+          tag: ${{ env.PHOTOFINISH_VERSION }}
+          cache: enable
+          chmod: 0755
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Push data
+        run: |
+          photofinish run demo -u "http://$TRENTO_DEMO_IP/api/v1/collect" "$TRENTO_API_KEY"
+
+  obs-sync:
+    name: Update OBS packages
+    if: fromJSON(vars.OBS_ENABLED) && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    uses: trento-project/.github/.github/workflows/obs-sync.yaml@7ea6a8a1c3ed8a1f2185328219be4a724dd3686e # v1.8.0
+    needs:
+      - static-code-analysis-elixir
+      - static-code-analysis-js
+      - test-elixir
+      - test-javascript
+      - test-e2e
+      - test-integration
+      - test-regression
+    with:
+      obs_project: ${{ vars.OBS_PROJECT_ROLLING }}
+      obs_package: ${{ vars.OBS_PACKAGE }}
+    secrets:
+      gh_token: ${{ secrets.TRENTOBOT_GH_PAT }}
+      obs_user: ${{ secrets.OBS_USER }}
+      obs_pass: ${{ secrets.OBS_PASS }}
+      obs_ssh_key: ${{ secrets.OBS_SSH_KEY }}

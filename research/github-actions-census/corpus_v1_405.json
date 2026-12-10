@@ -1,0 +1,4403 @@
+[
+  {
+    "repo": "128na/simutrans-portal",
+    "url": "https://github.com/128na/simutrans-portal",
+    "paths": [
+      ".github/workflows/openapi-docs.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "15web/symfony-starter-kit",
+    "url": "https://github.com/15web/symfony-starter-kit",
+    "paths": [
+      ".github/workflows/check-code-quality.yml"
+    ],
+    "tags": [
+      "sl-slash",
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "4moda/mache-viewer",
+    "url": "https://github.com/4moda/mache-viewer",
+    "paths": [
+      ".github/workflows/check.yml"
+    ],
+    "tags": [
+      "npx-spectral"
+    ]
+  },
+  {
+    "repo": "Aairuxul/ThermosenseAPI",
+    "url": "https://github.com/Aairuxul/ThermosenseAPI",
+    "paths": [
+      ".github/workflows/quality-gate.yml"
+    ],
+    "tags": [
+      "npx-spectral"
+    ]
+  },
+  {
+    "repo": "Abhishek-yadav04/AgisFL",
+    "url": "https://github.com/Abhishek-yadav04/AgisFL",
+    "paths": [
+      ".github/workflows/api-validation.yml"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "AkitoSakurabaCreator/Rule-MCP-Server",
+    "url": "https://github.com/AkitoSakurabaCreator/Rule-MCP-Server",
+    "paths": [
+      ".github/workflows/ci.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "AndreasFischer1985/tagesschau-api",
+    "url": "https://github.com/AndreasFischer1985/tagesschau-api",
+    "paths": [
+      ".github/workflows/openapi_check.yaml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "Aniket-a14/SRA",
+    "url": "https://github.com/Aniket-a14/SRA",
+    "paths": [
+      ".github/workflows/openapi-lint.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "AsoraKK/Asora",
+    "url": "https://github.com/AsoraKK/Asora",
+    "paths": [
+      ".github/workflows/api-contract.yml"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "Athletics-app/Athletics.app-API",
+    "url": "https://github.com/Athletics-app/Athletics.app-API",
+    "paths": [
+      ".github/workflows/openapi-lint.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "Aviv-public/Aviv-Web-Technical-Test",
+    "url": "https://github.com/Aviv-public/Aviv-Web-Technical-Test",
+    "paths": [
+      ".github/workflows/ci-openapi.yaml"
+    ],
+    "tags": [
+      "sl-slash",
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "BIBSYSDEV/alma-sru-proxy",
+    "url": "https://github.com/BIBSYSDEV/alma-sru-proxy",
+    "paths": [
+      ".github/workflows/openapi-linter.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "spectral-cli",
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "BRP-API/Haal-Centraal-BRP-historie-bevragen",
+    "url": "https://github.com/BRP-API/Haal-Centraal-BRP-historie-bevragen",
+    "paths": [
+      ".spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "Bahuleyandr/VH-Health-Platform",
+    "url": "https://github.com/Bahuleyandr/VH-Health-Platform",
+    "paths": [
+      "apps/backend/.spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "Benjrm/Benjrm",
+    "url": "https://github.com/Benjrm/Benjrm",
+    "paths": [
+      ".github/workflows/spectral.yaml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "sl-slash",
+      "spectral-cli",
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "Blankeeir/demo",
+    "url": "https://github.com/Blankeeir/demo",
+    "paths": [
+      ".github/workflows/lint_test_build.yml",
+      ".github/workflows/validate-openapi.yml"
+    ],
+    "tags": [
+      "npx-spectral"
+    ]
+  },
+  {
+    "repo": "Blanktopia/BlanktopiaPluginConfig",
+    "url": "https://github.com/Blanktopia/BlanktopiaPluginConfig",
+    "paths": [
+      "Moromoro/enchantments/spectral.yml",
+      "Tsundoku/books/enchantments/spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "BriamV/AI-Doc-Editor",
+    "url": "https://github.com/BriamV/AI-Doc-Editor",
+    "paths": [
+      ".spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "CBID2/writetech-accelerator-portfolio-christinebelzie",
+    "url": "https://github.com/CBID2/writetech-accelerator-portfolio-christinebelzie",
+    "paths": [
+      ".github/workflows/spectral.yml"
+    ],
+    "tags": [
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "CBIIT/ccdi-federation-api",
+    "url": "https://github.com/CBIIT/ccdi-federation-api",
+    "paths": [
+      ".github/workflows/specification.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "sl-slash",
+      "spectral-cli",
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "Christianfoley/SpectralDefocusCam",
+    "url": "https://github.com/Christianfoley/SpectralDefocusCam",
+    "paths": [
+      "defocuscam/studies/simulation_resolution_study/configs/defocuscam_fista_noisy_spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "Cknutson3030/NewToMe",
+    "url": "https://github.com/Cknutson3030/NewToMe",
+    "paths": [
+      ".github/workflows/ci.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "ClaudioRibeiro2023/techdengue-mt",
+    "url": "https://github.com/ClaudioRibeiro2023/techdengue-mt",
+    "paths": [
+      ".github/workflows/ci.yml"
+    ],
+    "tags": [
+      "npx-spectral"
+    ]
+  },
+  {
+    "repo": "Codelezz/Codelezz-Nodes",
+    "url": "https://github.com/Codelezz/Codelezz-Nodes",
+    "paths": [
+      ".github/workflows/lint.yml"
+    ],
+    "tags": [
+      "action"
+    ]
+  },
+  {
+    "repo": "Comfy-Org/ComfyUI",
+    "url": "https://github.com/Comfy-Org/ComfyUI",
+    "paths": [
+      ".github/workflows/openapi-lint.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "sl-slash",
+      "spectral-cli",
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "DICKY1987/CLI_RESTART",
+    "url": "https://github.com/DICKY1987/CLI_RESTART",
+    "paths": [
+      ".github/workflows/openapi-validation.yml"
+    ],
+    "tags": [
+      "npx-spectral"
+    ]
+  },
+  {
+    "repo": "Dango-go/Infrastructure-microsoft-app",
+    "url": "https://github.com/Dango-go/Infrastructure-microsoft-app",
+    "paths": [
+      "app/.spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "Duragraph/duragraph",
+    "url": "https://github.com/Duragraph/duragraph",
+    "paths": [
+      ".github/workflows/contracts.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "sl-slash",
+      "spectral-cli",
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "EffortlessMetrics/hl7v2-rs",
+    "url": "https://github.com/EffortlessMetrics/hl7v2-rs",
+    "paths": [
+      ".github/workflows/release-readiness.yml"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "FullstackWEB-developer/mepa-ovipro-api-template",
+    "url": "https://github.com/FullstackWEB-developer/mepa-ovipro-api-template",
+    "paths": [
+      ".github/workflows/openapi-lint.yaml"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "GaetanOff/WAF-GaetanDev",
+    "url": "https://github.com/GaetanOff/WAF-GaetanDev",
+    "paths": [
+      ".github/workflows/ci.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "GavinGreenwood/agentic-workflow-template",
+    "url": "https://github.com/GavinGreenwood/agentic-workflow-template",
+    "paths": [
+      ".github/workflows/ci.yml"
+    ],
+    "tags": [
+      "npx-spectral"
+    ]
+  },
+  {
+    "repo": "Globator25/Lokaltreu",
+    "url": "https://github.com/Globator25/Lokaltreu",
+    "paths": [
+      ".github/workflows/ci.yml"
+    ],
+    "tags": [
+      "npx-spectral"
+    ]
+  },
+  {
+    "repo": "GruppOne/stalker-server",
+    "url": "https://github.com/GruppOne/stalker-server",
+    "paths": [
+      ".github/workflows/documentation.yml"
+    ],
+    "tags": [
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "Harmelodic/workflows",
+    "url": "https://github.com/Harmelodic/workflows",
+    "paths": [
+      ".github/workflows/verify-openapi.yaml"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "HewlettPackard/morpheus-openapi",
+    "url": "https://github.com/HewlettPackard/morpheus-openapi",
+    "paths": [
+      ".github/workflows/spectral-lint.yml"
+    ],
+    "tags": [
+      "fn-spec-lint",
+      "sl-slash",
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "Infrastructure-Engineering-PT-Group-F/backend",
+    "url": "https://github.com/Infrastructure-Engineering-PT-Group-F/backend",
+    "paths": [
+      ".github/workflows/verify.yml"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "InkbridgeNetworks/SubMan-API-schema",
+    "url": "https://github.com/InkbridgeNetworks/SubMan-API-schema",
+    "paths": [
+      ".github/workflows/lint.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "Ishou/wordsparrow",
+    "url": "https://github.com/Ishou/wordsparrow",
+    "paths": [
+      ".github/workflows/claude-code-review.yml"
+    ],
+    "tags": [
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "JEFH507/org-chart-goose-orchestrator",
+    "url": "https://github.com/JEFH507/org-chart-goose-orchestrator",
+    "paths": [
+      ".github/workflows/phase1-ci.yml.disabled"
+    ],
+    "tags": [
+      "cli-pkg",
+      "sl-slash",
+      "spectral-cli",
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "Jhowsoares/SmartBuilding_ExpoTech",
+    "url": "https://github.com/Jhowsoares/SmartBuilding_ExpoTech",
+    "paths": [
+      "spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "KN-lang/KN-lang_Zetheta_Open-Banking-API-Gateway-Developer-Portal-Design",
+    "url": "https://github.com/KN-lang/KN-lang_Zetheta_Open-Banking-API-Gateway-Developer-Portal-Design",
+    "paths": [
+      ".github/workflows/lint-openapi.yml"
+    ],
+    "tags": [
+      "npx-spectral",
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "LF-Decentralized-Trust-labs/cbweb3",
+    "url": "https://github.com/LF-Decentralized-Trust-labs/cbweb3",
+    "paths": [
+      ".github/workflows/toolbox-ci.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "spectral-cli",
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "Logius-standaarden/API-Design-Rules",
+    "url": "https://github.com/Logius-standaarden/API-Design-Rules",
+    "paths": [
+      ".github/workflows/build.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "sl-slash",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "Malipopay/malipopay-openapi",
+    "url": "https://github.com/Malipopay/malipopay-openapi",
+    "paths": [
+      ".github/workflows/validate.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "npx-spectral",
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "Matt1211/ridefleet-core-sin142",
+    "url": "https://github.com/Matt1211/ridefleet-core-sin142",
+    "paths": [
+      ".github/workflows/lint-and-validate.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "spectral-cli",
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "MattJackson/basement",
+    "url": "https://github.com/MattJackson/basement",
+    "paths": [
+      ".github/workflows/quality.yml"
+    ],
+    "tags": [
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "Maximus-Technologies-Uganda/maximus-training-patrick-mirror",
+    "url": "https://github.com/Maximus-Technologies-Uganda/maximus-training-patrick-mirror",
+    "paths": [
+      ".github/workflows/ci.yml",
+      ".github/workflows/quality-gate.yml.bootstrap-backup"
+    ],
+    "tags": [
+      "npx-spectral",
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "Maximus-Technologies-Uganda/training-hamza-mirror",
+    "url": "https://github.com/Maximus-Technologies-Uganda/training-hamza-mirror",
+    "paths": [
+      ".github/workflows/ci-gate.yml"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "MedUnes/quotation-api",
+    "url": "https://github.com/MedUnes/quotation-api",
+    "paths": [
+      ".github/workflows/actions.yml",
+      "templates/actions/actions-spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral",
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "Metanomic/openapi",
+    "url": "https://github.com/Metanomic/openapi",
+    "paths": [
+      ".github/workflows/linter.yaml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "Neting-srl/atlas-headless-crm",
+    "url": "https://github.com/Neting-srl/atlas-headless-crm",
+    "paths": [
+      ".github/workflows/ci.yml",
+      ".spectral.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "fn-spectral",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "NicolasMurphy/mass-spectrum-to-audio-converter",
+    "url": "https://github.com/NicolasMurphy/mass-spectrum-to-audio-converter",
+    "paths": [
+      ".github/workflows/lint.yaml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "Nicolasgh91/ibm-hackathon-talent-pool",
+    "url": "https://github.com/Nicolasgh91/ibm-hackathon-talent-pool",
+    "paths": [
+      ".github/workflows/openapi-contract.yml"
+    ],
+    "tags": [
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "Open-EO/openeo-api",
+    "url": "https://github.com/Open-EO/openeo-api",
+    "paths": [
+      ".spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "OpenBanking-Brasil/areadesenvolvedor",
+    "url": "https://github.com/OpenBanking-Brasil/areadesenvolvedor",
+    "paths": [
+      ".github/workflows/build.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "OpenBanking-Brasil/areadesenvolvedor-fase1",
+    "url": "https://github.com/OpenBanking-Brasil/areadesenvolvedor-fase1",
+    "paths": [
+      ".github/workflows/stoplight.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "OpenBox-AI/openbox-sdk",
+    "url": "https://github.com/OpenBox-AI/openbox-sdk",
+    "paths": [
+      ".github/workflows/README.md"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "OpenEVSE/openevse_esp32_firmware",
+    "url": "https://github.com/OpenEVSE/openevse_esp32_firmware",
+    "paths": [
+      ".github/workflows/openapi_validate.yaml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "OpenMinetopia/openminetopia",
+    "url": "https://github.com/OpenMinetopia/openminetopia",
+    "paths": [
+      "src/main/resources/default/items/clothing/spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "PMeV-EFUL/ucri2",
+    "url": "https://github.com/PMeV-EFUL/ucri2",
+    "paths": [
+      ".github/workflows/validate-openapi.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "PaystackOSS/openapi",
+    "url": "https://github.com/PaystackOSS/openapi",
+    "paths": [
+      ".github/workflows/lint-spec.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "PrivateAIM/node-storage-service",
+    "url": "https://github.com/PrivateAIM/node-storage-service",
+    "paths": [
+      ".github/workflows/spectral.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "PrivateCaptcha/PrivateCaptcha",
+    "url": "https://github.com/PrivateCaptcha/PrivateCaptcha",
+    "paths": [
+      ".github/workflows/validate-openapi.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "npx-spectral",
+      "sl-slash",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "Punter613/skskprotech",
+    "url": "https://github.com/Punter613/skskprotech",
+    "paths": [
+      ".github/workflows/ci.yaml"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "Quazmoz/memoryops",
+    "url": "https://github.com/Quazmoz/memoryops",
+    "paths": [
+      ".github/workflows/ci.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "Rallista/valhalla-openapi-models-kotlin",
+    "url": "https://github.com/Rallista/valhalla-openapi-models-kotlin",
+    "paths": [
+      ".github/workflows/verify.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "spectral-cli",
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "Ravip2006/Demo",
+    "url": "https://github.com/Ravip2006/Demo",
+    "paths": [
+      ".github/workflows/pull_request_merge_checks.yaml"
+    ],
+    "tags": [
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "RedHatInsights/playbook-dispatcher",
+    "url": "https://github.com/RedHatInsights/playbook-dispatcher",
+    "paths": [
+      ".github/workflows/pr.yml"
+    ],
+    "tags": [
+      "npx-spectral",
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "RellWilson/querykey-cases",
+    "url": "https://github.com/RellWilson/querykey-cases",
+    "paths": [
+      ".github/workflows/openapi-validate.yml"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "RelogioSoft/relogiosoft-api-governance-kit",
+    "url": "https://github.com/RelogioSoft/relogiosoft-api-governance-kit",
+    "paths": [
+      ".github/workflows/lint-openapi.yml"
+    ],
+    "tags": [
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "Roblox/creator-docs",
+    "url": "https://github.com/Roblox/creator-docs",
+    "paths": [
+      "tools/checks/utils/openapi/spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "RustedBR/OpenEdge-14",
+    "url": "https://github.com/RustedBR/OpenEdge-14",
+    "paths": [
+      "Resources/Prototypes/_OE14/Entities/spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "SPSCommerce/sps-api-standards",
+    "url": "https://github.com/SPSCommerce/sps-api-standards",
+    "paths": [
+      "sps-api-standards.spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "SecureElections/SecureElections",
+    "url": "https://github.com/SecureElections/SecureElections",
+    "paths": [
+      ".github/workflows/openapi.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "SentinelOps-CI/provability-fabric",
+    "url": "https://github.com/SentinelOps-CI/provability-fabric",
+    "paths": [
+      ".github/workflows/reusable-ci-go-node.yml",
+      ".github/workflows/spec-ai.yaml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "sl-slash",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "SmartBear-DevRel/webinar-security-by-design",
+    "url": "https://github.com/SmartBear-DevRel/webinar-security-by-design",
+    "paths": [
+      ".github/workflows/API-Provider-CI.yaml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "SourceOS-Linux/sourceos-spec",
+    "url": "https://github.com/SourceOS-Linux/sourceos-spec",
+    "paths": [
+      ".github/workflows/validate.yml"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "SynapticFour/sc-specs",
+    "url": "https://github.com/SynapticFour/sc-specs",
+    "paths": [
+      ".github/workflows/validate.yml"
+    ],
+    "tags": [
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "TamTunnel/TacticalMesh",
+    "url": "https://github.com/TamTunnel/TacticalMesh",
+    "paths": [
+      ".github/workflows/ci.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "TechEventsNearMe/Tech-Events-Dataset",
+    "url": "https://github.com/TechEventsNearMe/Tech-Events-Dataset",
+    "paths": [
+      ".spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "Terminal49/API",
+    "url": "https://github.com/Terminal49/API",
+    "paths": [
+      ".github/workflows/claude.yml",
+      ".stoplight/.spectral.yml_original"
+    ],
+    "tags": [
+      "fn-spectral",
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "TomsTech/spotify-genre-sorter",
+    "url": "https://github.com/TomsTech/spotify-genre-sorter",
+    "paths": [
+      ".github/workflows/api-security.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "Tomvaz11/iabank",
+    "url": "https://github.com/Tomvaz11/iabank",
+    "paths": [
+      ".github/workflows/ci-contracts.yml"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "Toss-Online-Services/TossErp",
+    "url": "https://github.com/Toss-Online-Services/TossErp",
+    "paths": [
+      ".github/workflows/api-validation.yml.disabled"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "TykTechnologies/tyk-cicd-dev-demo",
+    "url": "https://github.com/TykTechnologies/tyk-cicd-dev-demo",
+    "paths": [
+      ".github/workflows/tyk-lint.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "VNG-Realisatie/Regels-bij-activiteiten",
+    "url": "https://github.com/VNG-Realisatie/Regels-bij-activiteiten",
+    "paths": [
+      ".spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "VictorHueni/template-app",
+    "url": "https://github.com/VictorHueni/template-app",
+    "paths": [
+      ".github/workflows/api-governance.yml"
+    ],
+    "tags": [
+      "npx-spectral"
+    ]
+  },
+  {
+    "repo": "Ville1981/LOVENTIA.APP",
+    "url": "https://github.com/Ville1981/LOVENTIA.APP",
+    "paths": [
+      ".github/workflows/openapi-ci.yml"
+    ],
+    "tags": [
+      "npx-spectral"
+    ]
+  },
+  {
+    "repo": "VilnaCRM-Org/php-service-template",
+    "url": "https://github.com/VilnaCRM-Org/php-service-template",
+    "paths": [
+      ".github/workflows/openapi-validate.yml"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "VilnaCRM-Org/user-service",
+    "url": "https://github.com/VilnaCRM-Org/user-service",
+    "paths": [
+      ".github/workflows/openapi-validate.yml"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "WebWakaDOS/webwaka-platform-docs",
+    "url": "https://github.com/WebWakaDOS/webwaka-platform-docs",
+    "paths": [
+      ".github/workflows/generate-openapi.yml"
+    ],
+    "tags": [
+      "npx-spectral",
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "Whowong/APIOpsSandbox",
+    "url": "https://github.com/Whowong/APIOpsSandbox",
+    "paths": [
+      ".github/workflows/run-publisher-with-env.yaml"
+    ],
+    "tags": [
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "YuantaIT-Siripong/Knowledge2",
+    "url": "https://github.com/YuantaIT-Siripong/Knowledge2",
+    "paths": [
+      ".github/workflows/spectral-lint.yml"
+    ],
+    "tags": [
+      "fn-spec-lint"
+    ]
+  },
+  {
+    "repo": "ZebraDevs/SWS-API_Linting_Ruleset",
+    "url": "https://github.com/ZebraDevs/SWS-API_Linting_Ruleset",
+    "paths": [
+      ".github/workflows/spectral-lint.yml"
+    ],
+    "tags": [
+      "fn-spec-lint"
+    ]
+  },
+  {
+    "repo": "achenchi7/writetech-accelerator-portfolio-Jully",
+    "url": "https://github.com/achenchi7/writetech-accelerator-portfolio-Jully",
+    "paths": [
+      ".spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "actions-marketplace-validations/ahmetgeymen_spectral-lint-action",
+    "url": "https://github.com/actions-marketplace-validations/ahmetgeymen_spectral-lint-action",
+    "paths": [
+      ".github/workflows/main.yml"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "actions-marketplace-validations/crudo_spectral-action",
+    "url": "https://github.com/actions-marketplace-validations/crudo_spectral-action",
+    "paths": [
+      ".github/workflows/main.yml"
+    ],
+    "tags": [
+      "action-v"
+    ]
+  },
+  {
+    "repo": "adewg/ICAR",
+    "url": "https://github.com/adewg/ICAR",
+    "paths": [
+      ".github/workflows/Spectral-Lint-On-PR",
+      ".github/workflows/ValidateWithSpectral.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v",
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "aeimer/clockify-openapi-spec",
+    "url": "https://github.com/aeimer/clockify-openapi-spec",
+    "paths": [
+      ".github/workflows/ci.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "ai-sage-software/automotive",
+    "url": "https://github.com/ai-sage-software/automotive",
+    "paths": [
+      ".github/workflows/spectral.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "sl-slash",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "aiyinluya/openapi-starter-kit",
+    "url": "https://github.com/aiyinluya/openapi-starter-kit",
+    "paths": [
+      ".github/workflows/validate.yml"
+    ],
+    "tags": [
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "akieni-tech/sfec-api",
+    "url": "https://github.com/akieni-tech/sfec-api",
+    "paths": [
+      ".github/workflows/validate.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "npx-spectral",
+      "sl-slash",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "alebrije-io/alebrije-workflows",
+    "url": "https://github.com/alebrije-io/alebrije-workflows",
+    "paths": [
+      ".github/workflows/reusable-openapi-check.yml"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "alex-bea/cms_api",
+    "url": "https://github.com/alex-bea/cms_api",
+    "paths": [
+      ".github/workflows/api-contract-lint.yml"
+    ],
+    "tags": [
+      "npx-spectral"
+    ]
+  },
+  {
+    "repo": "alexander-ratzan/Conn2Conn",
+    "url": "https://github.com/alexander-ratzan/Conn2Conn",
+    "paths": [
+      "models/configs/NodalMLP_spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "allenhouchins/fleet-software-yaml-collection",
+    "url": "https://github.com/allenhouchins/fleet-software-yaml-collection",
+    "paths": [
+      "fleet_yaml_files/Windows/stoplight-spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "amitporwal107/nivesh.ai",
+    "url": "https://github.com/amitporwal107/nivesh.ai",
+    "paths": [
+      ".spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "analysis-tools-dev/static-analysis",
+    "url": "https://github.com/analysis-tools-dev/static-analysis",
+    "paths": [
+      "data/tools/spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "andmoredev/api-gateway-auth-with-cognito",
+    "url": "https://github.com/andmoredev/api-gateway-auth-with-cognito",
+    "paths": [
+      ".github/workflows/shared-pre-deploy-validations.yaml"
+    ],
+    "tags": [
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "andmoredev/aws-summit-2025",
+    "url": "https://github.com/andmoredev/aws-summit-2025",
+    "paths": [
+      ".github/workflows/shared-pre-deploy-validations.yaml"
+    ],
+    "tags": [
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "andymaier/predic8_APIS-REST_GRAPHQL_frei_10102024",
+    "url": "https://github.com/andymaier/predic8_APIS-REST_GRAPHQL_frei_10102024",
+    "paths": [
+      ".spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "api-evangelist/camara",
+    "url": "https://github.com/api-evangelist/camara",
+    "paths": [
+      "spectral/camara.spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "api-evangelist/carrier-global",
+    "url": "https://github.com/api-evangelist/carrier-global",
+    "paths": [
+      "spectral/carrier-global.spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "api-evangelist/cartography",
+    "url": "https://github.com/api-evangelist/cartography",
+    "paths": [
+      "spectral/cartography.spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "api-evangelist/charityapi",
+    "url": "https://github.com/api-evangelist/charityapi",
+    "paths": [
+      "spectral/charityapi-spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "api-evangelist/charles-schwab",
+    "url": "https://github.com/api-evangelist/charles-schwab",
+    "paths": [
+      "spectral/charles-schwab-spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "api-evangelist/charmhealth",
+    "url": "https://github.com/api-evangelist/charmhealth",
+    "paths": [
+      "spectral/charmhealth-spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "api-evangelist/chase",
+    "url": "https://github.com/api-evangelist/chase",
+    "paths": [
+      "spectral/chase-spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "api-evangelist/checkpoint",
+    "url": "https://github.com/api-evangelist/checkpoint",
+    "paths": [
+      "spectral/checkpoint-spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "api-evangelist/chicago-transit-authority",
+    "url": "https://github.com/api-evangelist/chicago-transit-authority",
+    "paths": [
+      "spectral/chicago-transit-authority-spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "api-evangelist/choreo",
+    "url": "https://github.com/api-evangelist/choreo",
+    "paths": [
+      "spectral/choreo-spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "api-evangelist/chroma",
+    "url": "https://github.com/api-evangelist/chroma",
+    "paths": [
+      "spectral/chroma-spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "api-evangelist/ciena",
+    "url": "https://github.com/api-evangelist/ciena",
+    "paths": [
+      "spectral/ciena-spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "apiopsbook/apiops",
+    "url": "https://github.com/apiopsbook/apiops",
+    "paths": [
+      ".github/workflows/build-kong.yaml.completed",
+      ".github/workflows/build-kusk.yaml.completed",
+      ".github/workflows/build-transform.yaml.completed",
+      ".github/workflows/pr-build.completed"
+    ],
+    "tags": [
+      "cli-pkg",
+      "npx-spectral",
+      "sl-slash",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "artifact-keeper/artifact-keeper-api",
+    "url": "https://github.com/artifact-keeper/artifact-keeper-api",
+    "paths": [
+      ".github/workflows/validate.yml"
+    ],
+    "tags": [
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "asMODhias/VerseGuy",
+    "url": "https://github.com/asMODhias/VerseGuy",
+    "paths": [
+      ".github/workflows/docs-ci.yml"
+    ],
+    "tags": [
+      "npx-spectral"
+    ]
+  },
+  {
+    "repo": "barandaja/enterprise-app-template",
+    "url": "https://github.com/barandaja/enterprise-app-template",
+    "paths": [
+      ".github/workflows/api-versioning.yml"
+    ],
+    "tags": [
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "batleforc/MonoFolio",
+    "url": "https://github.com/batleforc/MonoFolio",
+    "paths": [
+      ".github/workflows/rust-api-lint.yml"
+    ],
+    "tags": [
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "batleforc/ProxyAuthK8S",
+    "url": "https://github.com/batleforc/ProxyAuthK8S",
+    "paths": [
+      ".github/workflows/api-lint.yaml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "spectral-cli",
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "bcgov/api-specs",
+    "url": "https://github.com/bcgov/api-specs",
+    "paths": [
+      ".github/workflows/main.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "bcgov/bcregistry-sre",
+    "url": "https://github.com/bcgov/bcregistry-sre",
+    "paths": [
+      ".github/workflows/oas-ci.yaml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "sl-slash",
+      "spectral-cli",
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "bcgov/gwa-api",
+    "url": "https://github.com/bcgov/gwa-api",
+    "paths": [
+      ".github/workflows/dev.yml",
+      ".github/workflows/master.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "sl-slash",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "behrouzbk/eswmp",
+    "url": "https://github.com/behrouzbk/eswmp",
+    "paths": [
+      ".github/workflows/build.yml"
+    ],
+    "tags": [
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "bgoonz/awesome-4-new-developers",
+    "url": "https://github.com/bgoonz/awesome-4-new-developers",
+    "paths": [
+      "_AWESOME/static-analysis/data/tools/spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "billjohnathan8/smu-crumbs-crm",
+    "url": "https://github.com/billjohnathan8/smu-crumbs-crm",
+    "paths": [
+      ".spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "bmstu-iu9/ptp2022-8-todo-list",
+    "url": "https://github.com/bmstu-iu9/ptp2022-8-todo-list",
+    "paths": [
+      "docs/.spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "bolaxxx/thunderfat-spring-boot-back",
+    "url": "https://github.com/bolaxxx/thunderfat-spring-boot-back",
+    "paths": [
+      ".spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "braginantonev/mhserver",
+    "url": "https://github.com/braginantonev/mhserver",
+    "paths": [
+      ".spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "brendadeeznuts1111/syndicate-api-citadel",
+    "url": "https://github.com/brendadeeznuts1111/syndicate-api-citadel",
+    "paths": [
+      ".github/workflows/traceability-audit.yml"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "brockhager/neuroswarm",
+    "url": "https://github.com/brockhager/neuroswarm",
+    "paths": [
+      ".github/workflows/ns-llm-ci.yml"
+    ],
+    "tags": [
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "brokermr810/QuantDinger",
+    "url": "https://github.com/brokermr810/QuantDinger",
+    "paths": [
+      ".github/workflows/openapi-ci.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "sl-slash",
+      "spectral-cli",
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "bundesAPI/autobahn-api",
+    "url": "https://github.com/bundesAPI/autobahn-api",
+    "paths": [
+      ".github/workflows/deutschland_generator.yaml",
+      ".github/workflows/openapi_check.yaml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "bundesAPI/bundestag-api",
+    "url": "https://github.com/bundesAPI/bundestag-api",
+    "paths": [
+      ".github/workflows/deutschland_generator.yaml",
+      ".github/workflows/openapi_check.yaml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "bundesAPI/ddb-api",
+    "url": "https://github.com/bundesAPI/ddb-api",
+    "paths": [
+      ".github/workflows/deutschland_generator.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "bundesAPI/destatis-api",
+    "url": "https://github.com/bundesAPI/destatis-api",
+    "paths": [
+      ".github/workflows/deutschland_generator.yaml",
+      ".github/workflows/openapi_check.yaml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "bundesAPI/dip-bundestag-api",
+    "url": "https://github.com/bundesAPI/dip-bundestag-api",
+    "paths": [
+      ".github/workflows/deutschland_generator.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "bundesAPI/dwd-api",
+    "url": "https://github.com/bundesAPI/dwd-api",
+    "paths": [
+      ".github/workflows/deutschland_generator.yaml",
+      ".github/workflows/openapi_check.yaml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "bundesAPI/feiertage-api",
+    "url": "https://github.com/bundesAPI/feiertage-api",
+    "paths": [
+      ".github/workflows/deutschland_generator.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "bundesAPI/jobsuche-api",
+    "url": "https://github.com/bundesAPI/jobsuche-api",
+    "paths": [
+      ".github/workflows/deutschland_generator.yaml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "bundesAPI/klinikatlas-api",
+    "url": "https://github.com/bundesAPI/klinikatlas-api",
+    "paths": [
+      ".github/workflows/openapi_check.yaml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "bundesAPI/ladestationen-api",
+    "url": "https://github.com/bundesAPI/ladestationen-api",
+    "paths": [
+      ".github/workflows/deutschland_generator.yaml",
+      ".github/workflows/openapi_check.yaml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "bundesAPI/lebensmittelwarnung-api",
+    "url": "https://github.com/bundesAPI/lebensmittelwarnung-api",
+    "paths": [
+      ".github/workflows/deutschland_generator.yaml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "bundesAPI/luftqualitaet-api",
+    "url": "https://github.com/bundesAPI/luftqualitaet-api",
+    "paths": [
+      ".github/workflows/deutschland_generator.yaml",
+      ".github/workflows/openapi_check.yaml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "bundesAPI/marktstammdaten-api",
+    "url": "https://github.com/bundesAPI/marktstammdaten-api",
+    "paths": [
+      ".github/workflows/deutschland_generator.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "bundesAPI/mudab-api",
+    "url": "https://github.com/bundesAPI/mudab-api",
+    "paths": [
+      ".github/workflows/openapi_check.yaml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "bundesAPI/nina-api",
+    "url": "https://github.com/bundesAPI/nina-api",
+    "paths": [
+      ".github/workflows/deutschland_generator.yaml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "bundesAPI/pegel-online-api",
+    "url": "https://github.com/bundesAPI/pegel-online-api",
+    "paths": [
+      ".github/workflows/deutschland_generator.yaml",
+      ".github/workflows/openapi_check.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "bundesAPI/smard-api",
+    "url": "https://github.com/bundesAPI/smard-api",
+    "paths": [
+      ".github/workflows/deutschland_generator.yaml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "bundesAPI/zoll-api",
+    "url": "https://github.com/bundesAPI/zoll-api",
+    "paths": [
+      ".github/workflows/deutschland_generator.yaml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "cam-ai-lab/dummy-card-issuer-api",
+    "url": "https://github.com/cam-ai-lab/dummy-card-issuer-api",
+    "paths": [
+      ".github/workflows/quality-gates.yml",
+      ".spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral",
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "camaraproject/EdgeCloud",
+    "url": "https://github.com/camaraproject/EdgeCloud",
+    "paths": [
+      ".github/workflows/megalinter.yml",
+      ".github/workflows/spectral_oas_lint.yml"
+    ],
+    "tags": [
+      "sl-slash",
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "camaraproject/IoTNetworkOptimization",
+    "url": "https://github.com/camaraproject/IoTNetworkOptimization",
+    "paths": [
+      "spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "camunda/camunda",
+    "url": "https://github.com/camunda/camunda",
+    "paths": [
+      ".github/workflows/ci.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "sl-slash",
+      "spectral-cli",
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "camunda/camunda-spectral",
+    "url": "https://github.com/camunda/camunda-spectral",
+    "paths": [
+      ".github/workflows/check-upstream-release.yml"
+    ],
+    "tags": [
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "captainsafia/TrainingApi",
+    "url": "https://github.com/captainsafia/TrainingApi",
+    "paths": [
+      ".github/workflows/ci.yml",
+      ".spectral.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v",
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "cardano-foundation/catalyst-ci",
+    "url": "https://github.com/cardano-foundation/catalyst-ci",
+    "paths": [
+      "examples/openapi/.spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "cardano-foundation/jormungandr",
+    "url": "https://github.com/cardano-foundation/jormungandr",
+    "paths": [
+      ".github/workflows/api.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "chilcano/how-tos",
+    "url": "https://github.com/chilcano/how-tos",
+    "paths": [
+      ".github/workflows/spectral-owasp-apisec.yaml"
+    ],
+    "tags": [
+      "sl-slash",
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "christopherhouse/Api-Specs",
+    "url": "https://github.com/christopherhouse/Api-Specs",
+    "paths": [
+      ".github/workflows/lint-and-release.yml"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "chrom/quarkus-ms-gold-template",
+    "url": "https://github.com/chrom/quarkus-ms-gold-template",
+    "paths": [
+      ".github/workflows/openapi-contract.yml"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "co-cddo/federated-api-model",
+    "url": "https://github.com/co-cddo/federated-api-model",
+    "paths": [
+      "schemas/.spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "codeedu/fc-api-gateway-k8s-bets-app",
+    "url": "https://github.com/codeedu/fc-api-gateway-k8s-bets-app",
+    "paths": [
+      ".github/workflows/api-cycle.yaml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "coherosphere/architecture",
+    "url": "https://github.com/coherosphere/architecture",
+    "paths": [
+      ".github/workflows/validate-arch-openapi.yml"
+    ],
+    "tags": [
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "cowprotocol/services",
+    "url": "https://github.com/cowprotocol/services",
+    "paths": [
+      ".github/workflows/pull-request.yaml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "sl-slash",
+      "spectral-cli",
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "ctf01d/ctf01d-training-platform",
+    "url": "https://github.com/ctf01d/ctf01d-training-platform",
+    "paths": [
+      ".github/workflows/ci.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "npx-spectral",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "cvsz/openapi-builder",
+    "url": "https://github.com/cvsz/openapi-builder",
+    "paths": [
+      ".github/workflows/ci.yml"
+    ],
+    "tags": [
+      "npx-spectral"
+    ]
+  },
+  {
+    "repo": "cyberark/conjur-openapi-spec",
+    "url": "https://github.com/cyberark/conjur-openapi-spec",
+    "paths": [
+      ".spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "dalisoft/airlight",
+    "url": "https://github.com/dalisoft/airlight",
+    "paths": [
+      ".spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "damnthonyy/micro-service-infra",
+    "url": "https://github.com/damnthonyy/micro-service-infra",
+    "paths": [
+      ".github/workflows/ci.yml"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "damnthonyy/openapi-spectral-llm",
+    "url": "https://github.com/damnthonyy/openapi-spectral-llm",
+    "paths": [
+      ".spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "danielschuster-muc/potter-db",
+    "url": "https://github.com/danielschuster-muc/potter-db",
+    "paths": [
+      ".github/workflows/rubyonrails.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v",
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "darryyna/standastization-lab",
+    "url": "https://github.com/darryyna/standastization-lab",
+    "paths": [
+      ".github/workflows/docs.yml"
+    ],
+    "tags": [
+      "npx-spectral"
+    ]
+  },
+  {
+    "repo": "dbt-labs/dbt-cloud-openapi-spec",
+    "url": "https://github.com/dbt-labs/dbt-cloud-openapi-spec",
+    "paths": [
+      ".github/workflows/spectral.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "dcm-project/shared-workflows",
+    "url": "https://github.com/dcm-project/shared-workflows",
+    "paths": [
+      ".github/workflows/check-aep.yaml"
+    ],
+    "tags": [
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "desk-ai-bizness/DeskAI",
+    "url": "https://github.com/desk-ai-bizness/DeskAI",
+    "paths": [
+      ".github/workflows/contracts-ci.yml"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "dgarcia360/openapi-boilerplate",
+    "url": "https://github.com/dgarcia360/openapi-boilerplate",
+    "paths": [
+      ".github/workflows/linter.yaml"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "digitalocean/openapi",
+    "url": "https://github.com/digitalocean/openapi",
+    "paths": [
+      "spectral/bundled.spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "dolmen-go/goeval",
+    "url": "https://github.com/dolmen-go/goeval",
+    "paths": [
+      "sub/.spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "domaindrivendev/Swashbuckle.AspNetCore",
+    "url": "https://github.com/domaindrivendev/Swashbuckle.AspNetCore",
+    "paths": [
+      ".github/workflows/lint.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "sl-slash",
+      "spectral-cli",
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "duizhang2021/video-scoring",
+    "url": "https://github.com/duizhang2021/video-scoring",
+    "paths": [
+      ".github/workflows/ci-cd.yml"
+    ],
+    "tags": [
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "e-m-b-a/embark",
+    "url": "https://github.com/e-m-b-a/embark",
+    "paths": [
+      ".github/workflows/lint.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "eWaterCycle/remotebmi",
+    "url": "https://github.com/eWaterCycle/remotebmi",
+    "paths": [
+      ".github/workflows/openapi.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "spectral-cli",
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "eccentricnode/landan_mymove",
+    "url": "https://github.com/eccentricnode/landan_mymove",
+    "paths": [
+      "swagger-def/.spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "eclipse-tractusx/item-relationship-service",
+    "url": "https://github.com/eclipse-tractusx/item-relationship-service",
+    "paths": [
+      ".github/workflows/spectral.yaml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "edenreich/n8n-cli",
+    "url": "https://github.com/edenreich/n8n-cli",
+    "paths": [
+      ".github/workflows/ci.yml",
+      ".github/workflows/claude.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "egorov-ma/aqstream",
+    "url": "https://github.com/egorov-ma/aqstream",
+    "paths": [
+      ".github/workflows/docs.yml"
+    ],
+    "tags": [
+      "npx-spectral"
+    ]
+  },
+  {
+    "repo": "elisco-latour/clean-code-hard-part-conf",
+    "url": "https://github.com/elisco-latour/clean-code-hard-part-conf",
+    "paths": [
+      "classic/.spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "emmaarthur191/coastal-project",
+    "url": "https://github.com/emmaarthur191/coastal-project",
+    "paths": [
+      ".github/workflows/api-lint.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "npx-spectral",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "entur/api-guidelines",
+    "url": "https://github.com/entur/api-guidelines",
+    "paths": [
+      ".github/workflows/ci.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "entur/gha-api",
+    "url": "https://github.com/entur/gha-api",
+    "paths": [
+      ".github/workflows/validate.yml"
+    ],
+    "tags": [
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "enunezvn/e2i_causal_analytics",
+    "url": "https://github.com/enunezvn/e2i_causal_analytics",
+    "paths": [
+      ".github/workflows/verify-types.yml",
+      ".spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral",
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "equinor/api-first-workbench",
+    "url": "https://github.com/equinor/api-first-workbench",
+    "paths": [
+      ".github/workflows/openapi_lint_spectral.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "ericson-j-santos/reqsys-v2-enterprise-real",
+    "url": "https://github.com/ericson-j-santos/reqsys-v2-enterprise-real",
+    "paths": [
+      ".github/workflows/openapi-spectral-lint.yml"
+    ],
+    "tags": [
+      "fn-spec-lint",
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "ermongroup/sliced_score_matching",
+    "url": "https://github.com/ermongroup/sliced_score_matching",
+    "paths": [
+      "configs/vae/celeba_spectral.yml",
+      "configs/wae/mnist_spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "ethereum/remote-signing-api",
+    "url": "https://github.com/ethereum/remote-signing-api",
+    "paths": [
+      ".github/workflows/main.yml"
+    ],
+    "tags": [
+      "action-v"
+    ]
+  },
+  {
+    "repo": "exafyltd/vitana-platform",
+    "url": "https://github.com/exafyltd/vitana-platform",
+    "paths": [
+      ".github/workflows/CICDL-CORE-OPENAPI-ENFORCE.yml"
+    ],
+    "tags": [
+      "sl-slash",
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "fairyhunter13/happy-bday-app",
+    "url": "https://github.com/fairyhunter13/happy-bday-app",
+    "paths": [
+      ".github/workflows/ci-full.yml"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "fderuiter/imednet-openapi-spec",
+    "url": "https://github.com/fderuiter/imednet-openapi-spec",
+    "paths": [
+      ".github/workflows/lint.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "felipementel/Microsoft-Build-Curitiba-2026",
+    "url": "https://github.com/felipementel/Microsoft-Build-Curitiba-2026",
+    "paths": [
+      ".github/workflows/deploy-api.yml"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "felipementel/UTFPR.GreenSE.ProjetoFinal",
+    "url": "https://github.com/felipementel/UTFPR.GreenSE.ProjetoFinal",
+    "paths": [
+      ".github/workflows/_cicd-sandbox.yml",
+      ".github/workflows/deploy-api.yml"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "finos/architecture-as-code",
+    "url": "https://github.com/finos/architecture-as-code",
+    "paths": [
+      ".github/workflows/validate-spectral.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "sl-slash",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "flashbots/relay-specs",
+    "url": "https://github.com/flashbots/relay-specs",
+    "paths": [
+      ".github/workflows/main.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "sl-slash",
+      "spectral-cli",
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "flightctl/flightctl",
+    "url": "https://github.com/flightctl/flightctl",
+    "paths": [
+      ".github/workflows/lint-openapi.yaml"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "flyer-me/weautotools",
+    "url": "https://github.com/flyer-me/weautotools",
+    "paths": [
+      ".github/workflows/openapi-spectral.yml"
+    ],
+    "tags": [
+      "npx-spectral"
+    ]
+  },
+  {
+    "repo": "folio-org/mod-consortia-keycloak",
+    "url": "https://github.com/folio-org/mod-consortia-keycloak",
+    "paths": [
+      ".github/workflows/spectral-lint.yml"
+    ],
+    "tags": [
+      "fn-spec-lint"
+    ]
+  },
+  {
+    "repo": "folio-org/mod-ebsconet",
+    "url": "https://github.com/folio-org/mod-ebsconet",
+    "paths": [
+      ".github/workflows/spectral-lint.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v",
+      "fn-spec-lint"
+    ]
+  },
+  {
+    "repo": "folio-org/mod-locations",
+    "url": "https://github.com/folio-org/mod-locations",
+    "paths": [
+      ".github/workflows/spectral-lint.yml"
+    ],
+    "tags": [
+      "fn-spec-lint"
+    ]
+  },
+  {
+    "repo": "folio-org/mod-marc-migrations",
+    "url": "https://github.com/folio-org/mod-marc-migrations",
+    "paths": [
+      ".github/workflows/spectral-lint.yml"
+    ],
+    "tags": [
+      "fn-spec-lint"
+    ]
+  },
+  {
+    "repo": "folio-org/mod-mosaic",
+    "url": "https://github.com/folio-org/mod-mosaic",
+    "paths": [
+      ".github/workflows/spectral-lint.yml"
+    ],
+    "tags": [
+      "fn-spec-lint"
+    ]
+  },
+  {
+    "repo": "folio-org/mod-quick-marc",
+    "url": "https://github.com/folio-org/mod-quick-marc",
+    "paths": [
+      ".github/workflows/spectral-lint.yml"
+    ],
+    "tags": [
+      "fn-spec-lint"
+    ]
+  },
+  {
+    "repo": "folio-org/mod-reading-room",
+    "url": "https://github.com/folio-org/mod-reading-room",
+    "paths": [
+      ".github/workflows/spectral-lint.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v",
+      "fn-spec-lint"
+    ]
+  },
+  {
+    "repo": "folio-org/mod-record-specifications",
+    "url": "https://github.com/folio-org/mod-record-specifications",
+    "paths": [
+      ".github/workflows/spectral-lint.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v",
+      "fn-spec-lint"
+    ]
+  },
+  {
+    "repo": "folio-org/mod-search",
+    "url": "https://github.com/folio-org/mod-search",
+    "paths": [
+      ".github/workflows/spectral-lint.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v",
+      "fn-spec-lint"
+    ]
+  },
+  {
+    "repo": "formbricks/hub",
+    "url": "https://github.com/formbricks/hub",
+    "paths": [
+      ".github/workflows/code-quality.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "sl-slash",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "fossology/fossology",
+    "url": "https://github.com/fossology/fossology",
+    "paths": [
+      ".github/workflows/static-checks.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "frankkilcommins/simple-spectral-arazzo-GA",
+    "url": "https://github.com/frankkilcommins/simple-spectral-arazzo-GA",
+    "paths": [
+      ".github/workflows/linter.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "futuredapp/OpenAPI-Project-Template",
+    "url": "https://github.com/futuredapp/OpenAPI-Project-Template",
+    "paths": [
+      ".github/workflows/pull_request.yml"
+    ],
+    "tags": [
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "fx-world/euvd-api",
+    "url": "https://github.com/fx-world/euvd-api",
+    "paths": [
+      ".github/workflows/lint.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "ga4gh/task-execution-schemas",
+    "url": "https://github.com/ga4gh/task-execution-schemas",
+    "paths": [
+      ".github/workflows/ci.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "spectral-cli",
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "ga4gh/workflow-execution-service-schemas",
+    "url": "https://github.com/ga4gh/workflow-execution-service-schemas",
+    "paths": [
+      ".github/workflows/ci.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "geobeyond/fastgeoapi",
+    "url": "https://github.com/geobeyond/fastgeoapi",
+    "paths": [
+      ".github/workflows/openapi.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v",
+      "cli-pkg",
+      "sl-slash",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "getaxonflow/axonflow",
+    "url": "https://github.com/getaxonflow/axonflow",
+    "paths": [
+      ".github/workflows/validate-openapi.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "getlago/lago-openapi",
+    "url": "https://github.com/getlago/lago-openapi",
+    "paths": [
+      ".github/workflows/Spectral.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "greatleee/sdf-dx",
+    "url": "https://github.com/greatleee/sdf-dx",
+    "paths": [
+      ".github/workflows/contracts.yml"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "gruzewskimark5-pixel/zMindDumpZeu",
+    "url": "https://github.com/gruzewskimark5-pixel/zMindDumpZeu",
+    "paths": [
+      ".github/workflows/schema-governance.yml"
+    ],
+    "tags": [
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "hashtopolis/server",
+    "url": "https://github.com/hashtopolis/server",
+    "paths": [
+      ".github/workflows/openapi-lint.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "sl-slash",
+      "spectral-cli",
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "hashtopolis/web-ui",
+    "url": "https://github.com/hashtopolis/web-ui",
+    "paths": [
+      ".spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "hennihaus/bambankrest",
+    "url": "https://github.com/hennihaus/bambankrest",
+    "paths": [
+      ".github/workflows/build.yaml"
+    ],
+    "tags": [
+      "action"
+    ]
+  },
+  {
+    "repo": "hennihaus/bamschufarest",
+    "url": "https://github.com/hennihaus/bamschufarest",
+    "paths": [
+      ".github/workflows/build.yaml"
+    ],
+    "tags": [
+      "action"
+    ]
+  },
+  {
+    "repo": "hilary/apiv2-openapi",
+    "url": "https://github.com/hilary/apiv2-openapi",
+    "paths": [
+      ".github/workflows/lint.yml"
+    ],
+    "tags": [
+      "action"
+    ]
+  },
+  {
+    "repo": "hmcts/api-cp-ai-rag",
+    "url": "https://github.com/hmcts/api-cp-ai-rag",
+    "paths": [
+      ".github/workflows/lint-openapi.yml"
+    ],
+    "tags": [
+      "sl-slash",
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "hmcts/api-cp-crime-caseadmin-dcs-fulfilment",
+    "url": "https://github.com/hmcts/api-cp-crime-caseadmin-dcs-fulfilment",
+    "paths": [
+      ".github/workflows/lint-openapi.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "sl-slash",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "hmcts/api-cp-crime-caseingestion-prosecutor",
+    "url": "https://github.com/hmcts/api-cp-crime-caseingestion-prosecutor",
+    "paths": [
+      ".github/workflows/lint-openapi.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "sl-slash",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "hmcts/api-cp-crime-hearing-results-document-subscription",
+    "url": "https://github.com/hmcts/api-cp-crime-hearing-results-document-subscription",
+    "paths": [
+      ".github/workflows/lint-openapi.yml"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "hmcts/api-cp-crime-schedulingandlisting-courtschedule",
+    "url": "https://github.com/hmcts/api-cp-crime-schedulingandlisting-courtschedule",
+    "paths": [
+      ".github/workflows/lint-openapi.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "hmcts/api-dcs-crime-caseadmin",
+    "url": "https://github.com/hmcts/api-dcs-crime-caseadmin",
+    "paths": [
+      ".github/workflows/lint-openapi.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "spectral-cli",
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "hmcts/api-hmcts-crime-template",
+    "url": "https://github.com/hmcts/api-hmcts-crime-template",
+    "paths": [
+      ".github/workflows/lint-openapi.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "sl-slash",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "hmcts/old-service-cp-refdata-courthearing-courthouses",
+    "url": "https://github.com/hmcts/old-service-cp-refdata-courthearing-courthouses",
+    "paths": [
+      ".github/workflows/lint-openapi.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "hse-project/hse",
+    "url": "https://github.com/hse-project/hse",
+    "paths": [
+      ".github/workflows/openapi.yaml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "huggingface/dataset-viewer",
+    "url": "https://github.com/huggingface/dataset-viewer",
+    "paths": [
+      ".github/workflows/openapi-spec.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "ikenna/chaper9-fix",
+    "url": "https://github.com/ikenna/chaper9-fix",
+    "paths": [
+      ".github/workflows/build-kong.yaml.completed",
+      ".github/workflows/build-kusk.yaml.completed",
+      ".github/workflows/build.yaml",
+      ".github/workflows/pr-build.completed"
+    ],
+    "tags": [
+      "cli-pkg",
+      "npx-spectral",
+      "sl-slash",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "ikenna/chapter8",
+    "url": "https://github.com/ikenna/chapter8",
+    "paths": [
+      ".github/workflows/pr-build.completed"
+    ],
+    "tags": [
+      "npx-spectral"
+    ]
+  },
+  {
+    "repo": "ikenna/chapter9",
+    "url": "https://github.com/ikenna/chapter9",
+    "paths": [
+      ".github/workflows/pr-build.completed",
+      ".github/workflows/pr-build.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "npx-spectral",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "ikenna/chapter92",
+    "url": "https://github.com/ikenna/chapter92",
+    "paths": [
+      ".github/workflows/build-kong.yaml.completed",
+      ".github/workflows/build-kusk.yaml.completed",
+      ".github/workflows/build.yaml",
+      ".github/workflows/pr-build.completed"
+    ],
+    "tags": [
+      "cli-pkg",
+      "npx-spectral",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "ilikeships/kraunlend",
+    "url": "https://github.com/ilikeships/kraunlend",
+    "paths": [
+      "Resources/Prototypes/_CP14/Entities/spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "inference-gateway/inference-gateway",
+    "url": "https://github.com/inference-gateway/inference-gateway",
+    "paths": [
+      ".github/workflows/ci.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "instill-ai/protobufs",
+    "url": "https://github.com/instill-ai/protobufs",
+    "paths": [
+      ".github/workflows/buf-gen-openapi.yaml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "interledger/rafiki",
+    "url": "https://github.com/interledger/rafiki",
+    "paths": [
+      ".github/workflows/node-build.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "npx-spectral",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "iolinkcommunity/JSON_for_IO-Link",
+    "url": "https://github.com/iolinkcommunity/JSON_for_IO-Link",
+    "paths": [
+      ".github/workflows/linting.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "ipfs/pinning-services-api-spec",
+    "url": "https://github.com/ipfs/pinning-services-api-spec",
+    "paths": [
+      ".github/workflows/linter.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "npx-spectral",
+      "sl-slash",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "italia/ansc",
+    "url": "https://github.com/italia/ansc",
+    "paths": [
+      ".github/workflows/openapi-validate.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "spectral-cli",
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "italia/developers-italia-api",
+    "url": "https://github.com/italia/developers-italia-api",
+    "paths": [
+      ".github/workflows/spectral.yaml"
+    ],
+    "tags": [
+      "action-v"
+    ]
+  },
+  {
+    "repo": "italia/eid-wallet-it-docs",
+    "url": "https://github.com/italia/eid-wallet-it-docs",
+    "paths": [
+      ".github/workflows/oas-spectral.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "sl-slash",
+      "spectral-cli",
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "italia/publiccode-validator-api",
+    "url": "https://github.com/italia/publiccode-validator-api",
+    "paths": [
+      ".github/workflows/spectral.yaml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "italia/spid-cie-oidc-schemas",
+    "url": "https://github.com/italia/spid-cie-oidc-schemas",
+    "paths": [
+      ".github/workflows/oas.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "jaanyarin/app_insectos_beneficos",
+    "url": "https://github.com/jaanyarin/app_insectos_beneficos",
+    "paths": [
+      ".github/workflows/documentation-check.yml"
+    ],
+    "tags": [
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "jabrena/asyncapi-poc",
+    "url": "https://github.com/jabrena/asyncapi-poc",
+    "paths": [
+      ".github/workflows/build.yaml"
+    ],
+    "tags": [
+      "action"
+    ]
+  },
+  {
+    "repo": "jeanyvesruffin/GitHub-Actions",
+    "url": "https://github.com/jeanyvesruffin/GitHub-Actions",
+    "paths": [
+      "ci-spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "jellydn/moleculer-typescript-template",
+    "url": "https://github.com/jellydn/moleculer-typescript-template",
+    "paths": [
+      ".github/workflows/spectral.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "jonathandhaene/apim-educational",
+    "url": "https://github.com/jonathandhaene/apim-educational",
+    "paths": [
+      ".github/workflows/infra-validate.yml"
+    ],
+    "tags": [
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "jonkmatsumo/resume-customizer",
+    "url": "https://github.com/jonkmatsumo/resume-customizer",
+    "paths": [
+      ".github/workflows/docs.yml"
+    ],
+    "tags": [
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "jpetrasek1217/Python-Exercise",
+    "url": "https://github.com/jpetrasek1217/Python-Exercise",
+    "paths": [
+      ".spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "json-schema-org/json-schema-linting",
+    "url": "https://github.com/json-schema-org/json-schema-linting",
+    "paths": [
+      "spectral/rules/incompatible-type-validations.spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "kafaat/sahool-unified-v15-idp",
+    "url": "https://github.com/kafaat/sahool-unified-v15-idp",
+    "paths": [
+      ".github/workflows/quality-gate.yml"
+    ],
+    "tags": [
+      "npx-spectral"
+    ]
+  },
+  {
+    "repo": "karlomikus/bar-assistant",
+    "url": "https://github.com/karlomikus/bar-assistant",
+    "paths": [
+      ".github/workflows/php.yml",
+      ".spectral.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v",
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "kdipippo/daeclipse",
+    "url": "https://github.com/kdipippo/daeclipse",
+    "paths": [
+      ".github/workflows/lint-openapi.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "keiji/android-device-integrity",
+    "url": "https://github.com/keiji/android-device-integrity",
+    "paths": [
+      ".github/workflows/openapi_lint.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "kiryuxabas/muse-project",
+    "url": "https://github.com/kiryuxabas/muse-project",
+    "paths": [
+      "openapi/.spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "knaw-huc/ost-skg-if-api-tools",
+    "url": "https://github.com/knaw-huc/ost-skg-if-api-tools",
+    "paths": [
+      "merge-docker/API/core/1.0.0-alpha/.spectral.yml",
+      "merge-docker/API/core/1.1.3/.spectral.yml",
+      "merge-docker/API/core/current/.spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "kognitos/openapi",
+    "url": "https://github.com/kognitos/openapi",
+    "paths": [
+      ".github/workflows/ci.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "laat/documentation-repo-example",
+    "url": "https://github.com/laat/documentation-repo-example",
+    "paths": [
+      ".spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "lasconic/openapi-finary",
+    "url": "https://github.com/lasconic/openapi-finary",
+    "paths": [
+      ".github/workflows/linter.yaml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "latamteks-cmyk/SmartEdify_app",
+    "url": "https://github.com/latamteks-cmyk/SmartEdify_app",
+    "paths": [
+      "smartedify_app/.spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "lfsgroup/channel-partner-api-docs",
+    "url": "https://github.com/lfsgroup/channel-partner-api-docs",
+    "paths": [
+      ".github/workflows/spectral_lint.yaml"
+    ],
+    "tags": [
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "lightclient/builder-apis",
+    "url": "https://github.com/lightclient/builder-apis",
+    "paths": [
+      ".spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "lightspeed-core/lightspeed-stack",
+    "url": "https://github.com/lightspeed-core/lightspeed-stack",
+    "paths": [
+      ".github/workflows/openapi_spectral.yaml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "sl-slash",
+      "spectral-cli",
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "lightspeedwp/ai-block-theme-template",
+    "url": "https://github.com/lightspeedwp/ai-block-theme-template",
+    "paths": [
+      ".github/workflows/ci-lint.yml",
+      ".github/workflows/ci-markdown-lint.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "sl-slash",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "lightspeedwp/copyright-date-block",
+    "url": "https://github.com/lightspeedwp/copyright-date-block",
+    "paths": [
+      ".github/workflows/ci-lint.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "lightspeedwp/scripts",
+    "url": "https://github.com/lightspeedwp/scripts",
+    "paths": [
+      ".github/workflows/spectral-lint.yml"
+    ],
+    "tags": [
+      "fn-spec-lint"
+    ]
+  },
+  {
+    "repo": "lightspeedwp/utils",
+    "url": "https://github.com/lightspeedwp/utils",
+    "paths": [
+      ".github/workflows/archived/ci-lint.yml",
+      ".github/workflows/archived/spectral-lint.yml"
+    ],
+    "tags": [
+      "fn-spec-lint",
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "lob/lob-openapi",
+    "url": "https://github.com/lob/lob-openapi",
+    "paths": [
+      ".github/workflows/ci.yml",
+      ".spectral.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v",
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "lvbag/BAG-Gemeentelijke-wensen-tav-BAG-Bevragingen",
+    "url": "https://github.com/lvbag/BAG-Gemeentelijke-wensen-tav-BAG-Bevragingen",
+    "paths": [
+      ".spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "manifoldfinance/rpc-eip-drafts",
+    "url": "https://github.com/manifoldfinance/rpc-eip-drafts",
+    "paths": [
+      "mev_sendbetabundle/.default-spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "martin-janci/property-management",
+    "url": "https://github.com/martin-janci/property-management",
+    "paths": [
+      ".github/workflows/api-validation.yml"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "martincostello/api",
+    "url": "https://github.com/martincostello/api",
+    "paths": [
+      ".github/workflows/spectral.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "spectral-cli",
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "martincostello/aspnetcore-openapi",
+    "url": "https://github.com/martincostello/aspnetcore-openapi",
+    "paths": [
+      ".github/workflows/build.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "sl-slash",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "mconneely-sb/swaggerhub-rules",
+    "url": "https://github.com/mconneely-sb/swaggerhub-rules",
+    "paths": [
+      "aws-spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "meilisearch/meilisearch",
+    "url": "https://github.com/meilisearch/meilisearch",
+    "paths": [
+      ".github/workflows/check-openapi-file.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "sl-slash",
+      "spectral-cli",
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "mercadopago/openapi",
+    "url": "https://github.com/mercadopago/openapi",
+    "paths": [
+      ".github/workflows/validate-spec.yml"
+    ],
+    "tags": [
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "mhbabchia-eviden/apim-offres",
+    "url": "https://github.com/mhbabchia-eviden/apim-offres",
+    "paths": [
+      ".github/workflows/linter-validate-spec.yml"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "mi-wada/todo-api-rs",
+    "url": "https://github.com/mi-wada/todo-api-rs",
+    "paths": [
+      ".github/workflows/lint.yaml"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "michael-nestler/gradle-spectral",
+    "url": "https://github.com/michael-nestler/gradle-spectral",
+    "paths": [
+      ".github/workflows/build.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "sl-slash",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "microsoft/vscode-azureapicenter",
+    "url": "https://github.com/microsoft/vscode-azureapicenter",
+    "paths": [
+      "evalprompt/generateApiSpecFromCode/spectral.yml",
+      "evalprompt/generateApiSpecFromPrompt/spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "mikekistler/aspnet-experiments",
+    "url": "https://github.com/mikekistler/aspnet-experiments",
+    "paths": [
+      ".github/workflows/dotnet.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "spectral-cli",
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "minvws/nl-rdo-woo-web",
+    "url": "https://github.com/minvws/nl-rdo-woo-web",
+    "paths": [
+      "API-Design-Rules.spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "mizzky/sol",
+    "url": "https://github.com/mizzky/sol",
+    "paths": [
+      ".github/workflows/openapi-lint.yml"
+    ],
+    "tags": [
+      "npx-spectral"
+    ]
+  },
+  {
+    "repo": "mocoarow/cocotola-1.25",
+    "url": "https://github.com/mocoarow/cocotola-1.25",
+    "paths": [
+      ".github/workflows/check-openapi.yml"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "modelix/modelix.core",
+    "url": "https://github.com/modelix/modelix.core",
+    "paths": [
+      ".github/workflows/linting.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "mongodb/openapi",
+    "url": "https://github.com/mongodb/openapi",
+    "paths": [
+      ".github/workflows/optional-spec-validations.yml",
+      ".github/workflows/required-spec-validations.yml",
+      ".github/workflows/spectral-lint.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v",
+      "cli-pkg",
+      "fn-spec-lint",
+      "sl-slash",
+      "spectral-cli",
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "morning-night-guild/platform-app",
+    "url": "https://github.com/morning-night-guild/platform-app",
+    "paths": [
+      ".github/workflows/lint.api.yaml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "sl-slash",
+      "spectral-cli",
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "mskonovalov/devbox_bug",
+    "url": "https://github.com/mskonovalov/devbox_bug",
+    "paths": [
+      "src/packages/toolkit/.spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "mso-docs/writetech-accelerator-portfolio-mackenzie",
+    "url": "https://github.com/mso-docs/writetech-accelerator-portfolio-mackenzie",
+    "paths": [
+      ".github/workflows/spectral.yml",
+      "spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral",
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "muhlba91/hochschule-burgenland-bswe-ws2024-2at-backend",
+    "url": "https://github.com/muhlba91/hochschule-burgenland-bswe-ws2024-2at-backend",
+    "paths": [
+      ".github/workflows/verify.yml"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "myrhydm/KARVIA",
+    "url": "https://github.com/myrhydm/KARVIA",
+    "paths": [
+      ".github/workflows/contracts.yml"
+    ],
+    "tags": [
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "namakala/medication-trend",
+    "url": "https://github.com/namakala/medication-trend",
+    "paths": [
+      "docs/_quarto-spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "neynarxyz/OAS",
+    "url": "https://github.com/neynarxyz/OAS",
+    "paths": [
+      ".github/workflows/validate-oas.yml"
+    ],
+    "tags": [
+      "sl-slash",
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "nguyen-thanh05/modulated-loglofno-geothermal-surrogate",
+    "url": "https://github.com/nguyen-thanh05/modulated-loglofno-geothermal-surrogate",
+    "paths": [
+      "configs/heterogeneous_dataset/loss_ablation/modulated_loglo_hetero_no_spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "niko-greb/docs-platf",
+    "url": "https://github.com/niko-greb/docs-platf",
+    "paths": [
+      ".github/workflows/docs-ci_README.adoc"
+    ],
+    "tags": [
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "nithyeswari/common-sdk",
+    "url": "https://github.com/nithyeswari/common-sdk",
+    "paths": [
+      ".github/workflows/openapi-sast.yml"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "oinani0721/canvas-learning-system",
+    "url": "https://github.com/oinani0721/canvas-learning-system",
+    "paths": [
+      ".github/workflows/api-spec-sync.yml"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "open-feature/protocol",
+    "url": "https://github.com/open-feature/protocol",
+    "paths": [
+      ".github/workflows/spec-validate.yaml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "opendatahub-io/models-as-a-service",
+    "url": "https://github.com/opendatahub-io/models-as-a-service",
+    "paths": [
+      ".github/workflows/openapi-validation.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "openfoodfacts/openfoodfacts-server",
+    "url": "https://github.com/openfoodfacts/openfoodfacts-server",
+    "paths": [
+      ".github/workflows/api-linting.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v",
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "openfoodfacts/robotoff",
+    "url": "https://github.com/openfoodfacts/robotoff",
+    "paths": [
+      ".github/workflows/api-lint.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "openshift/assisted-service",
+    "url": "https://github.com/openshift/assisted-service",
+    "paths": [
+      ".spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "outline/openapi",
+    "url": "https://github.com/outline/openapi",
+    "paths": [
+      ".spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "outscale/osc-api-deploy",
+    "url": "https://github.com/outscale/osc-api-deploy",
+    "paths": [
+      ".github/workflows/check.yaml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "pagopa/cstar-securehub-infra-api-spec",
+    "url": "https://github.com/pagopa/cstar-securehub-infra-api-spec",
+    "paths": [
+      ".github/workflows/IDPAY-spectral-check.yml"
+    ],
+    "tags": [
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "pagopa/pn-mandate",
+    "url": "https://github.com/pagopa/pn-mandate",
+    "paths": [
+      ".spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "paulquintal-kong/kong-end-to-end",
+    "url": "https://github.com/paulquintal-kong/kong-end-to-end",
+    "paths": [
+      ".github/workflows/README.md"
+    ],
+    "tags": [
+      "cli-pkg",
+      "sl-slash",
+      "spectral-cli",
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "peteraritchie/spectral-ruleset",
+    "url": "https://github.com/peteraritchie/spectral-ruleset",
+    "paths": [
+      "src/.spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "pfrest/pfSense-pkg-RESTAPI",
+    "url": "https://github.com/pfrest/pfSense-pkg-RESTAPI",
+    "paths": [
+      ".github/workflows/build.yml"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "phlare/elixir-api-core",
+    "url": "https://github.com/phlare/elixir-api-core",
+    "paths": [
+      ".github/workflows/ci.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "php-openapi/yii2-app-api",
+    "url": "https://github.com/php-openapi/yii2-app-api",
+    "paths": [
+      ".spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "pipeshub-ai/pipeshub-ai",
+    "url": "https://github.com/pipeshub-ai/pipeshub-ai",
+    "paths": [
+      ".github/workflows/openapi-validator.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "sl-slash",
+      "spectral-cli",
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "ppzxc/relaybox",
+    "url": "https://github.com/ppzxc/relaybox",
+    "paths": [
+      ".github/workflows/api-doc.yml"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "print-trail/api-spec",
+    "url": "https://github.com/print-trail/api-spec",
+    "paths": [
+      ".github/workflows/main.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "pulkitmathurgoogle/Apigee-Simple-Github-Pipeline",
+    "url": "https://github.com/pulkitmathurgoogle/Apigee-Simple-Github-Pipeline",
+    "paths": [
+      ".github/workflows/apigee-ci.yml"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "questionpy-org/questionpy-server",
+    "url": "https://github.com/questionpy-org/questionpy-server",
+    "paths": [
+      ".github/workflows/ci.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "npx-spectral",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "r-irbe/octupus-crawler",
+    "url": "https://github.com/r-irbe/octupus-crawler",
+    "paths": [
+      ".github/workflows/agent-pr-validation.yml"
+    ],
+    "tags": [
+      "npx-spectral",
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "rambleraptor/aepbase",
+    "url": "https://github.com/rambleraptor/aepbase",
+    "paths": [
+      ".github/workflows/openapi-lint.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "riosengineer/spectral-demo",
+    "url": "https://github.com/riosengineer/spectral-demo",
+    "paths": [
+      ".spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "routeur-ai/routeur-docs",
+    "url": "https://github.com/routeur-ai/routeur-docs",
+    "paths": [
+      ".github/workflows/ci.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "sailpoint-oss/api-specs",
+    "url": "https://github.com/sailpoint-oss/api-specs",
+    "paths": [
+      ".github/workflows/api-linter.yml"
+    ],
+    "tags": [
+      "action-v",
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "sander1095/openapi-spectral-talk",
+    "url": "https://github.com/sander1095/openapi-spectral-talk",
+    "paths": [
+      ".spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "santomaharaj/backstage",
+    "url": "https://github.com/santomaharaj/backstage",
+    "paths": [
+      "teamdigitale-spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "saucelabs/sauce-docs",
+    "url": "https://github.com/saucelabs/sauce-docs",
+    "paths": [
+      ".github/workflows/openapi-lint.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "selfpatch/ros2_medkit_clients",
+    "url": "https://github.com/selfpatch/ros2_medkit_clients",
+    "paths": [
+      ".github/workflows/validate-spec.yml"
+    ],
+    "tags": [
+      "npx-spectral"
+    ]
+  },
+  {
+    "repo": "shanon84/monorepo",
+    "url": "https://github.com/shanon84/monorepo",
+    "paths": [
+      "libs/openapi/openapi-files/src/main/resources/openapi/spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "smalligarjunan/cs-tech-research",
+    "url": "https://github.com/smalligarjunan/cs-tech-research",
+    "paths": [
+      ".github/workflows/validate-api-spec.yml"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "socraticDevBlog/pastebin",
+    "url": "https://github.com/socraticDevBlog/pastebin",
+    "paths": [
+      ".github/workflows/lint.yml",
+      ".spectral.yml"
+    ],
+    "tags": [
+      "action-v",
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "solvedac/unofficial-documentation",
+    "url": "https://github.com/solvedac/unofficial-documentation",
+    "paths": [
+      ".github/workflows/deploy.yaml",
+      ".github/workflows/lint.yaml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "stoplightio/governance-template-repo",
+    "url": "https://github.com/stoplightio/governance-template-repo",
+    "paths": [
+      ".github/workflows/spectral.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "stoplightio/spectral",
+    "url": "https://github.com/stoplightio/spectral",
+    "paths": [
+      ".github/workflows/release-nix.yml"
+    ],
+    "tags": [
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "stoplightio/spectral-action",
+    "url": "https://github.com/stoplightio/spectral-action",
+    "paths": [
+      ".my-custom.spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "stoplightio/style-guides-rulebook-series",
+    "url": "https://github.com/stoplightio/style-guides-rulebook-series",
+    "paths": [
+      ".github/workflows/main.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "straightchlorine/honeywatch",
+    "url": "https://github.com/straightchlorine/honeywatch",
+    "paths": [
+      ".github/workflows/ci.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "suinplayground/validate-openapi-schema-on-github-actions",
+    "url": "https://github.com/suinplayground/validate-openapi-schema-on-github-actions",
+    "paths": [
+      ".github/workflows/to-rdjson.js"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "suva-ch/risk-api",
+    "url": "https://github.com/suva-ch/risk-api",
+    "paths": [
+      ".github/workflows/validate-api-specifications.yaml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "sl-slash",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "t3hw00t/ARW",
+    "url": "https://github.com/t3hw00t/ARW",
+    "paths": [
+      ".github/workflows/interfaces.yml"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "takaya884/takavel",
+    "url": "https://github.com/takaya884/takavel",
+    "paths": [
+      ".github/workflows/openapi-check.yml"
+    ],
+    "tags": [
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "take4mats/openapispec-playground",
+    "url": "https://github.com/take4mats/openapispec-playground",
+    "paths": [
+      ".github/workflows/nodejs.yml"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "taufikxu/FD-ScoreMatching",
+    "url": "https://github.com/taufikxu/FD-ScoreMatching",
+    "paths": [
+      "SSM/configs/vae/celeba_spectral.yml",
+      "SSM/configs/wae/celeba_spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "teamdigitale/api-starter-kit-python",
+    "url": "https://github.com/teamdigitale/api-starter-kit-python",
+    "paths": [
+      ".github/workflows/lint.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "teamdigitale/dati-semantic-backend",
+    "url": "https://github.com/teamdigitale/dati-semantic-backend",
+    "paths": [
+      ".github/workflows/api-check.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "testthedocs/docs-workshop",
+    "url": "https://github.com/testthedocs/docs-workshop",
+    "paths": [
+      ".github/workflows/spectral.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "timdeschryver/Sandbox",
+    "url": "https://github.com/timdeschryver/Sandbox",
+    "paths": [
+      ".github/workflows/ci.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "toms74209200/openapi-todo-example",
+    "url": "https://github.com/toms74209200/openapi-todo-example",
+    "paths": [
+      ".github/workflows/lint-spec.yml"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "traPtitech/Checkin-openapi",
+    "url": "https://github.com/traPtitech/Checkin-openapi",
+    "paths": [
+      ".github/workflows/main.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "traPtitech/Emoine",
+    "url": "https://github.com/traPtitech/Emoine",
+    "paths": [
+      ".github/workflows/server.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "traPtitech/anke-to",
+    "url": "https://github.com/traPtitech/anke-to",
+    "paths": [
+      ".github/workflows/main.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "traPtitech/booQ",
+    "url": "https://github.com/traPtitech/booQ",
+    "paths": [
+      ".github/workflows/main.yaml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "traPtitech/traPortfolio",
+    "url": "https://github.com/traPtitech/traPortfolio",
+    "paths": [
+      ".github/workflows/main.yaml"
+    ],
+    "tags": [
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "traPtitech/traQ",
+    "url": "https://github.com/traPtitech/traQ",
+    "paths": [
+      ".github/workflows/swagger-change.yml"
+    ],
+    "tags": [
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "traPtitech/trap-collection-server",
+    "url": "https://github.com/traPtitech/trap-collection-server",
+    "paths": [
+      ".github/workflows/ci.yaml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "tractionguest/guest-api",
+    "url": "https://github.com/tractionguest/guest-api",
+    "paths": [
+      ".github/workflows/pipeline.yaml",
+      ".spectral.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v",
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "trakrf/platform",
+    "url": "https://github.com/trakrf/platform",
+    "paths": [
+      ".github/workflows/api-spec.yml"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "trento-project/wanda",
+    "url": "https://github.com/trento-project/wanda",
+    "paths": [
+      ".github/workflows/ci.yaml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "trento-project/web",
+    "url": "https://github.com/trento-project/web",
+    "paths": [
+      ".github/workflows/ci.yaml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "trifork/trireg2-api",
+    "url": "https://github.com/trifork/trireg2-api",
+    "paths": [
+      ".github/workflows/lint.yaml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "trmave/todo-ssd-project",
+    "url": "https://github.com/trmave/todo-ssd-project",
+    "paths": [
+      ".github/workflows/ci-check.yml"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "trolie/spec",
+    "url": "https://github.com/trolie/spec",
+    "paths": [
+      ".github/workflows/owasp.yaml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "sl-slash",
+      "spectral-cli",
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "trqlmao/avp",
+    "url": "https://github.com/trqlmao/avp",
+    "paths": [
+      ".github/workflows/conformance.yml"
+    ],
+    "tags": [
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "tus/tus-resumable-upload-protocol",
+    "url": "https://github.com/tus/tus-resumable-upload-protocol",
+    "paths": [
+      ".github/workflows/linter.yml",
+      ".spectral.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "fn-spectral",
+      "sl-slash",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "tylerlong/spectral-demo",
+    "url": "https://github.com/tylerlong/spectral-demo",
+    "paths": [
+      "src/.spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "ubicloud/ubicloud",
+    "url": "https://github.com/ubicloud/ubicloud",
+    "paths": [
+      "openapi/.spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "ubill-ge/sdk-generator",
+    "url": "https://github.com/ubill-ge/sdk-generator",
+    "paths": [
+      ".github/workflows/lint.yaml"
+    ],
+    "tags": [
+      "action"
+    ]
+  },
+  {
+    "repo": "vaibhav-jain/spectral-action",
+    "url": "https://github.com/vaibhav-jain/spectral-action",
+    "paths": [
+      ".github/workflows/main.yml"
+    ],
+    "tags": [
+      "action-v"
+    ]
+  },
+  {
+    "repo": "vamsi560/API-Lifecycle-Automation-Demo",
+    "url": "https://github.com/vamsi560/API-Lifecycle-Automation-Demo",
+    "paths": [
+      ".github/workflows/azure_api_deployment.yml"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "victorbecerragit/project-payment-gateway",
+    "url": "https://github.com/victorbecerragit/project-payment-gateway",
+    "paths": [
+      ".github/workflows/ci.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "vlad-vinskevitch/app-afesox",
+    "url": "https://github.com/vlad-vinskevitch/app-afesox",
+    "paths": [
+      ".github/workflows/pull-request-validation.yml"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "vtex/openapi-schemas",
+    "url": "https://github.com/vtex/openapi-schemas",
+    "paths": [
+      ".github/workflows/linter.yml",
+      ".spectral.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v",
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "wgutmann/win-podiums-com",
+    "url": "https://github.com/wgutmann/win-podiums-com",
+    "paths": [
+      ".github/workflows/ci.yml",
+      ".github/workflows/doc-check.yml"
+    ],
+    "tags": [
+      "npx-spectral",
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "whispir/openapi",
+    "url": "https://github.com/whispir/openapi",
+    "paths": [
+      ".github/workflows/api-style.yml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "whitej031788/demo-java-security",
+    "url": "https://github.com/whitej031788/demo-java-security",
+    "paths": [
+      ".github/workflows/build.yml"
+    ],
+    "tags": [
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "wot-oss/tmc",
+    "url": "https://github.com/wot-oss/tmc",
+    "paths": [
+      ".github/workflows/go.yml"
+    ],
+    "tags": [
+      "sl-slash",
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "wuan/klimacontrol",
+    "url": "https://github.com/wuan/klimacontrol",
+    "paths": [
+      ".github/workflows/openapi.yml"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "yhsomani/startup",
+    "url": "https://github.com/yhsomani/startup",
+    "paths": [
+      ".github/workflows/api-validation.yml"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "youmorry/expense-tracker",
+    "url": "https://github.com/youmorry/expense-tracker",
+    "paths": [
+      ".github/workflows/backend-ci.yml"
+    ],
+    "tags": [
+      "npx-spectral",
+      "sl-slash"
+    ]
+  },
+  {
+    "repo": "yspotts/api-style-guide",
+    "url": "https://github.com/yspotts/api-style-guide",
+    "paths": [
+      "spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  },
+  {
+    "repo": "yuankeyang/my-atrust",
+    "url": "https://github.com/yuankeyang/my-atrust",
+    "paths": [
+      ".github/workflows/pr-check.yml"
+    ],
+    "tags": [
+      "spectral-lint"
+    ]
+  },
+  {
+    "repo": "zahidaramai/MyInvoice-SDK-Middleware",
+    "url": "https://github.com/zahidaramai/MyInvoice-SDK-Middleware",
+    "paths": [
+      ".github/workflows/openapi-lint.yml"
+    ],
+    "tags": [
+      "cli-pkg",
+      "spectral-cli"
+    ]
+  },
+  {
+    "repo": "zeddo123/mlsolid",
+    "url": "https://github.com/zeddo123/mlsolid",
+    "paths": [
+      ".github/workflows/openapi-lint.yaml"
+    ],
+    "tags": [
+      "action",
+      "action-v"
+    ]
+  },
+  {
+    "repo": "zerobias-org/util",
+    "url": "https://github.com/zerobias-org/util",
+    "paths": [
+      "packages/spectral-config/rules/.jsonschema.spectral.yml"
+    ],
+    "tags": [
+      "fn-spectral"
+    ]
+  }
+]

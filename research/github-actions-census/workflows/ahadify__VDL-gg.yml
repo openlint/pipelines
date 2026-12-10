@@ -1,0 +1,386 @@
+# VDL Main CI Pipeline
+# Triggered on every PR to main and on push to main
+#
+# Pipeline stages:
+#   1. Install    — pnpm install with frozen lockfile
+#   2. Typecheck  — tsc --noEmit across all packages (parallel)
+#   3. Lint       — ESLint + Prettier check
+#   4. Unit Tests — Vitest with coverage thresholds
+#   5. Build      — turbo build across all packages (depends on typecheck + lint + test)
+#   6. Security   — Gitleaks secret scan
+#   7. E2E Tests  — Playwright against preview deploy (depends on build)
+
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  merge_group:
+    types: [checks_requested]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PNPM_VERSION: 9
+  NODE_VERSION: 20
+  TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+  TURBO_TEAM: ${{ vars.TURBO_TEAM }}
+  # Required env vars for build (non-secret values only)
+  NEXT_PUBLIC_APP_URL: http://localhost:3000
+  NEXT_PUBLIC_API_URL: http://localhost:3000/api
+
+jobs:
+  # ─────────────────────────────────────────────────────────
+  # Stage 1: Install
+  # ─────────────────────────────────────────────────────────
+  install:
+    name: Install
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      cache-hit: ${{ steps.cache.outputs.cache-hit }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Cache node_modules
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            node_modules
+            apps/*/node_modules
+            packages/*/node_modules
+          key: pnpm-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+
+  # ─────────────────────────────────────────────────────────
+  # Stage 2: Typecheck
+  # ─────────────────────────────────────────────────────────
+  typecheck:
+    name: Typecheck
+    runs-on: ubuntu-latest
+    needs: install
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+  # ─────────────────────────────────────────────────────────
+  # Stage 3: Lint
+  # ─────────────────────────────────────────────────────────
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    needs: install
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Format check
+        run: pnpm format:check
+
+  # ─────────────────────────────────────────────────────────
+  # Stage 4: Unit Tests
+  # ─────────────────────────────────────────────────────────
+  test:
+    name: Unit Tests
+    runs-on: ubuntu-latest
+    needs: install
+    timeout-minutes: 10
+    services:
+      # PostgreSQL for integration tests
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: vdl
+          POSTGRES_PASSWORD: vdl_test
+          POSTGRES_DB: vdl_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      # Redis for integration tests (WebSocket, job queues)
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://vdl:vdl_test@localhost:5432/vdl_test
+      REDIS_URL: redis://localhost:6379
+      AUTH_SECRET: test-secret-do-not-use-in-production
+      NODE_ENV: test
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run database migrations
+        run: pnpm db:migrate
+
+      - name: Run tests with coverage
+        run: pnpm test
+
+      - name: Upload coverage reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: |
+            apps/*/coverage/
+            packages/*/coverage/
+          retention-days: 7
+
+  # ─────────────────────────────────────────────────────────
+  # Stage 5: Build
+  # ─────────────────────────────────────────────────────────
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    needs: [typecheck, lint, test]
+    timeout-minutes: 10
+    env:
+      # Vercel-like environment for accurate build
+      VERCEL: 1
+      VERCEL_ENV: preview
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm build
+        env:
+          # These are needed for Next.js build-time env vars
+          NEXT_PUBLIC_SENTRY_DSN: ${{ secrets.NEXT_PUBLIC_SENTRY_DSN }}
+          NEXT_PUBLIC_POSTHOG_KEY: ${{ secrets.NEXT_PUBLIC_POSTHOG_KEY }}
+          NEXT_PUBLIC_POSTHOG_HOST: ${{ secrets.NEXT_PUBLIC_POSTHOG_HOST }}
+
+      - name: Analyze bundle size
+        uses: transferwise/actions-next-bundle-analyzer@v2
+        with:
+          working-directory: apps/web
+          build-script: build
+          token: ${{ secrets.GITHUB_TOKEN }}
+          comment: true
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-output
+          path: |
+            apps/web/.next/
+            apps/ws-server/dist/
+          retention-days: 1
+
+  # ─────────────────────────────────────────────────────────
+  # Stage 6: Security — Gitleaks
+  # ─────────────────────────────────────────────────────────
+  security-scan:
+    name: Secret Scan
+    runs-on: ubuntu-latest
+    needs: install
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # Full history for Gitleaks
+
+      - name: Gitleaks scan
+        uses: gitleaks/gitleaks-action@v2
+        with:
+          config-path: .gitleaks.toml
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # ─────────────────────────────────────────────────────────
+  # Stage 7: E2E Tests (Playwright)
+  # ─────────────────────────────────────────────────────────
+  e2e:
+    name: E2E Tests
+    runs-on: ubuntu-latest
+    needs: build
+    timeout-minutes: 15
+    env:
+      # Use the preview URL from the preview-deploy workflow
+      # Fallback to local for non-PR runs
+      PLAYWRIGHT_BASE_URL: ${{ needs.preview-deploy.outputs.preview-url || 'http://localhost:3000' }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright browsers
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run E2E tests
+        run: pnpm e2e
+        env:
+          E2E_BASE_URL: ${{ env.PLAYWRIGHT_BASE_URL }}
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+
+  # ─────────────────────────────────────────────────────────
+  # Stage 8: OpenAPI Lint (Spectral)
+  # ─────────────────────────────────────────────────────────
+  openapi-lint:
+    name: OpenAPI Lint
+    runs-on: ubuntu-latest
+    needs: install
+    timeout-minutes: 3
+    if: ${{ hashFiles('specs/openapi/*.yaml') != '' || hashFiles('specs/openapi/*.yml') != '' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Spectral Lint
+        uses: stoplightio/spectral-action@v1
+        with:
+          file_glob: 'specs/openapi/*.{yaml,yml}'
+          spectral_ruleset: .spectral.yaml
+
+  # ─────────────────────────────────────────────────────────
+  # Summary Job (required check for branch protection)
+  # ─────────────────────────────────────────────────────────
+  ci-summary:
+    name: CI Summary
+    runs-on: ubuntu-latest
+    needs: [typecheck, lint, test, build, security-scan, e2e, openapi-lint]
+    if: always()
+    steps:
+      - name: Check results
+        run: |
+          echo "## CI Pipeline Summary" >> $GITHUB_STEP_SUMMARY
+          echo "| Job | Result |" >> $GITHUB_STEP_SUMMARY
+          echo "|-----|--------|" >> $GITHUB_STEP_SUMMARY
+          echo "| typecheck | ${{ needs.typecheck.result }}" >> $GITHUB_STEP_SUMMARY
+          echo "| lint | ${{ needs.lint.result }}" >> $GITHUB_STEP_SUMMARY
+          echo "| test | ${{ needs.test.result }}" >> $GITHUB_STEP_SUMMARY
+          echo "| build | ${{ needs.build.result }}" >> $GITHUB_STEP_SUMMARY
+          echo "| security-scan | ${{ needs.security-scan.result }}" >> $GITHUB_STEP_SUMMARY
+          echo "| e2e | ${{ needs.e2e.result }}" >> $GITHUB_STEP_SUMMARY
+          echo "| openapi-lint | ${{ needs.openapi-lint.result }}" >> $GITHUB_STEP_SUMMARY
+
+          # Fail if any required job failed
+          REQUIRED=("typecheck" "lint" "test" "build" "security-scan" "e2e")
+          FAILED=()
+          for job in "${REQUIRED[@]}"; do
+            if [[ "$(eval echo \${{ needs.${job}.result }})" != "success" ]]; then
+              FAILED+=("$job")
+            fi
+          done
+          if [[ ${#FAILED[@]} -gt 0 ]]; then
+            echo "## :x: Failed jobs: ${FAILED[*]}" >> $GITHUB_STEP_SUMMARY
+            exit 1
+          fi
+          echo "## :white_check_mark: All required jobs passed" >> $GITHUB_STEP_SUMMARY

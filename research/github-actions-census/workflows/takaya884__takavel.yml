@@ -1,0 +1,50 @@
+name: OpenAPI Check
+
+# ─────────────────────────────────────────────
+# docs/openapi.yaml の構文検証と、フロント型の再生成差分確認
+# 学習ポイント:
+#   ・スキーマファーストを CI で強制し、手書き API 仕様のドリフトを防ぐ
+#   ・生成物をコミットせず、常に CI で再生成 → 差分が出たら PR を落とす
+# ─────────────────────────────────────────────
+
+on:
+  pull_request:
+    paths:
+      - 'docs/openapi.yaml'
+      - 'frontend/package*.json'
+      - '.github/workflows/openapi-check.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'docs/openapi.yaml'
+
+jobs:
+  validate:
+    name: Validate openapi.yaml
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Lint OpenAPI (spectral)
+        run: |
+          npx --yes @stoplight/spectral-cli@6 lint docs/openapi.yaml \
+            --ruleset https://unpkg.com/@stoplight/spectral-rulesets/dist/rulesets/oas.json
+
+      - name: Generate TS types and check drift
+        working-directory: frontend
+        run: |
+          if [ -f package.json ]; then
+            npm ci
+            npx openapi-typescript ../docs/openapi.yaml -o src/shared/api/types.gen.ts
+            if ! git diff --quiet src/shared/api/types.gen.ts; then
+              echo "::error::openapi.yaml と types.gen.ts に差分があります。ローカルで 'make openapi-types' を実行してコミットしてください。"
+              git --no-pager diff src/shared/api/types.gen.ts
+              exit 1
+            fi
+          fi

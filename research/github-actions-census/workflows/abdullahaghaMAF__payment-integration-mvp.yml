@@ -1,0 +1,105 @@
+name: Payment Integration MVP — CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  DOTNET_VERSION: '8.0.x'
+  PAYMENT_API_NAME: 'func-payment-api-mvp'
+  MOCK_PSP_NAME: 'func-mock-psp-mvp'
+
+jobs:
+  # ─── BUILD & VALIDATE ───
+  build-and-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Build solution
+        run: dotnet build PaymentIntegrationMvp.sln --configuration Release
+
+      # OpenAPI spec validation
+      - name: Validate OpenAPI Spec
+        run: |
+          npm install -g @stoplight/spectral-cli
+          echo '{"extends": ["spectral:oas"]}' > .spectral.json
+          spectral lint openapi/payment-api-v1.yaml
+
+  # ─── DEPLOY ───
+  deploy:
+    needs: build-and-validate
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Install Azure Functions Core Tools
+        run: npm install -g azure-functions-core-tools@4 --unsafe-perm true
+
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Build solution
+        run: dotnet build PaymentIntegrationMvp.sln --configuration Release
+
+      - name: Deploy Mock PSP
+        run: |
+          cd MockPsp
+          func azure functionapp publish ${{ env.MOCK_PSP_NAME }} --dotnet-isolated
+
+      - name: Deploy Payment API
+        run: |
+          cd PaymentApi
+          func azure functionapp publish ${{ env.PAYMENT_API_NAME }} --dotnet-isolated
+
+  # ─── SMOKE TEST ───
+  smoke-test:
+    needs: deploy
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    steps:
+      - name: Wait for cold start
+        run: sleep 30
+
+      - name: Health Check - Payment API
+        run: |
+          for i in 1 2 3 4 5; do
+            response=$(curl -s -o /dev/null -w "%{http_code}" https://func-payment-api-mvp.azurewebsites.net/api/v1/health)
+            echo "Attempt $i: status $response"
+            if [ "$response" = "200" ]; then
+              echo "✅ Payment API is healthy"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Health check failed after 5 attempts"
+          exit 1
+
+      - name: Health Check - Mock PSP
+        run: |
+          for i in 1 2 3 4 5; do
+            response=$(curl -s -o /dev/null -w "%{http_code}" https://func-mock-psp-mvp.azurewebsites.net/api/provider-a/health)
+            echo "Attempt $i: status $response"
+            if [ "$response" = "200" ]; then
+              echo "✅ Mock PSP is healthy"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Mock PSP health check failed after 5 attempts"
+          exit 1

@@ -1,0 +1,112 @@
+name: Validate API Contracts
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'contracts/**'
+      - '.spectral.yaml'
+  pull_request:
+    paths:
+      - 'contracts/**'
+      - '.spectral.yaml'
+
+jobs:
+  validate-contracts:
+    name: Validate API Contracts
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Validate with Spectral
+        run: pnpm exec spectral lint contracts/master/Master_OpenAPI.yaml --config .spectral.yaml
+        continue-on-error: false
+
+      - name: Validate with Swagger CLI
+        run: pnpm exec swagger-cli validate contracts/master/Master_OpenAPI.yaml
+        continue-on-error: false
+
+      - name: Check contract synchronization
+        run: |
+          MASTER_OPS=$(grep -c "operationId:" contracts/master/Master_OpenAPI.yaml)
+          SERVICE_OPS=$(find contracts/services -name "*.openapi.yaml" -exec grep -c "operationId:" {} \; | paste -sd+ | bc)
+          echo "Master operations: $MASTER_OPS"
+          echo "Service operations: $SERVICE_OPS"
+          if [ "$MASTER_OPS" -ne "$SERVICE_OPS" ]; then
+            echo "❌ Contract synchronization failed: Master ($MASTER_OPS) != Services ($SERVICE_OPS)"
+            exit 1
+          fi
+          echo "✅ Contract synchronization validated"
+
+      - name: Generate validation report
+        run: |
+          echo "# Contract Validation Report" > contract_validation_report.md
+          echo "" >> contract_validation_report.md
+          echo "**Date:** $(date)" >> contract_validation_report.md
+          echo "**Commit:** ${GITHUB_SHA::8}" >> contract_validation_report.md
+          echo "**Status:** ✅ PASSED" >> contract_validation_report.md
+          echo "" >> contract_validation_report.md
+          echo "## Validation Results" >> contract_validation_report.md
+          echo "- Spectral linting: ✅ PASSED" >> contract_validation_report.md
+          echo "- Swagger CLI validation: ✅ PASSED" >> contract_validation_report.md
+          echo "- Contract synchronization: ✅ PASSED" >> contract_validation_report.md
+
+      - name: Upload validation report
+        uses: actions/upload-artifact@v4
+        with:
+          name: contract-validation-report
+          path: contract_validation_report.md
+          retention-days: 30
+
+  test-contracts-sync:
+    name: Test Contract Synchronization
+    runs-on: ubuntu-latest
+    needs: validate-contracts
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run contract synchronization tests
+        run: |
+          # Create a simple sync check script
+          cat > check_sync.ps1 << 'EOF'
+          $masterOps = (Select-String -Path "contracts/master/Master_OpenAPI.yaml" -Pattern "operationId:").Count
+          $serviceOps = 0
+          $serviceFiles = Get-ChildItem "contracts/services/*.openapi.yaml"
+          foreach ($file in $serviceFiles) {
+            $ops = (Select-String -Path $file.FullName -Pattern "operationId:").Count
+            $serviceOps += $ops
+          }
+
+          if ($masterOps -eq $serviceOps) {
+            Write-Host "✅ Synchronization OK: $masterOps operations"
+            exit 0
+          } else {
+            Write-Host "❌ Synchronization FAILED: Master ($masterOps) != Services ($serviceOps)"
+            exit 1
+          }
+          EOF
+
+          # Run PowerShell script on Linux
+          pwsh -File check_sync.ps1

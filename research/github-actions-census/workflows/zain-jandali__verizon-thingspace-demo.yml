@@ -1,0 +1,273 @@
+name: API Contract Tests
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  schedule:
+    # Run tests every 6 hours
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+jobs:
+  contract-tests:
+    name: Contract Tests (Mock)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: demo/package.json
+
+      - name: Install dependencies
+        working-directory: demo
+        run: npm ci
+
+      - name: Run Newman tests (Mock environment)
+        working-directory: demo
+        run: |
+          npx newman run collections/quickstart.postman_collection.json \
+            -e environments/mock.postman_environment.json \
+            --reporters cli,json,htmlextra \
+            --reporter-json-export results/newman-report.json \
+            --reporter-htmlextra-export results/newman-report.html \
+            --bail
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: newman-results-mock
+          path: demo/results/
+          retention-days: 30
+
+      - name: Comment PR with results
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const report = JSON.parse(fs.readFileSync('demo/results/newman-report.json', 'utf8'));
+
+            const stats = report.run.stats;
+            const failures = report.run.failures;
+
+            let comment = `## 🧪 API Contract Tests Results\n\n`;
+            comment += `**Environment**: Mock\n`;
+            comment += `**Status**: ${failures.length === 0 ? '✅ PASSED' : '❌ FAILED'}\n\n`;
+            comment += `### Stats\n`;
+            comment += `- Total Requests: ${stats.requests.total}\n`;
+            comment += `- Passed: ✅ ${stats.requests.total - stats.requests.failed}\n`;
+            comment += `- Failed: ❌ ${stats.requests.failed}\n`;
+            comment += `- Total Assertions: ${stats.assertions.total}\n`;
+            comment += `- Avg Response Time: ${Math.round(report.run.timings.responseAverage)}ms\n\n`;
+
+            if (failures.length > 0) {
+              comment += `### ❌ Failures\n`;
+              failures.forEach(failure => {
+                comment += `- **${failure.source.name}**: ${failure.error.message}\n`;
+              });
+            }
+
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: comment
+            });
+
+  sandbox-tests:
+    name: Integration Tests (Sandbox)
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' || github.event_name == 'schedule'
+    needs: contract-tests
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: demo/package.json
+
+      - name: Install dependencies
+        working-directory: demo
+        run: npm ci
+
+      - name: Run Newman tests (Sandbox environment)
+        working-directory: demo
+        env:
+          POSTMAN_API_KEY: ${{ secrets.POSTMAN_API_KEY }}
+          VERIZON_BEARER_TOKEN: ${{ secrets.VERIZON_SANDBOX_TOKEN }}
+          VERIZON_ORG_ID: ${{ secrets.VERIZON_ORG_ID }}
+        run: |
+          # Create temp environment with secrets
+          jq '.values |= map(
+            if .key == "bearerToken" then .value = env.VERIZON_BEARER_TOKEN
+            elif .key == "orgId" then .value = env.VERIZON_ORG_ID
+            else . end
+          )' environments/sandbox.postman_environment.json > /tmp/sandbox-env.json
+
+          npx newman run collections/quickstart.postman_collection.json \
+            -e /tmp/sandbox-env.json \
+            --reporters cli,json,htmlextra \
+            --reporter-json-export results/newman-sandbox-report.json \
+            --reporter-htmlextra-export results/newman-sandbox-report.html \
+            --timeout-request 10000 \
+            --delay-request 500
+
+      - name: Upload sandbox test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: newman-results-sandbox
+          path: demo/results/
+          retention-days: 30
+
+      - name: Notify on failure
+        if: failure()
+        uses: slackapi/slack-github-action@v1
+        with:
+          webhook-url: ${{ secrets.SLACK_WEBHOOK_URL }}
+          payload: |
+            {
+              "text": "🚨 Verizon API Sandbox Tests Failed",
+              "blocks": [
+                {
+                  "type": "section",
+                  "text": {
+                    "type": "mrkdwn",
+                    "text": "*Sandbox API tests failed*\n\nWorkflow: ${{ github.workflow }}\nBranch: ${{ github.ref_name }}\n<${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|View Run>"
+                  }
+                }
+              ]
+            }
+
+  governance-check:
+    name: API Governance & Security
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Spectral (OpenAPI linter)
+        run: npm install -g @stoplight/spectral-cli
+
+      - name: Lint OpenAPI specs
+        working-directory: demo/specs
+        run: |
+          for spec in *.yaml; do
+            echo "Linting $spec..."
+            spectral lint "$spec" --ruleset .spectral.yml || exit 1
+          done
+
+      - name: Check for secrets in examples
+        run: |
+          # Ensure no real credentials in mock data or collections
+          if grep -r -i -E "(password|secret|token|api[_-]?key).*:.*['\"](?!.*REPLACE|YOUR_|EXAMPLE|mock)[a-zA-Z0-9]{20,}" demo/; then
+            echo "❌ Found potential secrets in demo files!"
+            exit 1
+          fi
+          echo "✅ No secrets found"
+
+      - name: Validate JSON schemas
+        run: |
+          for json in demo/collections/*.json demo/environments/*.json; do
+            echo "Validating $json..."
+            jq empty "$json" || exit 1
+          done
+          echo "✅ All JSON files valid"
+
+  performance-baseline:
+    name: Performance Baseline
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: demo/package.json
+
+      - name: Install dependencies
+        working-directory: demo
+        run: npm ci
+
+      - name: Run performance tests
+        working-directory: demo
+        run: |
+          npx newman run collections/quickstart.postman_collection.json \
+            -e environments/mock.postman_environment.json \
+            --iteration-count 10 \
+            --reporters cli,json \
+            --reporter-json-export results/performance-report.json
+
+      - name: Analyze performance
+        run: |
+          # Extract avg response times
+          AVG_TIME=$(jq '.run.timings.responseAverage' demo/results/performance-report.json)
+          echo "Average response time: ${AVG_TIME}ms"
+
+          # Fail if avg > 500ms (mock should be fast)
+          if (( $(echo "$AVG_TIME > 500" | bc -l) )); then
+            echo "❌ Performance degraded: ${AVG_TIME}ms > 500ms threshold"
+            exit 1
+          fi
+
+          echo "✅ Performance within acceptable range"
+
+      - name: Upload performance results
+        uses: actions/upload-artifact@v4
+        with:
+          name: performance-results
+          path: demo/results/performance-report.json
+          retention-days: 90
+
+  deploy-docs:
+    name: Deploy Documentation
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    needs: [contract-tests, governance-check]
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Build Next.js app
+        run: |
+          npm install
+          npm run build
+
+      - name: Deploy to Vercel
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          npm install -g vercel
+          vercel --prod --token=$VERCEL_TOKEN --yes

@@ -1,0 +1,76 @@
+name: Lint and Publish OpenAPI Spec
+
+on:
+  pull_request:
+    branches:
+      - main
+      - master
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+env:
+  SPEC_PATH: src/main/resources/openapi/openapi-spec.yml
+
+jobs:
+  Spectral-Lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+
+      - name: Install Spectral
+        run: npm install -g @stoplight/spectral-cli
+
+      - name: Lint OpenAPI spec
+        run: spectral lint "${{ env.SPEC_PATH }}"
+
+  Upload-Spec-Artifact:
+    if: github.event_name == 'push'
+    needs: [ Spectral-Lint ]
+    runs-on: ubuntu-latest
+    outputs:
+      upload_artifact_name: ${{ steps.upload.outputs.artifact_name }}
+      api_version: ${{ steps.version.outputs.api_version }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Derive API version from git SHA
+        id: version
+        run: |
+          SHORT_SHA=$(git rev-parse --short HEAD)
+          echo "api_version=0.0.0-${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload OpenAPI spec as artifact
+        id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: cpp-case-aggregator-openapi-${{ steps.version.outputs.api_version }}
+          path: ${{ env.SPEC_PATH }}
+          retention-days: 7
+
+      - name: Set artifact name output
+        run: echo "artifact_name=cpp-case-aggregator-openapi-${{ steps.version.outputs.api_version }}" >> "$GITHUB_OUTPUT"
+
+  Push-Draft-OpenAPI-Spec-Redocly:
+    if: github.event_name == 'push'
+    needs: [ Upload-Spec-Artifact ]
+    uses: ./.github/workflows/publish-openapi-redocly.yml
+    secrets:
+      REDOCLY_AUTHORIZATION: ${{ secrets.REDOCLY_AUTHORIZATION }}
+    with:
+      upload_artifact_name: ${{ needs.Upload-Spec-Artifact.outputs.upload_artifact_name }}
+      redocly_organization: ${{ vars.REDOCLY_ORGANISATION }}
+      api_name: ${{ github.event.repository.name }}
+      redocly_project: ${{ vars.REDOCLY_PROJECT }}
+      api_version: ${{ needs.Upload-Spec-Artifact.outputs.api_version }}
+      mount_path: apis/
+      is_release: false

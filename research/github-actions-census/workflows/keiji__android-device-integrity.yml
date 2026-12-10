@@ -1,0 +1,36 @@
+name: OpenAPI Lint
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - 'server/play_integrity/openapi.yaml'
+      - 'server/key_attestation/openapi.yaml'
+  pull_request:
+    branches: [ "main", "feature/**" ]
+    paths:
+      - 'server/play_integrity/openapi.yaml'
+      - 'server/key_attestation/openapi.yaml'
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '18' # Spectralの実行にはNode.jsが必要
+
+      - name: Install Spectral
+        run: npm install -g @stoplight/spectral-cli
+
+      - name: Run Spectral lint for Play Integrity
+        working-directory: ./server/play_integrity
+        run: spectral lint openapi.yaml --ruleset ../.spectral.yaml
+
+      - name: Run Spectral lint for Key Attestation
+        working-directory: ./server/key_attestation
+        run: spectral lint openapi.yaml --ruleset ../.spectral.yaml

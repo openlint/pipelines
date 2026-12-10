@@ -1,0 +1,157 @@
+name: ci
+
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+
+jobs:
+  quality:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Debug workflow file (prove SHA)
+        run: |
+          echo "DEBUG: workflow file from workspace:"
+          sed -n '1,220p' .github/workflows/ci.yml
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          check-latest: true
+
+      - name: AGENTS.md sentinels
+        shell: pwsh
+        run: ./scripts/agents/agents-sentinel-check.ps1
+
+      - name: Install
+        run: npm ci
+
+      # ✅ NEW: build @lokaltreu/ui before anything that imports it (dist is gitignored)
+      - name: Build UI package
+        run: npm --prefix ./packages/ui run build
+
+      - name: Verify UI dist exists
+        run: |
+          ls -la packages/ui || true
+          ls -la packages/ui/dist || true
+          test -f packages/ui/dist/index.js || (echo "missing packages/ui/dist/index.js" && exit 1)
+          test -f packages/ui/dist/index.d.ts || (echo "missing packages/ui/dist/index.d.ts" && exit 1)
+
+      - name: Build workspace types
+        run: npm run -w packages/types build
+
+      - name: Lint
+        run: npm run lint
+
+      - name: OpenAPI Lint (Spectral)
+        run: npx @stoplight/spectral-cli lint --ruleset "$GITHUB_WORKSPACE/.spectral.yaml" "$GITHUB_WORKSPACE/apps/api/openapi/lokaltreu-openapi-v2.0.yaml"
+
+      # Wichtig:
+      # packages/types build erzeugt bereits die generierten OpenAPI-Types (packages/types/src/openapi.ts).
+      # Daher hier KEIN zusätzlicher "Contract types" Step, der ins Repo schreibt (z.B. index.d.ts),
+      # um Drift/Untracked Changes im CI zu vermeiden.
+
+      - name: Build
+        env:
+          LOKALTREU_API_UPSTREAM: http://127.0.0.1:4010
+          LOKALTREU_STAFF_API_UPSTREAM: http://127.0.0.1:4010
+        run: npm run build
+
+      - name: Tests + Coverage
+        run: npm test --workspaces -- --coverage
+
+      - name: Enforce coverage >= 80%
+        run: npm run enforce:coverage
+
+      - name: Enforce schema_drift = 0
+        run: npm run contract:drift:check
+
+      - name: RFC7807 conformity checks
+        run: npm run problemjson:check
+
+      - name: Install Playwright browsers (web)
+        run: npx playwright install --with-deps chromium
+
+      - name: Build web (standalone)
+        env:
+          LOKALTREU_API_UPSTREAM: http://127.0.0.1:4010
+          LOKALTREU_STAFF_API_UPSTREAM: http://127.0.0.1:4010
+          NEXT_PUBLIC_LOKALTREU_API_UPSTREAM: http://127.0.0.1:4010
+          NEXT_PUBLIC_LOKALTREU_STAFF_API_UPSTREAM: http://127.0.0.1:4010
+        run: npm --prefix ./apps/web run build
+
+      - name: Verify standalone entry
+        run: |
+          ls -la apps/web/.next || true
+          ls -la apps/web/.next/standalone || true
+          test -f apps/web/.next/standalone/apps/web/server.js || (echo "missing standalone server.js" && exit 1)
+
+      - name: Web E2E (Playwright - Smoke, Runner owns)
+        env:
+          LOKALTREU_API_UPSTREAM: http://127.0.0.1:4010
+          LOKALTREU_STAFF_API_UPSTREAM: http://127.0.0.1:4010
+          NEXT_PUBLIC_LOKALTREU_API_UPSTREAM: http://127.0.0.1:4010
+          NEXT_PUBLIC_LOKALTREU_STAFF_API_UPSTREAM: http://127.0.0.1:4010
+          E2E_RUNNER_OWNS_WEBSERVER: "1"
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          echo "CI GIT_SHA=$GITHUB_SHA BRANCH=${GITHUB_REF_NAME:-unknown}"
+          sed -n '1,120p' apps/web/e2e/run-e2e-ci.js
+          echo "CI E2E_BASE_URL='${E2E_BASE_URL:-}'"
+          echo "CI E2E_RUNNER_OWNS_WEBSERVER='${E2E_RUNNER_OWNS_WEBSERVER:-}'"
+          echo "CI LOKALTREU_API_UPSTREAM='${LOKALTREU_API_UPSTREAM:-}'"
+          echo "CI LOKALTREU_STAFF_API_UPSTREAM='${LOKALTREU_STAFF_API_UPSTREAM:-}'"
+          node apps/web/e2e/run-e2e-ci.js
+
+      - name: Final marker (prove job reached end of steps)
+        if: always()
+        shell: bash
+        run: |
+          echo "FINAL_MARKER_TIMESTAMP=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          echo "FINAL_MARKER_GITHUB_SHA=${GITHUB_SHA}"
+          echo "FINAL_MARKER_GITHUB_RUN_ID=${GITHUB_RUN_ID}"
+          echo "FINAL_MARKER_GITHUB_JOB=${GITHUB_JOB}"
+          echo "FINAL_MARKER_REACHED"
+
+      - name: E2E cleanup (always)
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          run_bounded() {
+            timeout 10s bash -lc "$1" || true
+          }
+          echo "== open ports (3002/4010) =="
+          run_bounded "(ss -lntp || true) | egrep ':(3002|4010)\\b' || true"
+
+          echo "== processes (prism/next/playwright/node) =="
+          run_bounded "ps aux | egrep 'prism|next|playwright|node' | head -n 80 || true"
+
+          echo "== kill likely leftovers =="
+          run_bounded "pkill -f 'prism mock' || true"
+          run_bounded "pkill -f 'apps/web/server.js' || true"
+          run_bounded "pkill -f 'next' || true"
+          run_bounded "pkill -f 'playwright' || true"
+
+          echo "== open ports after kill =="
+          run_bounded "(ss -lntp || true) | egrep ':(3002|4010)\\b' || true"
+          echo "CLEANUP_DONE"
+
+      - name: Upload Playwright report (always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            apps/web/playwright-report
+            apps/web/test-results
+          if-no-files-found: ignore

@@ -1,0 +1,21 @@
+# Spectral is a static analysis tool for JSON, JSON Schema, OpenAPI, AsyncAPI, and GraphQL.
+# We use it to declarative set the rules for our schema registry.
+extends:
+  - rules/events.yml
+
+overrides:
+  - files:
+    # Should be better if we can include the context/envelopes folder 
+    # but Spectral doesn't match different file paths well: https://github.com/stoplightio/spectral/issues/2424
+    # For envelopes, for legacy reasons, we have to turn off some rules:
+    # - Required fields is not mandatory
+    # - name of the schema is not pascal case
+      - "envelope_*.schema.json" 
+    rules:
+      requiredMustBePresentAndNotEmptyAndAllPropertiesBeDefined: "off"
+      nameMustBePascalCase: "off"  
+  - files:
+      # Legacy field in camel case
+      - "envelope_*.schema.json#/definitions/linktree/properties/validation_details"
+    rules:
+      propertyKeyMustBeCamelCase: "off"

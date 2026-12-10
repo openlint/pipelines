@@ -1,0 +1,240 @@
+name: Contract CI
+
+on:
+  pull_request:
+    paths:
+      - 'contracts/**'
+      - '.github/workflows/**'
+      - 'frontend/**'
+  push:
+    branches:
+      - main
+    paths:
+      - 'contracts/**'
+
+jobs:
+  lint-contract:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Install openapi-generator-cli
+        run: npm install -g @openapitools/openapi-generator-cli
+      - name: Install Spectral
+        run: npm install -g @stoplight/spectral-cli@6.11.0
+
+      - name: Lint OpenAPI with Spectral
+        run: spectral lint contracts/openapi.yaml --fail-severity=error
+
+  generate-client:
+    runs-on: ubuntu-latest
+    needs: lint-contract
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Install openapi-generator-cli
+        run: npm install -g @openapitools/openapi-generator-cli
+
+      - name: Validate OpenAPI (yaml parser)
+        run: |
+          python -c "import sys, yaml; yaml.safe_load(open('contracts/openapi.yaml'))"
+
+      - name: Generate TypeScript client
+        run: ./scripts/generate-client.sh
+
+      - name: Verify generated client
+        run: |
+          echo "Checking generated client structure..."
+          test -d generated/ts-client || (echo "❌ Output directory not created" && exit 1)
+          test -f generated/ts-client/src/apis/WhiskeysApi.ts || (echo "❌ WhiskeysApi.ts not found" && exit 1)
+          test -f generated/ts-client/src/models/Whiskey.ts || (echo "❌ Whiskey model not found" && exit 1)
+          echo "✅ Generated client structure looks good"
+          
+      - name: List generated files
+        run: |
+          echo "Generated API files:"
+          ls -la generated/ts-client/src/apis/ || true
+          echo ""
+          echo "Generated model files:"
+          ls -la generated/ts-client/src/models/ || true
+      - name: Generate TypeScript client using Docker
+        run: |
+          docker run --rm -v "${PWD}:/local" openapitools/openapi-generator-cli:v7.2.0 generate \
+            -i /local/contracts/openapi.yaml \
+            -g typescript-fetch \
+            -o /local/generated/ts-client
+          
+          # Fix file permissions created by Docker
+          sudo chown -R $(id -u):$(id -g) generated/ts-client
+
+      - name: Create package.json for generated client
+        run: |
+          cat > generated/ts-client/package.json << 'EOF'
+          {
+            "name": "whiskey-inventory-client",
+            "version": "1.0.0",
+            "description": "TypeScript client for Whiskey Inventory API",
+            "main": "index.ts",
+            "scripts": {
+              "build": "tsc",
+              "type-check": "tsc --noEmit"
+            },
+            "dependencies": {
+              "whatwg-fetch": "^3.6.2"
+            },
+            "devDependencies": {
+              "@types/node": "^18.0.0",
+              "typescript": "^5.3.3"
+            }
+          }
+          EOF
+
+      - name: Create tsconfig.json for generated client
+        run: |
+          cat > generated/ts-client/tsconfig.json << 'EOF'
+          {
+            "compilerOptions": {
+              "target": "ES2020",
+              "module": "ESNext",
+              "lib": ["ES2020", "DOM"],
+              "declaration": true,
+              "outDir": "./dist",
+              "strict": true,
+              "esModuleInterop": true,
+              "skipLibCheck": true,
+              "forceConsistentCasingInFileNames": true,
+              "moduleResolution": "node",
+              "resolveJsonModule": true,
+              "isolatedModules": true
+            },
+            "include": ["**/*.ts"],
+            "exclude": ["node_modules", "dist"]
+          }
+          EOF
+
+      - name: Verify client generation
+        run: |
+          if [ ! -d "generated/ts-client" ]; then
+            echo "ERROR: Client generation failed - directory not created"
+            exit 1
+          fi
+          if [ ! -f "generated/ts-client/apis/index.ts" ]; then
+            echo "WARNING: Expected API files not found"
+          fi
+          ls -la generated/ts-client
+
+      - name: Validate generated client compiles
+        run: |
+          cd generated/ts-client
+          npm install
+          npx tsc --noEmit
+
+      - name: Upload generated client
+        uses: actions/upload-artifact@v4
+        with:
+          name: ts-client
+          path: generated/ts-client
+          retention-days: 7
+
+  build-frontend:
+    runs-on: ubuntu-latest
+    needs: generate-client
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check if frontend exists
+        id: check-frontend
+        run: |
+          if [ -f "frontend/package.json" ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Node
+        if: steps.check-frontend.outputs.exists == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+          cache-dependency-path: 'frontend/package-lock.json'
+
+      - name: Download generated client
+        if: steps.check-frontend.outputs.exists == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: ts-client
+          path: generated/ts-client
+
+      - name: Install frontend dependencies
+        if: steps.check-frontend.outputs.exists == 'true'
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build frontend
+        if: steps.check-frontend.outputs.exists == 'true'
+        working-directory: frontend
+        run: npm run build
+
+      - name: Run frontend tests
+        if: steps.check-frontend.outputs.exists == 'true'
+        working-directory: frontend
+        run: npm test
+
+      - name: Upload build artifacts
+        if: steps.check-frontend.outputs.exists == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-build
+          path: frontend/dist
+          retention-days: 7
+
+  preview-comment:
+    runs-on: ubuntu-latest
+    needs: [lint-contract, generate-client, build-frontend]
+    if: always() && github.event_name == 'pull_request'
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Comment PR
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const lintStatus = '${{ needs.lint-contract.result }}';
+            const generateStatus = '${{ needs.generate-client.result }}';
+            const buildStatus = '${{ needs.build-frontend.result }}';
+            
+            let message = '## 🔍 Contract CI Results\n\n';
+            message += `- **OpenAPI Lint**: ${lintStatus === 'success' ? '✅ Passed' : '❌ Failed'}\n`;
+            message += `- **Client Generation**: ${generateStatus === 'success' ? '✅ Passed' : '❌ Failed'}\n`;
+            message += `- **Frontend Build**: ${buildStatus === 'success' ? '✅ Passed' : buildStatus === 'skipped' ? '⏭️ Skipped (no frontend)' : '❌ Failed'}\n`;
+            
+            if (lintStatus === 'success' && generateStatus === 'success') {
+              message += '\n✨ All contract validations passed!\n';
+            }
+            
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: message
+            });

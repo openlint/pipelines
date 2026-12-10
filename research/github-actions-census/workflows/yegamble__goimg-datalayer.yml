@@ -1,0 +1,877 @@
+name: CI
+
+# CI Pipeline Optimization Notes:
+# - Service containers (PostgreSQL, Redis) are duplicated across jobs due to
+#   GitHub Actions job isolation - this is a platform limitation, not a configuration issue
+# - Common database setup logic (migrations, health checks) is extracted to a
+#   composite action (.github/actions/setup-database) to reduce duplication
+# - Jobs run in parallel where possible to minimize total CI time
+
+# Trigger on push to main/develop branches and all pull requests
+on:
+  push:
+    branches:
+      - main
+      - develop
+      - 'claude/*'
+  pull_request:
+    branches:
+      - "**"
+
+# Cancel in-progress runs on new commits to the same PR
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+env:
+  GO_VERSION: "1.25.5"  # Pinned to specific version to match go.mod toolchain
+  GOLANGCI_LINT_VERSION: "v2.6.2"
+
+jobs:
+  # ============================================================================
+  # Linting - Code quality and style checks
+  # ============================================================================
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+
+      - name: Set up Go Environment
+        uses: ./.github/actions/setup-go-env
+        with:
+          go-version: ${{ env.GO_VERSION }}
+
+      - name: Download and verify dependencies
+        run: |
+          go mod download
+          go mod verify
+
+      - name: Check go.mod and go.sum are in sync
+        run: |
+          go mod tidy
+          if ! git diff --quiet go.mod go.sum; then
+            echo "ERROR: go.mod and go.sum are out of sync"
+            echo "Run 'go mod tidy' locally and commit the changes"
+            git diff go.mod go.sum
+            exit 1
+          fi
+
+      - name: Run golangci-lint
+        uses: golangci/golangci-lint-action@971e284b6050e8a5849b72094c50ab08da042db8 # v6.1.1
+        with:
+          version: ${{ env.GOLANGCI_LINT_VERSION }}
+          args: --timeout=10m --config=.golangci.yml
+          # Only show new issues on PRs
+          only-new-issues: ${{ github.event_name == 'pull_request' }}
+
+      - name: Run go fmt check
+        run: |
+          if [ "$(gofmt -s -l . | wc -l)" -gt 0 ]; then
+            echo "The following files are not formatted:"
+            gofmt -s -l .
+            exit 1
+          fi
+
+      - name: Run go vet
+        run: go vet ./...
+
+  # ============================================================================
+  # Unit Tests - Fast, isolated tests with race detection
+  # ============================================================================
+  test-unit:
+    name: Unit Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+
+      - name: Set up Go Environment
+        uses: ./.github/actions/setup-go-env
+        with:
+          go-version: ${{ env.GO_VERSION }}
+
+      - name: Download dependencies
+        run: go mod download
+
+      - name: Verify dependencies
+        run: go mod verify
+
+      - name: Run unit tests with race detection
+        run: |
+          set -o pipefail
+          echo "Running unit tests..."
+          go test -race -short -coverprofile=coverage-unit.out -covermode=atomic \
+            -timeout 10m -parallel=4 -tags='!integration' ./... 2>&1 | tee test-output.txt || TEST_EXIT=$?
+
+          # Check if any tests were run
+          if grep -q "no test files" test-output.txt || [ ! -f coverage-unit.out ]; then
+            echo "No unit tests found or no coverage generated"
+            # Create empty coverage file so downstream jobs don't fail
+            echo "mode: atomic" > coverage-unit.out
+          fi
+
+          # Exit with original test exit code if tests failed
+          exit ${TEST_EXIT:-0}
+
+      - name: Add Unit Test Coverage Summary
+        if: always()
+        run: |
+          echo "## Unit Test Coverage" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+          if [ -f coverage-unit.out ] && [ -s coverage-unit.out ] && [ "$(wc -l < coverage-unit.out)" -gt 1 ]; then
+            TOTAL_COVERAGE=$(go tool cover -func=coverage-unit.out | grep total | awk '{print $3}')
+            echo "**Total Unit Coverage:** ${TOTAL_COVERAGE}" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "### Top Packages" >> $GITHUB_STEP_SUMMARY
+            echo "| Package | Coverage |" >> $GITHUB_STEP_SUMMARY
+            echo "|---------|----------|" >> $GITHUB_STEP_SUMMARY
+            go tool cover -func=coverage-unit.out | grep -v "total:" | head -20 | \
+              awk '{printf "| %s | %s |\n", $1, $3}' >> $GITHUB_STEP_SUMMARY || true
+          else
+            echo "No unit tests found yet." >> $GITHUB_STEP_SUMMARY
+          fi
+
+      - name: Upload unit test coverage
+        uses: actions/upload-artifact@50769540e7f4bd5e21e526ee35c689e35e0d6874 # v4.4.0
+        if: always()
+        with:
+          name: coverage-unit
+          path: coverage-unit.out
+          retention-days: 7
+
+  # ============================================================================
+  # Domain Layer Tests - Core business logic with 90% coverage threshold
+  # ============================================================================
+  domain-tests:
+    name: Domain Layer Tests (90% threshold)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+
+      - name: Set up Go Environment
+        uses: ./.github/actions/setup-go-env
+        with:
+          go-version: ${{ env.GO_VERSION }}
+
+      - name: Run Domain Tests
+        run: |
+          set -o pipefail
+          echo "Running domain layer tests..."
+          # Check if domain tests exist
+          if go list ./internal/domain/... 2>/dev/null | grep -q .; then
+            go test -race -coverprofile=domain-coverage.out \
+              -covermode=atomic -timeout 5m ./internal/domain/... 2>&1 | tee domain-test-output.txt || DOMAIN_TEST_EXIT=$?
+
+            # Check if coverage was generated
+            if [ ! -f domain-coverage.out ] || grep -q "no test files" domain-test-output.txt; then
+              echo "No domain tests found or no coverage generated (expected during early development)"
+              echo "mode: atomic" > domain-coverage.out
+              echo "domain_tests_exist=false" >> $GITHUB_ENV
+            else
+              echo "domain_tests_exist=true" >> $GITHUB_ENV
+            fi
+
+            # Exit with test result if tests exist
+            exit ${DOMAIN_TEST_EXIT:-0}
+          else
+            echo "No domain packages found yet (expected during Sprint 1 Week 3-4)"
+            echo "mode: atomic" > domain-coverage.out
+            echo "domain_tests_exist=false" >> $GITHUB_ENV
+          fi
+
+      - name: Check Domain Coverage Threshold
+        if: env.domain_tests_exist == 'true'
+        run: |
+          COVERAGE=$(go tool cover -func=domain-coverage.out | grep total | awk '{print $3}' | sed 's/%//')
+          echo "Domain layer coverage: ${COVERAGE}%"
+
+          if awk "BEGIN {exit !($COVERAGE < 90)}"; then
+            echo "::error::Domain coverage ${COVERAGE}% below 90% threshold"
+            echo "The domain layer requires 90% coverage as it contains core business logic"
+            exit 1
+          fi
+          echo "::notice::Domain coverage ${COVERAGE}% meets 90% threshold ✓"
+
+      - name: Add Coverage Summary
+        if: always()
+        run: |
+          echo "## Domain Layer Coverage" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+          if [ -f domain-coverage.out ] && [ "${{ env.domain_tests_exist }}" == "true" ]; then
+            TOTAL_COVERAGE=$(go tool cover -func=domain-coverage.out | grep total | awk '{print $3}')
+            echo "**Total Domain Coverage:** ${TOTAL_COVERAGE}" >> $GITHUB_STEP_SUMMARY
+            echo "**Required Threshold:** 90%" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "### Package Breakdown" >> $GITHUB_STEP_SUMMARY
+            echo "| Package | Coverage |" >> $GITHUB_STEP_SUMMARY
+            echo "|---------|----------|" >> $GITHUB_STEP_SUMMARY
+            go tool cover -func=domain-coverage.out | grep -E "internal/domain" | grep -v "total:" | \
+              awk '{printf "| %s | %s |\n", $1, $3}' >> $GITHUB_STEP_SUMMARY || true
+          else
+            echo "No domain tests found yet. This is expected during Sprint 1 Week 3-4." >> $GITHUB_STEP_SUMMARY
+            echo "Domain tests will be added as the domain layer is implemented." >> $GITHUB_STEP_SUMMARY
+          fi
+
+      - name: Upload domain test coverage
+        uses: actions/upload-artifact@50769540e7f4bd5e21e526ee35c689e35e0d6874 # v4.4.0
+        if: always()
+        with:
+          name: coverage-domain
+          path: domain-coverage.out
+          retention-days: 7
+
+  # ============================================================================
+  # Integration Tests - Database and service integration tests
+  # ============================================================================
+  test-integration:
+    name: Integration Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    # Service containers for integration tests
+    # NOTE: These containers cannot be shared with E2E tests due to GitHub Actions
+    # job isolation. Each job requires its own service containers.
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: goimg_test
+          POSTGRES_PASSWORD: test_password
+          POSTGRES_DB: goimg_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://goimg_test:test_password@localhost:5432/goimg_test?sslmode=disable
+      REDIS_URL: redis://localhost:6379/0
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+
+      - name: Set up Go Environment
+        uses: ./.github/actions/setup-go-env
+        with:
+          go-version: ${{ env.GO_VERSION }}
+
+      - name: Download dependencies
+        run: go mod download
+
+      - name: Verify dependencies
+        run: go mod verify
+
+      - name: Setup database and run migrations
+        uses: ./.github/actions/setup-database
+        with:
+          database-url: ${{ env.DATABASE_URL }}
+
+      - name: Run integration tests
+        run: |
+          set -o pipefail
+          # Run integration tests if they exist, otherwise create empty coverage file
+          echo "Running integration tests..."
+          go test -race -coverprofile=coverage-integration.out -covermode=atomic \
+            -timeout 15m -parallel=2 -tags=integration ./... 2>&1 | tee test-output.txt || TEST_EXIT=$?
+
+          # Ensure a coverage file exists for downstream jobs even when tests fail early.
+          if [ ! -f coverage-integration.out ] || [ "$(wc -l < coverage-integration.out)" -le 1 ]; then
+            if grep -q "no packages to test" test-output.txt; then
+              echo "No integration tests found (expected in early development)"
+            else
+              echo "No integration coverage generated"
+            fi
+            echo "mode: atomic" > coverage-integration.out
+          fi
+
+          # Propagate the integration test exit status.
+          exit ${TEST_EXIT:-0}
+
+      - name: Add Integration Test Coverage Summary
+        if: always()
+        run: |
+          echo "## Integration Test Coverage" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+          if [ -f coverage-integration.out ] && [ -s coverage-integration.out ] && [ "$(wc -l < coverage-integration.out)" -gt 1 ]; then
+            TOTAL_COVERAGE=$(go tool cover -func=coverage-integration.out | grep total | awk '{print $3}')
+            echo "**Total Integration Coverage:** ${TOTAL_COVERAGE}" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "### Tested Packages" >> $GITHUB_STEP_SUMMARY
+            echo "| Package | Coverage |" >> $GITHUB_STEP_SUMMARY
+            echo "|---------|----------|" >> $GITHUB_STEP_SUMMARY
+            go tool cover -func=coverage-integration.out | grep -v "total:" | head -20 | \
+              awk '{printf "| %s | %s |\n", $1, $3}' >> $GITHUB_STEP_SUMMARY || true
+          else
+            echo "No integration tests found yet." >> $GITHUB_STEP_SUMMARY
+          fi
+
+      - name: Upload integration test coverage
+        uses: actions/upload-artifact@50769540e7f4bd5e21e526ee35c689e35e0d6874 # v4.4.0
+        if: always()
+        with:
+          name: coverage-integration
+          path: coverage-integration.out
+          retention-days: 7
+
+  # ============================================================================
+  # Coverage Analysis - Enforce minimum coverage thresholds
+  # ============================================================================
+  coverage:
+    name: Coverage Analysis
+    runs-on: ubuntu-latest
+    needs: [test-unit, test-integration, domain-tests]
+    timeout-minutes: 10
+
+    permissions:
+      contents: read
+      pull-requests: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+
+      - name: Set up Go Environment
+        uses: ./.github/actions/setup-go-env
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          install-libvips: 'false'
+
+      - name: Download unit test coverage
+        uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16 # v4.1.8
+        with:
+          name: coverage-unit
+
+      - name: Download integration test coverage
+        uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16 # v4.1.8
+        with:
+          name: coverage-integration
+
+      - name: Download domain test coverage
+        uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16 # v4.1.8
+        with:
+          name: coverage-domain
+
+      - name: Download E2E test coverage
+        uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16 # v4.1.8
+        if: always()
+        continue-on-error: true
+        with:
+          name: coverage-e2e
+
+      - name: Merge coverage reports
+        run: |
+          # Install gocovmerge to combine coverage files (pinned to specific commit)
+          go install github.com/wadey/gocovmerge@b5bfa59ec0adc420475f97f89b58045c721d761c
+
+          FILES="coverage-unit.out coverage-integration.out domain-coverage.out"
+          if [ -f "coverage-e2e.out" ]; then
+            FILES="$FILES coverage-e2e.out"
+          fi
+
+          gocovmerge $FILES > coverage-merged.out
+
+      - name: Calculate coverage percentage
+        id: coverage
+        run: |
+          COVERAGE=$(go tool cover -func=coverage-merged.out | grep total | awk '{print $3}' | sed 's/%//')
+          echo "Total coverage: ${COVERAGE}%"
+          echo "coverage=${COVERAGE}" >> $GITHUB_OUTPUT
+
+          # Check if we have meaningful test coverage (more than 10 statements covered)
+          STATEMENTS=$(go tool cover -func=coverage-merged.out | grep total | awk '{print $2}')
+          echo "statements_covered=${STATEMENTS}" >> $GITHUB_OUTPUT
+
+      - name: Enforce 80% coverage threshold
+        run: |
+          COVERAGE=${{ steps.coverage.outputs.coverage }}
+          STATEMENTS=${{ steps.coverage.outputs.statements_covered }}
+          THRESHOLD=80.0
+
+          # Only enforce strict threshold on main/develop branches
+          # On feature branches, report but don't fail (allows iterative development)
+          BRANCH="${{ github.ref }}"
+          IS_MAIN_OR_DEVELOP=false
+          if [[ "$BRANCH" == "refs/heads/main" ]] || [[ "$BRANCH" == "refs/heads/develop" ]]; then
+            IS_MAIN_OR_DEVELOP=true
+          fi
+
+          echo "Branch: $BRANCH"
+          echo "Coverage: ${COVERAGE}%"
+          echo "Statements covered: ${STATEMENTS}"
+          echo "Threshold: ${THRESHOLD}%"
+
+          if awk "BEGIN {exit !($COVERAGE < $THRESHOLD)}"; then
+            if [ "$IS_MAIN_OR_DEVELOP" = true ]; then
+              echo "ERROR: Coverage ${COVERAGE}% is below threshold ${THRESHOLD}%"
+              echo "Strict enforcement on main/develop branches"
+              exit 1
+            else
+              echo "WARNING: Coverage ${COVERAGE}% is below threshold ${THRESHOLD}%"
+              echo "This is acceptable on feature branches during development"
+              echo "Ensure coverage meets threshold before merging to main"
+            fi
+          else
+            echo "SUCCESS: Coverage ${COVERAGE}% meets threshold ${THRESHOLD}%"
+          fi
+
+      - name: Generate coverage HTML report
+        run: go tool cover -html=coverage-merged.out -o coverage.html
+
+      - name: Upload merged coverage report
+        uses: actions/upload-artifact@50769540e7f4bd5e21e526ee35c689e35e0d6874 # v4.4.0
+        with:
+          name: coverage-report
+          path: |
+            coverage-merged.out
+            coverage.html
+          retention-days: 30
+
+      - name: Comment PR with coverage
+        if: github.event_name == 'pull_request'
+        uses: marocchino/sticky-pull-request-comment@331f8f5b4215f0445d3c07b4967662a32a2d3e31 # v2.9.0
+        with:
+          header: coverage
+          message: |
+            ## Coverage Report
+
+            **Total Coverage:** ${{ steps.coverage.outputs.coverage }}%
+            **Statements Covered:** ${{ steps.coverage.outputs.statements_covered }}
+            **Threshold:** 80%
+
+            Status: ${{ steps.coverage.outputs.coverage >= 80 && '✅ PASS' || '⚠️ Below threshold (acceptable on feature branches)' }}
+
+            > Note: Coverage threshold is enforced on main/develop branches only. Feature branches can merge with lower coverage during development.
+
+  # ============================================================================
+  # OpenAPI Validation - Ensure API spec is valid
+  # Only runs if OpenAPI spec exists (added in Sprint 1 Week 2)
+  # ============================================================================
+  openapi-validation:
+    name: OpenAPI Validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+
+      - name: Check if OpenAPI spec exists
+        id: check_openapi
+        run: |
+          if [ -f "api/openapi/openapi.yaml" ]; then
+            echo "exists=true" >> $GITHUB_OUTPUT
+            echo "OpenAPI spec found, will validate"
+          else
+            echo "exists=false" >> $GITHUB_OUTPUT
+            echo "OpenAPI spec not found, skipping validation (expected in Sprint 1 Week 2)"
+          fi
+
+      - name: Validate OpenAPI spec with Spectral
+        if: steps.check_openapi.outputs.exists == 'true'
+        uses: stoplightio/spectral-action@a8cf48e40dfe41c9cb9e34ad1395262ee1e797ca # v0.8.10
+        with:
+          file_glob: api/openapi/openapi.yaml
+
+      - name: Check for OpenAPI spec drift
+        if: steps.check_openapi.outputs.exists == 'true'
+        run: |
+          # Verify that generated code matches OpenAPI spec
+          # This prevents manual edits to generated files
+          if [ -f "Makefile" ]; then
+            if grep -q "generate" Makefile; then
+              echo "Checking for OpenAPI drift..."
+              make generate || echo "No generate target or generation not required"
+
+              # Check if any files were modified
+              if ! git diff --quiet; then
+                echo "ERROR: Generated code is out of sync with OpenAPI spec"
+                echo "Modified files:"
+                git diff --name-only
+                echo ""
+                echo "Run 'make generate' locally and commit the changes"
+                exit 1
+              fi
+              echo "SUCCESS: Generated code is in sync with OpenAPI spec"
+            fi
+          fi
+
+  # ============================================================================
+  # Docker Build - Verify container images build successfully
+  # ============================================================================
+  docker-build:
+    name: Docker Build
+    needs: [lint, test-unit]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f95db51fddba0c2d1ec667646a06c2ce06100226 # v3.0.0
+
+      - name: Build API image
+        uses: docker/build-push-action@0565240e2d4ab88bba5387d719585280857ece09 # v5.0.0
+        with:
+          context: .
+          file: docker/Dockerfile.api
+          push: false
+          tags: goimg/api:test
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,mode=max,scope=api
+
+      - name: Build Worker image
+        uses: docker/build-push-action@0565240e2d4ab88bba5387d719585280857ece09 # v5.0.0
+        with:
+          context: .
+          file: docker/Dockerfile.worker
+          push: false
+          tags: goimg/worker:test
+          cache-from: type=gha,scope=worker
+          cache-to: type=gha,mode=max,scope=worker
+
+  # ============================================================================
+  # Build Verification - Ensure the project builds successfully
+  # Only runs after tests pass to save CI minutes
+  # ============================================================================
+  build:
+    name: Build
+    needs: [lint, test-unit, test-integration, domain-tests]
+    timeout-minutes: 15
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+
+      - name: Set up Go Environment
+        uses: ./.github/actions/setup-go-env
+        with:
+          go-version: ${{ env.GO_VERSION }}
+
+      - name: Build project
+        run: |
+          # Build all commands in cmd/ with optimization flags
+          VERSION=$(git describe --tags --always --dirty 2>/dev/null || echo "dev")
+          BUILD_TIME=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+          GIT_COMMIT=$(git rev-parse --short HEAD 2>/dev/null || echo "unknown")
+
+          # Build flags for size optimization and reproducible builds
+          LDFLAGS="-s -w -X main.Version=${VERSION} -X main.BuildTime=${BUILD_TIME} -X main.GitCommit=${GIT_COMMIT}"
+
+          mkdir -p bin
+
+          for dir in cmd/*; do
+            if [ -d "$dir" ]; then
+              echo "Building $dir..."
+              go build -cover -o bin/ -v -trimpath -ldflags="${LDFLAGS}" "./$dir"
+            fi
+          done
+
+          # Build goose migration tool
+          echo "Building goose..."
+          GOOSE_VER=$(go list -m -f '{{.Version}}' github.com/pressly/goose/v3)
+          go install github.com/pressly/goose/v3/cmd/goose@$GOOSE_VER
+          cp $(go env GOPATH)/bin/goose bin/
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@50769540e7f4bd5e21e526ee35c689e35e0d6874 # v4.4.0
+        with:
+          name: binaries-${{ matrix.os }}
+          path: bin/
+          retention-days: 1
+
+      - name: Verify no uncommitted changes
+        run: |
+          if ! git diff --quiet; then
+            echo "ERROR: Build process modified files"
+            git diff
+            exit 1
+          fi
+
+  # ============================================================================
+  # E2E Tests - Newman/Postman API testing
+  # Runs against a live API server (requires build to pass)
+  # ============================================================================
+  e2e-tests:
+    name: E2E Tests (Newman)
+    runs-on: ubuntu-latest
+    needs: [build]
+    timeout-minutes: 15
+    # Only run E2E tests when the API server and Postman collection exist
+    if: |
+      always() &&
+      needs.build.result == 'success'
+
+    # Service containers for E2E tests
+    # NOTE: These containers are duplicates of integration test containers due to
+    # GitHub Actions job isolation. Each job requires its own service containers.
+    # This is a platform limitation and cannot be optimized away.
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: goimg_test
+          POSTGRES_PASSWORD: test_password
+          POSTGRES_DB: goimg_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://goimg_test:test_password@localhost:5432/goimg_test?sslmode=disable
+      REDIS_URL: redis://localhost:6379/0
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+
+      - name: Check if E2E tests exist
+        id: check_e2e
+        run: |
+          if [ -f "tests/e2e/postman/goimg-api.postman_collection.json" ]; then
+            echo "exists=true" >> $GITHUB_OUTPUT
+            echo "Postman collection found, will run E2E tests"
+          else
+            echo "exists=false" >> $GITHUB_OUTPUT
+            echo "Postman collection not found, skipping E2E tests"
+          fi
+
+      - name: Set up Go Environment
+        if: steps.check_e2e.outputs.exists == 'true'
+        uses: ./.github/actions/setup-go-env
+        with:
+          go-version: ${{ env.GO_VERSION }}
+
+      - name: Set up Node.js (for Newman)
+        if: steps.check_e2e.outputs.exists == 'true'
+        uses: actions/setup-node@60edb5dd545a775178f52524783378180af0d1f8 # v4.0.2
+        with:
+          node-version: '20'
+          # Caching disabled because tests/e2e/package.json does not exist
+          # Newman is installed globally in the next step
+
+      - name: Install Newman
+        if: steps.check_e2e.outputs.exists == 'true'
+        run: npm install -g newman@6.2.2 newman-reporter-htmlextra@1.23.1
+        # Cache npm global packages for faster installs
+        env:
+          npm_config_cache: ~/.npm
+
+      - name: Download build artifacts
+        if: steps.check_e2e.outputs.exists == 'true'
+        uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16 # v4.1.8
+        with:
+          name: binaries-ubuntu-latest
+          path: bin
+
+      - name: Setup binaries
+        if: steps.check_e2e.outputs.exists == 'true'
+        run: |
+          chmod +x bin/api bin/worker bin/migrate bin/goose
+          echo "$PWD/bin" >> $GITHUB_PATH
+
+      - name: Generate JWT Keys
+        if: steps.check_e2e.outputs.exists == 'true'
+        run: |
+          mkdir -p certs
+          openssl genrsa -out certs/private.pem 4096
+          openssl rsa -in certs/private.pem -pubout -out certs/public.pem
+          echo "Generated JWT keys in certs/"
+
+      - name: Setup database and run migrations
+        if: steps.check_e2e.outputs.exists == 'true'
+        uses: ./.github/actions/setup-database
+        with:
+          database-url: ${{ env.DATABASE_URL }}
+
+      - name: Start API server
+        if: steps.check_e2e.outputs.exists == 'true' && env.skip_e2e != 'true'
+        env:
+          GOCOVERDIR: coverage-e2e
+          DB_HOST: localhost
+          DB_PORT: 5432
+          DB_USER: goimg_test
+          DB_PASSWORD: test_password
+          DB_NAME: goimg_test
+          DB_SSL_MODE: disable
+        run: |
+          if [ -f "bin/api" ]; then
+            ./bin/api &
+            echo "API_PID=$!" >> $GITHUB_ENV
+            # Wait for server to be ready
+            for i in {1..60}; do
+              curl -s -f http://localhost:8080/health/ready && break
+              echo "Waiting for API server..."
+              sleep 1
+            done
+          else
+            echo "API server binary not found"
+            echo "skip_e2e=true" >> $GITHUB_ENV
+          fi
+
+      - name: Create test fixtures
+        if: steps.check_e2e.outputs.exists == 'true' && env.skip_e2e != 'true'
+        run: |
+          mkdir -p tests/e2e/fixtures
+          mkdir -p coverage-e2e
+          # Create a minimal valid JPEG for upload tests
+          echo -n -e '\xff\xd8\xff\xe0\x00\x10JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00\xff\xdb\x00C\x00\x08\x06\x06\x07\x06\x05\x08\x07\x07\x07\x09\x09\x08\x0a\x0c\x14\x0d\x0c\x0b\x0b\x0c\x19\x12\x13\x0f\x14\x1d\x1a\x1f\x1e\x1d\x1a\x1c\x1c $.\x27",#\x22\x1c\x1c(7telegramApi(telegramApi1444444444444444\xff\xc0\x00\x0b\x08\x00\x01\x00\x01\x01\x01\x11\x00\xff\xc4\x00\x1f\x00\x00\x01\x05\x01\x01\x01\x01\x01\x01\x00\x00\x00\x00\x00\x00\x00\x00\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\xff\xc4\x00\xb5\x10\x00\x02\x01\x03\x03\x02\x04\x03\x05\x05\x04\x04\x00\x00\x01\x7d\x01\x02\x03\x00\x04\x11\x05\x12!1A\x06\x13Qa\x07"q\x142\x81\x91\xa1\x08#B\xb1\xc1\x15R\xd1\xf0$3br\x82\x09\x0a\x16\x17\x18\x19\x1a%&\x27()*456789:CDEFGHIJSTUVWXYZcdefghijstuvwxyz\x83\x84\x85\x86\x87\x88\x89\x8a\x92\x93\x94\x95\x96\x97\x98\x99\x9a\xa2\xa3\xa4\xa5\xa6\xa7\xa8\xa9\xaa\xb2\xb3\xb4\xb5\xb6\xb7\xb8\xb9\xba\xc2\xc3\xc4\xc5\xc6\xc7\xc8\xc9\xca\xd2\xd3\xd4\xd5\xd6\xd7\xd8\xd9\xda\xe1\xe2\xe3\xe4\xe5\xe6\xe7\xe8\xe9\xea\xf1\xf2\xf3\xf4\xf5\xf6\xf7\xf8\xf9\xfa\xff\xda\x00\x08\x01\x01\x00\x00?\x00\xfb\xd5\x00\x00\x00\x00\x00\xff\xd9' > tests/e2e/fixtures/test-image.jpg || true
+
+      - name: Run Newman E2E tests
+        if: steps.check_e2e.outputs.exists == 'true' && env.skip_e2e != 'true'
+        id: newman
+        continue-on-error: true
+        run: |
+          newman run tests/e2e/postman/goimg-api.postman_collection.json \
+            --environment tests/e2e/postman/ci.postman_environment.json \
+            --reporters cli,htmlextra,junit \
+            --reporter-htmlextra-export newman-report.html \
+            --reporter-junit-export newman-report.xml \
+            --timeout-request 10000
+
+      - name: Stop API server
+        if: always() && env.API_PID != ''
+        run: kill $API_PID || true
+
+      - name: Process E2E coverage
+        if: always() && steps.check_e2e.outputs.exists == 'true' && env.skip_e2e != 'true'
+        run: |
+          if [ -d "coverage-e2e" ]; then
+            echo "Processing coverage data..."
+            go tool covdata textfmt -i=coverage-e2e -o coverage-e2e.out
+          else
+            echo "No coverage data found."
+          fi
+
+      - name: Upload E2E coverage
+        uses: actions/upload-artifact@50769540e7f4bd5e21e526ee35c689e35e0d6874 # v4.4.0
+        if: always() && steps.check_e2e.outputs.exists == 'true' && env.skip_e2e != 'true'
+        with:
+          name: coverage-e2e
+          path: coverage-e2e.out
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Add E2E Test Summary
+        if: always() && steps.check_e2e.outputs.exists == 'true'
+        run: |
+          echo "## E2E Test Results (Newman)" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+          if [ "${{ env.skip_e2e }}" == "true" ]; then
+            echo "E2E tests skipped: API server not yet implemented" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "E2E tests will run automatically once the API server is implemented in Sprint 2." >> $GITHUB_STEP_SUMMARY
+          elif [ -f "newman-report.xml" ]; then
+            # Parse JUnit XML for pass/fail counts
+            TESTS=$(grep -o 'tests="[0-9]*"' newman-report.xml | head -1 | grep -o '[0-9]*' || echo "0")
+            FAILURES=$(grep -o 'failures="[0-9]*"' newman-report.xml | head -1 | grep -o '[0-9]*' || echo "0")
+            ERRORS=$(grep -o 'errors="[0-9]*"' newman-report.xml | head -1 | grep -o '[0-9]*' || echo "0")
+            PASSED=$((TESTS - FAILURES - ERRORS))
+
+            echo "| Metric | Count |" >> $GITHUB_STEP_SUMMARY
+            echo "|--------|-------|" >> $GITHUB_STEP_SUMMARY
+            echo "| Total Tests | $TESTS |" >> $GITHUB_STEP_SUMMARY
+            echo "| Passed | $PASSED |" >> $GITHUB_STEP_SUMMARY
+            echo "| Failed | $FAILURES |" >> $GITHUB_STEP_SUMMARY
+            echo "| Errors | $ERRORS |" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+
+            if [ "${{ steps.newman.outcome }}" == "failure" ]; then
+              echo "> **Note:** Some E2E tests failed. See the Newman HTML report artifact for details." >> $GITHUB_STEP_SUMMARY
+            else
+              echo "> All E2E tests passed." >> $GITHUB_STEP_SUMMARY
+            fi
+          else
+            echo "No E2E test results found." >> $GITHUB_STEP_SUMMARY
+          fi
+
+      - name: Upload Newman report
+        uses: actions/upload-artifact@50769540e7f4bd5e21e526ee35c689e35e0d6874 # v4.4.0
+        if: always() && steps.check_e2e.outputs.exists == 'true'
+        with:
+          name: newman-e2e-report
+          path: |
+            newman-report.html
+            newman-report.xml
+          retention-days: 30
+          if-no-files-found: ignore
+
+  # ============================================================================
+  # Final Status Check - All critical jobs must pass
+  # ============================================================================
+  ci-success:
+    name: CI Success
+    runs-on: ubuntu-latest
+    needs:
+      - lint
+      - test-unit
+      - test-integration
+      - domain-tests
+      - coverage
+      - openapi-validation
+      - build
+      - docker-build
+      - e2e-tests
+    if: always()
+
+    steps:
+      - name: Check all jobs status
+        run: |
+          if [[ "${{ contains(needs.*.result, 'failure') }}" == "true" ]]; then
+            echo "One or more CI jobs failed"
+            exit 1
+          fi
+          if [[ "${{ contains(needs.*.result, 'cancelled') }}" == "true" ]]; then
+            echo "One or more CI jobs were cancelled"
+            exit 1
+          fi
+          echo "All CI jobs passed successfully!"

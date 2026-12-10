@@ -1,0 +1,78 @@
+# This workflow tests the project for proper linting
+
+name: Lint and check all
+
+on:
+  push:
+    branches:
+      - '**'        # matches every branch
+  pull_request:
+    branches:
+      - '**'
+
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Branch
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd   # v6.0.2 - https://github.com/actions/checkout/releases
+
+      - name: Install dependencies for linting
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y python3-dev npm pycodestyle bandit pylint yamllint shellcheck
+          sudo npm install -g jshint
+          sudo npm install -g @stoplight/spectral-cli
+
+      - name: Set up Python
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0 - https://github.com/actions/setup-python/releases/tag/v6.2.0
+        with:
+          python-version: 3.12
+
+      - name: Set env for .venv in project
+        run: echo "PIPENV_VENV_IN_PROJECT=1" >> $GITHUB_ENV
+
+      - name: Install Pipenv
+        run: pip install --upgrade pipenv
+
+      - name: Restore Pipenv cache
+        id: pipenv-cache
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae  # v5.0.5 - https://github.com/actions/cache/releases
+        with:
+          path: .venv
+          key: pipenv-${{ hashFiles('Pipfile.lock') }}
+
+      # Note: This has to be executed with retries, as network errors might occur (e.g. the github runner being rate limited)
+      - name: Install cacheable dependencies
+        if: steps.pipenv-cache.outputs.cache-hit != 'true'
+        uses: Wandalen/wretry.action@e68c23e6309f2871ca8ae4763e7629b9c258e1ea # v3.8.0 - https://github.com/Wandalen/wretry.action/releases/tag/v3.8.0
+        with:
+          command: pipenv install --deploy --ignore-pipfile --dev
+          attempt_limit: 3
+  
+      - name: Run check_project.sh
+        run: |
+          pipenv run ./dev-tools/check_project.sh
+        env:
+          PIPENV_VENV_IN_PROJECT: "True"
+          DJANGO_SECRET_KEY: $(python3 -c 'from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())')
+          DATABASE_NAME: "embark"
+          DATABASE_USER: "embark"
+          DATABASE_PASSWORD: "embark"
+          DATABASE_HOST: "127.0.0.1"
+          DATABASE_PORT: "3306"
+          MYSQL_PASSWORD: "embark"
+          MYSQL_USER: "embark"
+          MYSQL_DATABASE: "embark"
+          REDIS_HOST: "127.0.0.1"
+          REDIS_PORT: "7777"
+          SECRET_KEY: "$DJANGO_SECRET_KEY"
+          HASHID_SALT: "EMBArk1234§$S@lt"
+          DJANGO_SUPERUSER_PASSWORD:  "embark"
+          DJANGO_SUPERUSER_USERNAME:  "superuser"
+          DJANGO_SUPERUSER_EMAIL:  "idk@lol.com"
+

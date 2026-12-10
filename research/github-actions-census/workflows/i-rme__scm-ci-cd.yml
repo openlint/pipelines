@@ -1,0 +1,32 @@
+on:
+  push:
+    branches:
+      - master
+name: Deploy Cloudflare Worker
+jobs:
+   deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@master
+      - name: replace env variables
+        run: node .github/actions/replace-env-variables
+        env:
+          CLIENT_ID: ${{ secrets.CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.CLIENT_SECRET }}
+
+      - name: Spectral Linting
+        uses: stoplightio/spectral-action@v0.6.1
+        with:
+          file_glob: '{*.json,.github/*.yml}'
+
+      - name: test
+        run: npm install --save-dev node-qunit-phantomjs && npm install --save-dev qunit && node_modules/node-qunit-phantomjs/bin/node-qunit-phantomjs qunit-tests.html
+
+      - name: deploy
+        uses: cloudflare/serverless-action@master
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_AUTH_EMAIL: ${{ secrets.CLOUDFLARE_AUTH_EMAIL }}
+          CLOUDFLARE_AUTH_KEY: ${{ secrets.CLOUDFLARE_AUTH_KEY }}
+          CLOUDFLARE_SCRIPT_NAME: task5-scm-worker
+          CLOUDFLARE_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID }}

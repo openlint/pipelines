@@ -1,0 +1,24 @@
+name: Validate OpenAPI spec
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # Spectral is the industry-standard linter for OpenAPI specs.
+      # The default `oas` ruleset catches most spec problems (missing
+      # operationIds, malformed schemas, broken $refs, etc.).
+      - name: Lint with Spectral
+        run: npx -y @stoplight/spectral-cli lint openapi.yaml --ruleset spectral:oas

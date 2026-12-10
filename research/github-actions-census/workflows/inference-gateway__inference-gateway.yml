@@ -1,0 +1,72 @@
+---
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7.0.0
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@v6.5.0
+        with:
+          go-version-file: 'go.mod'
+          cache: true
+
+      - name: Install golangci-lint
+        uses: golangci/golangci-lint-action@v9.2.1
+        with:
+          version: v2.12.2
+          args: --help
+
+      - name: Install Mockgen
+        run: go install go.uber.org/mock/mockgen@v0.6.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6.4.0
+        with:
+          node-version: 'lts/*'
+
+      - name: Install Spectral and markdownlint
+        run: npm install -g @stoplight/spectral-cli markdownlint-cli@0.48.0
+
+      - name: Validate OpenAPI with Spectral
+        run: spectral lint openapi.yaml
+
+      - name: Run markdownlint
+        run: markdownlint . --ignore '{AGENTS,CLAUDE,CHANGELOG}.md' --ignore '**/node_modules/**' --ignore Configurations.md
+
+      - name: Install dependencies
+        run: go mod tidy
+
+      - name: Run generate
+        run: go generate ./providers/... ./api/... ./otel/...
+
+      - name: Check dirty
+        run: git diff --exit-code
+
+      - name: Run Lint
+        run: golangci-lint run
+
+      - name: Build
+        run: go build -o bin/inference-gateway cmd/gateway/main.go
+
+      - name: Test
+        run: go test -v ./...
+
+      - name: Benchmark
+        run: go test -bench=. -run=^$ -benchmem -benchtime=100x -count=20 ./tests/...

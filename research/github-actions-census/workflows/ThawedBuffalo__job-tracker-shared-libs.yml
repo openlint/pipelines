@@ -1,0 +1,57 @@
+### .github/workflows/contract-validation.yml
+name: Contract Validation
+
+on:
+  pull_request:
+    paths:
+      - 'openapi/**'
+      - 'events/**'
+      - 'schemas/**'
+      - 'scripts/**'
+      - '.spectral.yaml'
+      - 'package.json'
+  push:
+    branches: [main]
+    paths:
+      - 'openapi/**'
+      - 'events/**'
+      - 'schemas/**'
+      - 'scripts/**'
+      - '.spectral.yaml'
+      - 'package.json'
+
+jobs:
+  validate-contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint OpenAPI
+        run: npm run lint:openapi
+
+      - name: Validate event schemas
+        run: npm run validate:events
+
+      - name: Check OpenAPI compatibility
+        run: npm run check:compat
+
+  release-ready:
+    if: github.ref == 'refs/heads/main'
+    needs: validate-contracts
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validation succeeded
+        run: echo "Contracts validated on main. Repository is ready for release tagging."
+

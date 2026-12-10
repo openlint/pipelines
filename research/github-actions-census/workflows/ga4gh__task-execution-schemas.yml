@@ -1,0 +1,39 @@
+name: Lint and validate OpenAPI specs
+on:
+  - push
+  - pull_request_target
+jobs:
+  lint:
+    name: Lint and validate OpenAPI definition
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out head branch
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install Spectral
+        run: npm install -g @stoplight/spectral-cli
+      - name: Validate OpenAPI definition
+        run: spectral lint openapi/task_execution_service.openapi.yaml --ruleset .spectral.yaml
+  diff:
+    name: Show OpenAPI differences relative to target branch
+    runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'pull_request' }}
+    steps:
+      - name: Check out head branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          path: head
+      - name: Check out base branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.ref }}
+          path: base
+      - name: Run OpenAPI Diff Action
+        uses: mvegter/openapi-diff-action@v0.23.5
+        with:
+          head-spec: head/openapi/task_execution_service.openapi.yaml
+          base-spec: base/openapi/task_execution_service.openapi.yaml

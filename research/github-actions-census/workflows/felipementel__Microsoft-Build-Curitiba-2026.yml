@@ -1,0 +1,619 @@
+name: Azure Container Apps ⚡
+run-name: "${{ inputs.environment }} - ${{ inputs.buildMode }} - ${{ github.run_id }}"
+
+on:
+  pull_request:
+    branches:
+      - main
+    types:
+      closed
+    paths-ignore:
+      - '**.md'
+      - '.github/**'
+      - 'docker/**'
+      - 'docs/**'
+
+  workflow_dispatch:
+    inputs:
+      buildMode:
+        description: "Which action do you want?"
+        required: false
+        default: Build + Deploy
+        type: choice
+        options:
+          - Build
+          - Build + Deploy
+      environment:
+        type: environment
+        description: 'Environment to run the workflow'
+        required: true
+      #build config
+
+env:
+  RED: '\033[0;31m'
+  GREEN: '\033[0;32m'
+  YELLOW: '\033[0;33m'
+  BLUE: '\033[0;34m'
+  RESET: '\033[0m'
+  BOLD: '\033[1m'
+  UNDERLINE: '\033[4m'
+  BOLD_UNDERLINE: '\033[1;4m'
+  BOLD_RED: '\033[1;31m'
+  BOLD_GREEN: '\033[1;32m'
+  BOLD_YELLOW: '\033[1;33m'
+  BOLD_BLUE: '\033[1;34m'
+
+  javaVersion: 23
+  javaDistro: zulu
+  nodeVersion: 22
+
+  dotnetVersion: '10.0.x'
+  projectBaseDir: './src'
+  # testsFolder: './tests'
+  solutionFileName: 'EcoBike.slnx'
+  mainProject: 'EcoBike.API'
+  reportTitle: 'UTFPR Green SE Metrics'
+  #push-image
+  imageName: 'utfpr-green-se-api'
+  openAPIFolder: 'open-api'
+  imageNamespace: "felipementel"
+  releaseMode: "DEVELOPMENT" # PRODUCTION or DEVELOPMENT
+
+  baseAzureRG: rg-green-se-utfpr
+  baseAzureACA: ca-green-se-utfpr
+  baseAzureACAE: cae-green-se-utfpr
+
+jobs:
+  build:
+    name: Build
+    environment: ${{ inputs.environment }}
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.environment }}
+      cancel-in-progress: true
+    outputs:
+      tag-version: ${{ steps.get-version.outputs.TAG }}
+      now: ${{ steps.get-env.outputs.NOW }}
+      image-exists: ${{ steps.check-image-and-tag.outputs.IMAGE_EXISTS }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+
+    steps:
+      - name: 🧭 Get Environment
+        id: get-env
+        run: |
+          echo -e "${GREEN} ⚠️ Environment ${{ inputs.environment }}"
+          echo "NOW=$(date +'%Y-%m-%dT%H:%M:%S')" >> $GITHUB_OUTPUT
+
+      - name: 📥 Checkout
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref }}
+          sparse-checkout: |
+            src
+          sparse-checkout-cone-mode: false
+
+      - name: 🔍 Get-Version from csproj
+        id: get-version
+        shell: bash
+        run: |
+          csproj_path="${{ env.projectBaseDir }}/${{ env.mainProject }}/${{ env.mainProject }}.csproj"
+
+          # Extrair os valores
+          version=$(sed -n 's/.*<Version>\(.*\)<\/Version>.*/\1/p' "$csproj_path")
+          versionPrefix=$(sed -n 's/.*<VersionPrefix>\(.*\)<\/VersionPrefix>.*/\1/p' "$csproj_path")
+          versionSuffix=$(sed -n 's/.*<VersionSuffix>\(.*\)<\/VersionSuffix>.*/\1/p' "$csproj_path")
+
+          # Validar versão
+          if [[ -z "$version" ]]; then
+            echo -e "${RED}❌ Erro: A tag <Version> é obrigatória no arquivo .csproj"
+            exit 1
+          fi
+
+          # Montar TAG
+          tag="$version"
+          if [[ -n "$versionPrefix" ]]; then
+            tag="${versionPrefix}-${tag}"
+            ColorTagPrefix="${GREEN}"
+          else
+            ColorTagPrefix="${YELLOW}"
+          fi
+
+          if [[ -n "$versionSuffix" ]]; then
+            tag="${tag}-${versionSuffix}"
+            ColorTagSuffix="${GREEN}"
+          else
+            ColorTagSuffix="${YELLOW}"
+          fi
+
+          # echo "::group::🔍 Informações de versão extraídas"
+          echo -e "📦${GREEN} Version: $version"
+          echo -e "⬅️${ColorTagPrefix} Prefix: ${versionPrefix:-n/a}"
+          echo -e "➡️${ColorTagSuffix} Suffix: ${versionSuffix:-n/a}"
+          echo -e "🏷️${GREEN} TAG final: $tag"
+          # echo "::endgroup::"
+
+          echo "TAG=$tag" >> "$GITHUB_OUTPUT"
+          echo "VERSION=$version" >> "$GITHUB_OUTPUT"
+          echo "VERSION_PREFIX=$versionPrefix" >> "$GITHUB_OUTPUT"
+          echo "VERSION_SUFFIX=$versionSuffix" >> "$GITHUB_OUTPUT"
+
+      - name: 🛠️ Setup .NET version ${{ env.dotnetVersion }}
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.dotnetVersion }}
+
+      - name: ✅ Check .NET version in use
+        run: |
+          echo "DOTNET_ROOT: $DOTNET_ROOT"
+          $DOTNET_ROOT/dotnet --info
+
+      - name: 🔍 Verifica se existem projetos de teste
+        id: check-tests
+        shell: bash
+        run: |
+          if find . -type f \( -name '*Tests.csproj' -o -name '*Test.csproj' \) | grep -q .; then
+            echo "HAS_TESTS=true" >> "$GITHUB_OUTPUT"
+            echo -e "${GREEN}✅ Projetos de teste encontrados."
+          else
+            echo "HAS_TESTS=false" >> "$GITHUB_OUTPUT"
+            echo -e "${YELLOW}⚠️ Nenhum projeto de teste encontrado."
+          fi
+
+      # - name: 🧱📤 Git Leaks
+      #   uses: gitleaks/gitleaks-action@v2
+      #   env:
+      #     GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      #     GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
+      #     GITLEAKS_ENABLE_SUMMARY: true
+      #     GITLEAKS_ENABLE_UPLOAD_ARTIFACT: true
+      #     GITLEAKS_NOTIFY_USER_LIST: '@felipementel'
+
+      # - name: 🛠️ Install dotnet-reportgenerator-globaltool and dotnet-coverage
+      #   if: ${{ steps.check-tests.outputs.HAS_TESTS == 'true' }}
+      #   run: |
+      #     dotnet tool install --global dotnet-reportgenerator-globaltool
+      #     dotnet tool install --global dotnet-coverage
+
+      # - name: 🐋 Set up Docker
+      #   if: ${{ steps.check-tests.outputs.HAS_TESTS == 'true' }}
+      #   run: |
+      #     sudo apt-get update
+      #     sudo curl -fsSL https://get.docker.com -o install-docker.sh
+      #     sudo sh install-docker.sh
+      #     sudo usermod -aG docker $(whoami)
+      #     docker --version
+
+      # - name: 🧪 Run tests and generate coverage
+      #   if: ${{ steps.check-tests.outputs.HAS_TESTS == 'true' }}
+      #   run: |
+      #     for proj in $(find ${{ env.testsFolder }}/ -name '*.csproj'); do
+      #       echo "➡️ Rodando testes com cobertura para: $proj"
+      #       dotnet test $proj \
+      #           --verbosity Minimal \
+      #           --configuration Debug \
+      #           --collect:"XPlat Code Coverage" \
+      #           --results-directory:"./TestResults" \
+      #           --logger:"trx" \
+      #           -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover
+      #       index=$((index+1))
+      #     done
+
+      #     echo -e "${YELLOW}➡️ Gerando relatório HTML e Cobertura..."
+      #     reportgenerator \
+      #       -reports:"**/TestResults/**/coverage.opencover.xml" \
+      #       -targetdir:"coveragereport" \
+      #       -reportTypes:"Cobertura;Html;MarkdownSummaryGithub;SonarQube" \
+      #       -title:${{ env.reportTitle }} \
+      #       -classfilters:"${{ env.sonarExclusions || ' '}}" \
+      #       -tag:'${{ github.run_number }}_${{ github.run_id }}'
+
+      # - name: 🧪📤 Upload coverage report artifact
+      #   if: ${{ steps.check-tests.outputs.HAS_TESTS == 'true' }}
+      #   uses: actions/upload-artifact@v4
+      #   with:
+      #     name: Coverage-Report
+      #     path: coveragereport
+
+      - name: 🍵 Restore dependencies
+        run: |
+          dotnet restore \
+            ${{ env.projectBaseDir }}/${{ env.mainProject }}/${{ env.mainProject }}.csproj
+          dotnet build \
+            ${{ env.projectBaseDir }}/${{ env.mainProject }}/${{ env.mainProject }}.csproj \
+            --no-restore \
+            --output ./output_build
+
+      - name: 📄 Locate OpenAPI Specification
+        id: locate-openapi
+        run: |
+          echo "Procurando arquivo OpenAPI gerado durante o build..."
+
+          # Buscar arquivos .json no diretório open-api
+          OPENAPI_FILE=$(find ./output_build -type f -path "*/*.json" | head -n 1)
+
+          if [ -z "$OPENAPI_FILE" ]; then
+            echo "❌ Nenhum arquivo OpenAPI encontrado em ./output_build/${{ env.openAPIFolder }}/"
+            echo "📂 Estrutura do diretório output_build:"
+            find ./output_build -type f -name "*.json" || echo "Nenhum arquivo JSON encontrado"
+            exit 1
+          fi
+
+          echo "✅ OpenAPI spec encontrado: $OPENAPI_FILE"
+          echo "OPENAPI_PATH=$OPENAPI_FILE" >> $GITHUB_OUTPUT
+
+          echo "📄 Conteúdo do arquivo:"
+          cat "$OPENAPI_FILE"
+
+      - name: 🎗️ Setup Node.js ${{ env.nodeVersion }}
+        uses: actions/setup-node@v6
+        with:
+          node-version: ${{ env.nodeVersion }}
+
+      - name: 🎗️ Install Spectral
+        run: npm install -g @stoplight/spectral-cli
+
+      - name: 🎗️ Run Spectral Lint with DevOps Linter ruleset
+        run: |
+          spectral lint \
+            "${{ steps.locate-openapi.outputs.OPENAPI_PATH }}" \
+            --format stylish \
+            --format html \
+            --output.html spectral-devops-linter.html \
+            --ruleset https://raw.githubusercontent.com/connectedcircuits/devops-api-linter/main/rules.yaml
+        continue-on-error: true
+
+      - name: 🎗️ Run Spectral Lint with OWASP ruleset
+        run: |
+          spectral lint \
+            "${{ steps.locate-openapi.outputs.OPENAPI_PATH }}" \
+            --format stylish \
+            --format html \
+            --output.html spectral-owasp.html \
+            --ruleset https://unpkg.com/@stoplight/spectral-owasp-ruleset
+        continue-on-error: true      
+
+      - name: 🎗️ 📤 Upload Spectral Lint Results
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: Spectral-Results
+          path: spectral-*.html
+
+      - name: 🧾 Write to workflow job summary
+        run: |
+          SUMMARY=$GITHUB_STEP_SUMMARY$'
+          # Versão gerada\n
+          | versao | data | 
+          |--|--|
+          | ${{ steps.get-version.outputs.tag }} | ${{ steps.get-env.outputs.now }} |'
+          echo "$SUMMARY" >> $GITHUB_STEP_SUMMARY
+
+  migrate-db:
+    name: Run EF Core Migrations
+    if: ${{ inputs.buildMode == 'Build + Deploy' }}
+    needs: build
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    permissions:
+      contents: read
+    steps:
+      - name: 📥 Checkout (src only)
+        uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            src
+          sparse-checkout-cone-mode: false
+
+      - name: 🛠️ Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.dotnetVersion }}
+
+      - name: 🔐 Azure Login (para firewall dinâmico opcional)
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: (Opcional) Adicionar firewall rule temporária
+        id: fw
+        run: |
+          # Se já usa regra 0.0.0.0 talvez não precise.
+          MYIP=$(curl -s https://ipinfo.io/ip)
+          echo -e "{GREEN} Runner IP: $MYIP"
+          az sql server firewall-rule create \
+            --resource-group ${{ env.baseAzureRG }}-${{ vars.AZURE_REGION}} \
+            --server sql-green-se-utfpr-${{ vars.AZURE_REGION}} \
+            --name gha-tmp-${{ github.run_id }} \
+            --start-ip-address $MYIP \
+            --end-ip-address $MYIP || echo "Ignorando se já permitido."
+          echo "MYIP=$MYIP" >> $GITHUB_OUTPUT
+
+      - name: 📦 Restore and Build (API + Repository)
+        run: |
+          echo "🔄 Restaurando dependências..."
+          dotnet restore src/EcoBike.API/EcoBike.API.csproj
+          dotnet restore src/EcoBike.Infra.Repository/EcoBike.Infra.Repository.csproj
+
+          echo "🔨 Building projetos..."
+          dotnet build src/EcoBike.API/EcoBike.API.csproj --no-restore
+          dotnet build src/EcoBike.Infra.Repository/EcoBike.Infra.Repository.csproj --no-restore
+
+      - name: 🧰 Install EF Tool
+        run: |
+          dotnet nuget locals all --clear
+          dotnet tool install --global dotnet-ef
+
+      - name: ⚠️ Install jq (for JSON parsing)
+        run: sudo apt-get update && sudo apt-get install -y jq
+
+
+      - name: 🗄️ Apply EF Core Migrations
+        env:
+          ConnectionStrings__DefaultConnection: ${{ secrets.SQL_CONNECTION_STRING }}
+        run: |
+          echo -e "${GREEN}🚀 Aplicando migrations pendentes..."
+
+          dotnet ef database update \
+            --startup-project src/EcoBike.API \
+            --project src/EcoBike.Infra.Repository \
+            --context EcoBike.Infra.Repository.DbContexts.EcoBikeContext \
+            --connection "$ConnectionStrings__DefaultConnection" \
+            --verbose
+
+          echo "✅ Migrations aplicadas com sucesso!" >> $GITHUB_STEP_SUMMARY
+
+      # - name: ⚠️ Pending model changes detected
+      #   if: steps.check-migrations.outputs.HAS_CHANGES == 'true'
+      #   run: |
+      #     echo "::warning::Há mudanças pendentes no modelo. Crie uma nova migration antes de aplicar."
+      #     echo "## ⚠️ Ação Necessária" >> $GITHUB_STEP_SUMMARY
+      #     echo "Detectamos mudanças pendentes no modelo do EF Core." >> $GITHUB_STEP_SUMMARY
+      #     echo "" >> $GITHUB_STEP_SUMMARY
+      #     echo "Execute localmente:" >> $GITHUB_STEP_SUMMARY
+      #     echo '```bash' >> $GITHUB_STEP_SUMMARY
+      #     echo "dotnet ef migrations add <NomeDaMigration> \\" >> $GITHUB_STEP_SUMMARY
+      #     echo "  --startup-project src/EcoBike.API \\" >> $GITHUB_STEP_SUMMARY
+      #     echo "  --project src/EcoBike.Infra.Repository \\" >> $GITHUB_STEP_SUMMARY
+      #     echo "  --context EcoBike.Infra.Repository.DbContexts.EcoBikeContext" >> $GITHUB_STEP_SUMMARY
+      #     echo '```' >> $GITHUB_STEP_SUMMARY
+      #     exit 1
+
+      - name: Remover firewall rule temporária
+        if: always()
+        run: |
+          az sql server firewall-rule delete \
+            --resource-group ${{ env.baseAzureRG }}-${{ vars.AZURE_REGION}} \
+            --server sql-green-se-utfpr-${{ vars.AZURE_REGION}} \
+            --name gha-tmp-${{ github.run_id }} || true
+
+  check-image:
+    name: Check if image exists
+    if: ${{ inputs.buildMode == 'Build + Deploy' }}
+    environment: ${{ inputs.environment }}
+    runs-on: ubuntu-latest
+    outputs:
+      image-exists: ${{ steps.check-image-and-tag.outputs.IMAGE_EXISTS }}
+    needs: build
+    steps:
+      - name: Log in to the Container registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Check if image with same tag exists
+        id: check-image-and-tag
+        run: |
+          IMAGE_TAG="ghcr.io/ava-innersource/${{ env.imageName }}:${{ needs.build.outputs.tag-version }}"
+          echo "Checking existence of $IMAGE_TAG..."
+          if docker manifest inspect "$IMAGE_TAG" > /dev/null 2>&1; then
+            echo -e "✅ ${GREEN} Image exists in registry"
+            echo "IMAGE_EXISTS=true" >> "$GITHUB_OUTPUT"
+          else
+            echo -e "🔍 ${RED} Image does not exist in registry"
+            echo "IMAGE_EXISTS=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  push-image:
+    name: Push image to Registry
+    if: ${{ inputs.buildMode == 'Build + Deploy' }} # && needs.check-image.outputs.image-exists == 'false' }}
+    environment: ${{ inputs.environment }}
+    # if: ${{ github.event.pull_request.merged && github.event.pull_request.state == 'closed' }}
+    needs: [build, check-image]
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          sparse-checkout: |
+            src
+          sparse-checkout-cone-mode: false
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+        with:
+          version: latest
+          buildkitd-flags: --debug
+          platforms: linux/amd64,linux/arm64
+
+      - name: Log in to the Container registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract metadata (tags, labels) for Docker
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: |
+            ghcr.io/${{ env.imageNamespace }}/${{ env.imageName }}
+
+      - name: Build and push ghcr
+        uses: docker/build-push-action@v5
+        with:
+          context: ${{ env.projectBaseDir }}
+          file: ${{ env.projectBaseDir }}/${{ env.mainProject }}/Dockerfile
+          push: true
+          tags: |
+            ghcr.io/${{ env.imageNamespace }}/${{ env.imageName }}:latest
+            ghcr.io/${{ env.imageNamespace }}/${{ env.imageName }}:${{ needs.build.outputs.tag-version }}
+          labels: |
+            ${{ steps.meta.outputs.labels }}
+
+      - name: Write to workflow job summary DEPLOY
+        run: |
+          SUMMARY=$'
+          # Image publicada\n
+          | versao | data | 
+          |--|--|
+          | ${{ needs.build.outputs.tag-version }} | ${{ needs.build.outputs.now }} |'
+          echo "$SUMMARY" >> $GITHUB_STEP_SUMMARY
+
+  publish:
+    name: Publish Summary
+    if: ${{ inputs.buildMode == 'Build + Deploy' }}
+    needs: [build, push-image, deploy-aca]
+    environment: ${{ inputs.environment }}
+    # if: ${{ github.event.pull_request.merged && github.event.pull_request.state == 'closed' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Write to workflow job summary DEPLOY
+        run: |
+          SUMMARY=$'
+          # Publicação e Deploy Completados ✅\n
+          | Campo | Valor |
+          |-------|-------|
+          | Versão | ${{ needs.build.outputs.tag-version }} |
+          | Data | ${{ needs.build.outputs.now }} |
+          | Environment | ${{ inputs.environment }} |
+          | Status da Imagem | ✅ Publicada no GHCR |
+          | Status do Deploy | ✅ Implantado no Azure Container App |\n
+          ## Pipeline executada com sucesso!
+          - ✅ Build realizado
+          - ✅ Imagem Docker criada e publicada
+          - ✅ Deploy para Azure Container App concluído'
+          echo "$SUMMARY" >> $GITHUB_STEP_SUMMARY
+
+  notify-image-exists:
+    name: Notify when already image exists
+    if: ${{ inputs.buildMode == 'Build + Deploy' && needs.check-image.outputs.image-exists == 'true'}}
+    needs: [build, check-image]
+    environment: ${{ inputs.environment }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Write to workflow job summary
+        run: |
+          echo "Image with tag ${{ needs.build.outputs.tag-version }} already exists. Skipping push image to registry and publish on Azure Cloud." >> $GITHUB_STEP_SUMMARY
+
+  deploy-aca:
+    name: Deploy to Azure Container Apps
+    if: ${{ inputs.buildMode == 'Build + Deploy' }} #&& needs.check-image.outputs.image-exists == 'false'
+    environment: ${{ inputs.environment }}
+    needs: [build, check-image, push-image]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+
+    steps:
+      - name: 🔐 Azure CLI Login
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: 🔐 Set registry in Azure Container App
+        run: |
+          az containerapp registry set \
+          --name ${{ env.baseAzureACA }}-${{ vars.AZURE_REGION}} \
+          --resource-group ${{ env.baseAzureRG }}-${{ vars.AZURE_REGION}} \
+          --server ghcr.io \
+          --username ${{ github.actor }} \
+          --password ${{ secrets.GITHUB_TOKEN }}
+        # ${{ secrets.GH_PERSONAL_TOKEN }}
+
+      - name: 🔐 Set secrets in Azure Container App
+        run: |
+          az containerapp secret set \
+            --name ${{ env.baseAzureACA }}-${{ vars.AZURE_REGION}} \
+            --resource-group ${{ env.baseAzureRG }}-${{ vars.AZURE_REGION}} \
+            --secrets \
+              sql-connection-string="${{ secrets.SQL_CONNECTION_STRING }}" \
+              appinsights-connstring="${{ secrets.APPINSIGHTS_CONNSTRING }}" \
+              appinsights-apikey="${{ secrets.APPINSIGHTS_APIKEY || ' ' }}" \
+              eletricitymaps-token="${{ secrets.ELETRICITYMAPS_TOKEN }}"
+
+      - name: 🚀 Deploy to Azure Container App
+        uses: azure/container-apps-deploy-action@v2
+        with:
+          containerAppName: ${{ env.baseAzureACA }}-${{ vars.AZURE_REGION}}
+          containerAppEnvironment: ${{ env.baseAzureACAE }}-${{ vars.AZURE_REGION}}
+          registryUrl: ghcr.io
+          imageToDeploy: ghcr.io/${{ env.imageNamespace }}/${{ env.imageName }}:${{ needs.build.outputs.tag-version }}
+          resourceGroup: ${{ env.baseAzureRG }}-${{ vars.AZURE_REGION}}
+          registryUsername: ${{ github.actor }}
+          registryPassword: ${{ secrets.GH_PERSONAL_TOKEN }}
+          targetPort: 8080
+          location: brazilsouth
+          environmentVariables: >
+            ASPNETCORE_ENVIRONMENT="${{ env.releaseMode }}"
+            AZURE_ENVIRONMENT="${{ env.releaseMode }}"
+            ConnectionStrings__GreenSE=secretref:sql-connection-string
+            ApplicationInsights__ConnectionString=secretref:appinsights-connstring
+            ApplicationInsights__ApiKey=secretref:appinsights-apikey
+            EletriCityMaps__Token=secretref:eletricitymaps-token
+            EletriCityMaps__BaseAddress="${{ vars.EletriCityMaps_BaseAddress }}"
+
+      - name: 📊 Container App Details
+        id: aca-details
+        run: |
+          FQDN=$(az containerapp show \
+            --resource-group ${{ env.baseAzureRG }}-${{ vars.AZURE_REGION}} \
+            --name ${{ env.baseAzureACA }}-${{ vars.AZURE_REGION}} \
+            --query "properties.configuration.ingress.fqdn" \
+            --output tsv)
+
+          IP="N/A"  # ACA não expõe IP público diretamente como ACI
+
+          STATE=$(az containerapp show \
+            --resource-group ${{ env.baseAzureRG }}-${{ vars.AZURE_REGION}} \
+            --name ${{ env.baseAzureACA }}-${{ vars.AZURE_REGION}} \
+            --query "properties.latestRevisionName" \
+            --output tsv)
+
+          echo "FQDN=$FQDN" >> $GITHUB_OUTPUT
+          echo "IP=$IP" >> $GITHUB_OUTPUT
+          echo "STATE=$STATE" >> $GITHUB_OUTPUT
+
+      - name: Instalar jq
+        run: sudo apt-get update && sudo apt-get install -y jq
+
+      - name: Summary do Container App (Tabela)
+        run: |
+          echo "## ✅ Container App Implantado com Sucesso" >> $GITHUB_STEP_SUMMARY
+
+          app=$(az containerapp show -n ${{ env.baseAzureACA }}-${{ vars.AZURE_REGION}} -g ${{ env.baseAzureRG }}-${{ vars.AZURE_REGION}} --output json)
+
+          echo "| Propriedade       | Valor |" >> $GITHUB_STEP_SUMMARY
+          echo "|-------------------|-------|" >> $GITHUB_STEP_SUMMARY
+          echo "| Nome              | $(echo "$app"  | jq -r .name) |" >> $GITHUB_STEP_SUMMARY
+          echo "| Status            | $(echo "$app"  | jq -r .properties.latestRevisionHealthState) |" >> $GITHUB_STEP_SUMMARY
+          echo "| URL               | [$(echo "$app" | jq -r .properties.configuration.ingress.fqdn)](https://$(echo "$app" | jq -r .properties.configuration.ingress.fqdn)) |" >> $GITHUB_STEP_SUMMARY
+          echo "| Imagem            | $(echo "$app"  | jq -r .properties.template.containers[0].image) |" >> $GITHUB_STEP_SUMMARY
+          echo "| Última Revisão    | $(echo "$app"  | jq -r .properties.latestRevisionName) |" >> $GITHUB_STEP_SUMMARY
+          echo "| CPU               | $(echo "$app"  | jq -r .properties.template.containers[0].resources.cpu) |" >> $GITHUB_STEP_SUMMARY
+          echo "| Memória           | $(echo "$app"  | jq -r .properties.template.containers[0].resources.memory) |" >> $GITHUB_STEP_SUMMARY
+          echo "| Ambiente          | $(echo "$app"  | jq -r .properties.environmentId | cut -d'/' -f9) |" >> $GITHUB_STEP_SUMMARY

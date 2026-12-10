@@ -1,0 +1,39 @@
+name: OpenAPI CI
+
+on:
+  pull_request:
+    paths:
+      - "openapi/**"
+      - ".spectral.yml"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/**"
+  push:
+    branches: [ main ]
+    paths:
+      - "openapi/**"
+      - ".spectral.yml"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/**"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install
+        run: npm ci
+
+      - name: Validate (Redocly)
+        run: npm run validate
+
+      - name: Lint (Spectral)
+        run: npm run lint

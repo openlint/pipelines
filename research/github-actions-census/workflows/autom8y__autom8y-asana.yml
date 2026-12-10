@@ -1,0 +1,421 @@
+name: Test
+run-name: "Test [${{ github.event.inputs.dispatch_correlation_id || github.sha }}]"
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  # sdk-contract-governance Sprint 3: accept dispatch from
+  # autom8y/sdk-publish-v2.yml's consumer-gate job. See sibling satellites
+  # for the rollout-window pin rationale.
+  workflow_dispatch:
+    inputs:
+      candidate_sdk_name:
+        description: 'Candidate SDK distribution name (consumer-gate)'
+        type: string
+        required: false
+        default: ''
+      candidate_sdk_version:
+        description: 'Candidate SDK version (consumer-gate)'
+        type: string
+        required: false
+        default: ''
+      candidate_wheel_run_id:
+        description: 'Run ID of the workflow that uploaded the candidate wheel artifact'
+        type: string
+        required: false
+        default: ''
+      dispatch_correlation_id:
+        description: 'Correlation UUID echoed into the run name (consumer-gate)'
+        type: string
+        required: false
+        default: ''
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    permissions:
+      id-token: write
+      contents: read
+    # Pinned to SHA 93dbbc29 (autom8y-workflows #25: node24 disarm of every action
+    # pin [2026-06-16 time-bomb] + CodeArtifact get-authorization-token retry with
+    # connect/read timeouts [PR #121 flake class]). Inherits the prior 8685fc8
+    # lineage: aggregate-coverage gate for sharded callers [CHANGE-005a] + its
+    # push-mode fix (include-hidden-files on the .coverage dotfile upload, per-shard
+    # download, checkout+combine in the aggregate job). Opts in via
+    # coverage_threshold_aggregate below to enforce the real 80% threshold.
+    uses: autom8y/autom8y-workflows/.github/workflows/satellite-ci-reusable.yml@c824da59575e154d699b49f2e170f30251230271
+    with:
+      mypy_targets: 'src/autom8_asana'
+      coverage_package: 'autom8_asana'
+      # coverage_threshold disabled: per-shard coverage is meaningless with
+      # test_splits > 1 (each shard only covers ~25% of the package).
+      # Aggregate enforcement via coverage_threshold_aggregate below.
+      coverage_threshold: 0
+      # Aggregate coverage gate: combines all shard .coverage files and enforces
+      # --fail-under=80 on the merged number (the real pyproject fail_under target).
+      coverage_threshold_aggregate: 80
+      test_timeout: 40
+      test_parallel: true
+      # Cap xdist workers: -n auto (4 on the runner) under push-mode coverage
+      # exhausts runner RAM and OOM-kills a worker on the asyncio-heavy
+      # lambda_handler tests. 2 workers restores headroom. Pairs with the
+      # workflow_handler test hardening in this PR (belt + suspenders).
+      test_maxprocesses: 2
+      test_splits: 4
+      # worker_isolated excluded from the sharded gate: those tests SIGKILL an
+      # xdist worker under CI resource pressure (the workflow_handler scar). They
+      # run single-process in the non-blocking `workflow-handler-isolated` job below.
+      test_markers_exclude: ${{ github.event_name == 'pull_request' && 'not integration and not benchmark and not slow and not fuzz and not worker_isolated' || 'not integration and not benchmark and not fuzz and not worker_isolated' }}
+      run_integration: ${{ github.event_name == 'push' }}
+      test_env: 'ASANA_WORKSPACE_GID=${{ vars.ASANA_WORKSPACE_GID }}'
+      spectral_enabled: true
+      openapi_spec_path: 'docs/api-reference/openapi.json'
+      spec_check_enabled: true
+      spec_check_validate_script: 'scripts/validate_openapi.py'
+      spec_check_extras: '--all-extras'
+      spec_check_env: |-
+        AUTOM8Y_ENV=local
+      semantic_score_enabled: true
+      candidate_sdk_name: ${{ inputs.candidate_sdk_name }}
+      candidate_sdk_version: ${{ inputs.candidate_sdk_version }}
+      candidate_wheel_run_id: ${{ inputs.candidate_wheel_run_id }}
+      dispatch_correlation_id: ${{ inputs.dispatch_correlation_id }}
+      autom8y_workflows_sha: c824da59575e154d699b49f2e170f30251230271
+    secrets: inherit
+
+  fuzz:
+    name: Fuzz Tests (Hypothesis/Schemathesis)
+    # Non-blocking: fuzz failures must not gate the consumer-gate workflow
+    # conclusion. The fuzz suite is xfail(strict=False) and runs for signal
+    # only — violations are tracked in the per-endpoint triage backlog.
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      id-token: write
+      contents: read
+      actions: read    # cross-workflow actions/download-artifact (consumer-gate from autom8y SDK-publish-v2.yml). Ports autom8y-ads PR #34 (commit 5080898 / merge 596db166) Path β remediation per AP-CANDIDATE-cross-fleet-consumer-gate-silent-bypass-survey N=2.
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1 (node24)
+        with:
+          # zizmor artipacked mitigation: actions:read + cross-workflow
+          # download-artifact + default checkout credential-persistence
+          # combine into a credential-leak vector (artifacts may carry
+          # the persisted git extraheader). Disabling persist-credentials
+          # is the zizmor-recommended fix; this hardens the fuzz job
+          # against credential-bleed into uploaded artifacts.
+          persist-credentials: false
+
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0 (node24)
+        with:
+          python-version: '3.12'
+
+      - name: Configure AWS credentials
+        # Aligned with Lockfile Freshness + Idempotency Redis Contract jobs
+        # which resolve via vars.AWS_ACCOUNT_ID + github-actions-deploy role.
+        # Previous secrets.AWS_OIDC_ROLE_ARN resolution failed with
+        # "Credentials could not be loaded" (10s fail-fast) because the
+        # secret is not configured on this repo; fuzz job is non-blocking
+        # (continue-on-error: true) but a real credential path lets the
+        # Hypothesis suite actually execute and surface real signal.
+        uses: aws-actions/configure-aws-credentials@e7f100cf4c008499ea8adda475de1042d6975c7b # v6.2.0 (node24)
+        with:
+          role-to-assume: arn:aws:iam::${{ vars.AWS_ACCOUNT_ID }}:role/github-actions-deploy
+          aws-region: us-east-1
+
+      - name: Login to CodeArtifact
+        run: |
+          # Retry the token fetch (CodeArtifact connect-timeout flake class, FINDING-3):
+          # a bare `aws codeartifact get-authorization-token` with no retry/timeouts
+          # exits 255 on a connect-timeout and kills the job PRE-check (the PR #121
+          # flake). 3 attempts × 5s backoff, with explicit CLI connect/read timeouts so
+          # a stuck connection FAILS FAST into the retry instead of hanging. The `if`
+          # guard keeps the loop alive under `set -e`; a final non-empty assertion
+          # HARD-FAILS so a genuinely unreachable CodeArtifact still blocks.
+          CODEARTIFACT_AUTH_TOKEN=""
+          for attempt in 1 2 3; do
+            if CODEARTIFACT_AUTH_TOKEN=$(aws codeartifact get-authorization-token \
+              --domain autom8y --domain-owner 696318035277 \
+              --query authorizationToken --output text \
+              --cli-connect-timeout 15 --cli-read-timeout 30) && [ -n "$CODEARTIFACT_AUTH_TOKEN" ]; then
+              break
+            fi
+            echo "::warning::CodeArtifact get-authorization-token attempt ${attempt}/3 failed (connect/read timeout or empty token) — retrying in 5s"
+            CODEARTIFACT_AUTH_TOKEN=""
+            [ "$attempt" -lt 3 ] && sleep 5
+          done
+          if [ -z "$CODEARTIFACT_AUTH_TOKEN" ]; then
+            echo "::error::CodeArtifact get-authorization-token FAILED after 3 attempts — CodeArtifact unreachable or token empty"
+            exit 1
+          fi
+          export CODEARTIFACT_AUTH_TOKEN
+          echo "UV_EXTRA_INDEX_URL=https://aws:${CODEARTIFACT_AUTH_TOKEN}@autom8y-696318035277.d.codeartifact.us-east-1.amazonaws.com/pypi/autom8y-python/simple/" >> "$GITHUB_ENV"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b # v8.1.0
+        with:
+          enable-cache: true
+
+      # G1-W05 WI-2 FIX-A (2026-05-16): cross-repo App-token mint.
+      # secrets.GITHUB_TOKEN is satellite-scoped and cannot read
+      # artifacts from autom8y/autom8y (the source workflow run repo).
+      # Mirrors autom8y-workflows/satellite-ci-reusable.yml@L297-L305
+      # canonical pattern. Without this, download-artifact emits 404
+      # ("Not Found") — a permission-denied masquerading as missing
+      # artifact, eliminating fuzz coverage attestation for asana.
+      - name: Generate App token for cross-repo artifact download (consumer-gate)
+        id: cross-repo-app-token
+        if: inputs.candidate_wheel_run_id != ''
+        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0 (node24)
+        with:
+          app-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          owner: autom8y
+          repositories: autom8y
+
+      - name: Download candidate wheel (consumer-gate)
+        if: inputs.candidate_wheel_run_id != ''
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0 (node24)
+        with:
+          name: consumer-gate-wheel-${{ inputs.candidate_sdk_name }}-autom8y-asana
+          path: /tmp/candidate-wheel
+          repository: autom8y/autom8y
+          run-id: ${{ inputs.candidate_wheel_run_id }}
+          github-token: ${{ steps.cross-repo-app-token.outputs.token }}
+
+      - name: Verify candidate wheel present (consumer-gate fail-loud)
+        if: inputs.candidate_wheel_run_id != ''
+        run: |
+          # Test-purpose-integrity guard: when consumer-gate dispatch passes
+          # candidate_wheel_run_id, the candidate wheel MUST be present.
+          # Silent-bypass would mean fuzz tests run against pyproject.toml-
+          # resolved wheel instead of candidate. Per hygiene-sprint-3
+          # 2026-05-05 cross-fleet port from autom8y-ads PR #34 (Path β
+          # remediation; AP-CANDIDATE-cross-fleet-consumer-gate-silent-
+          # bypass-survey N=2 mitigation). Preserves continue-on-error: true
+          # at job-level for actual fuzz pytest failures only.
+          if ! ls /tmp/candidate-wheel/*.whl >/dev/null 2>&1; then
+            echo "::error::Consumer-gate test-purpose violation: candidate_wheel_run_id was set (${{ inputs.candidate_wheel_run_id }}) but no .whl file found at /tmp/candidate-wheel/. Cross-workflow actions/download-artifact likely failed; check fuzz job permissions and source workflow run-id validity."
+            exit 1
+          fi
+          echo "Consumer-gate candidate wheel present at /tmp/candidate-wheel/:"
+          ls -la /tmp/candidate-wheel/
+
+      - name: Install candidate wheel (consumer-gate)
+        if: inputs.candidate_wheel_run_id != ''
+        run: uv pip install --system /tmp/candidate-wheel/*.whl
+
+      - name: Install dependencies
+        # --no-sources: ignore [tool.uv.sources] path overrides (which
+        # reference monorepo-relative `../autom8y/sdks/python/...` paths
+        # that don't resolve on a standalone runner checkout). Resolve
+        # all autom8y-* packages from CodeArtifact instead. Mirrors the
+        # Lockfile Freshness + Idempotency Redis Contract jobs.
+        run: |
+          uv pip install --system --no-sources '.[dev,api,auth,events]'
+          uv pip install --system --no-sources --group dev
+
+      - name: Run fuzz tests
+        env:
+          HYPOTHESIS_PROFILE: ci
+          AUTOM8Y_ENV: test
+          # PR-scope envelope: 5 examples on PRs, 25 on main/nightly.
+          # Default in tests/test_openapi_fuzz.py:70 remains 25 (local dev).
+          SCHEMATHESIS_MAX_EXAMPLES: ${{ github.event_name == 'pull_request' && '5' || '25' }}
+        run: |
+          python -m pytest tests/test_openapi_fuzz.py \
+            -x -q --timeout=300 --no-header \
+            -p no:xdist \
+            2>&1 | tail -40
+
+  workflow-handler-isolated:
+    name: Isolated tests (worker_isolated, non-blocking)
+    # QUARANTINE: tests marked `worker_isolated` are xdist-fragile under CI
+    # resource pressure and intermittently fail the sharded gate. One class:
+    #  (1) PR #63 — workflow_handler invokes a handler that runs asyncio.run
+    #      internally, SIGKILLing a pytest-xdist worker ("node down").
+    # The 2026-06-01 universal_strategy span quarantine was RETIRED once its root
+    # cause was fixed: test_import_safety popped universal_strategy from
+    # sys.modules + re-imported without restoring the parent package attribute,
+    # so co-tenant span tests' `import ... as` rebound a different module object
+    # than their collection-time class used (.know/defer-watch.yaml
+    # ob-universal-strategy-span-xdist). The remaining quarantine is excluded from
+    # the sharded run (worker_isolated marker) and executed here SINGLE-PROCESS
+    # (-p no:xdist → no worker to crash) as a non-blocking signal job.
+    # continue-on-error keeps a failure here from gating the merge while
+    # preserving CI coverage. Remove a quarantine when its root fix lands.
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1 (node24)
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0 (node24)
+        with:
+          python-version: '3.12'
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@e7f100cf4c008499ea8adda475de1042d6975c7b # v6.2.0 (node24)
+        with:
+          role-to-assume: arn:aws:iam::${{ vars.AWS_ACCOUNT_ID }}:role/github-actions-deploy
+          aws-region: us-east-1
+
+      - name: Login to CodeArtifact
+        run: |
+          # Retry the token fetch (CodeArtifact connect-timeout flake class, FINDING-3):
+          # a bare `aws codeartifact get-authorization-token` with no retry/timeouts
+          # exits 255 on a connect-timeout and kills the job PRE-check (the PR #121
+          # flake). 3 attempts × 5s backoff, with explicit CLI connect/read timeouts so
+          # a stuck connection FAILS FAST into the retry instead of hanging. The `if`
+          # guard keeps the loop alive under `set -e`; a final non-empty assertion
+          # HARD-FAILS so a genuinely unreachable CodeArtifact still blocks.
+          CODEARTIFACT_AUTH_TOKEN=""
+          for attempt in 1 2 3; do
+            if CODEARTIFACT_AUTH_TOKEN=$(aws codeartifact get-authorization-token \
+              --domain autom8y --domain-owner 696318035277 \
+              --query authorizationToken --output text \
+              --cli-connect-timeout 15 --cli-read-timeout 30) && [ -n "$CODEARTIFACT_AUTH_TOKEN" ]; then
+              break
+            fi
+            echo "::warning::CodeArtifact get-authorization-token attempt ${attempt}/3 failed (connect/read timeout or empty token) — retrying in 5s"
+            CODEARTIFACT_AUTH_TOKEN=""
+            [ "$attempt" -lt 3 ] && sleep 5
+          done
+          if [ -z "$CODEARTIFACT_AUTH_TOKEN" ]; then
+            echo "::error::CodeArtifact get-authorization-token FAILED after 3 attempts — CodeArtifact unreachable or token empty"
+            exit 1
+          fi
+          export CODEARTIFACT_AUTH_TOKEN
+          echo "UV_EXTRA_INDEX_URL=https://aws:${CODEARTIFACT_AUTH_TOKEN}@autom8y-696318035277.d.codeartifact.us-east-1.amazonaws.com/pypi/autom8y-python/simple/" >> "$GITHUB_ENV"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b # v8.1.0
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: |
+          uv pip install --system --no-sources '.[dev,api,auth,events]'
+          uv pip install --system --no-sources --group dev
+
+      - name: Run worker_isolated tests (single-process, no xdist)
+        env:
+          AUTOM8Y_ENV: test
+        run: |
+          # -o addopts="" drops the repo-wide --dist=loadgroup (which requires
+          # xdist); -p no:xdist runs in the main process so there is no worker
+          # to SIGKILL. List the files that CONTAIN worker_isolated tests and
+          # filter with -m worker_isolated -- collecting all of tests/unit hits
+          # pre-existing collection errors in unrelated modules (reconciliation/
+          # config-root lookup). Add a file here when you quarantine a test in a
+          # new module. A failure here fails this non-blocking job only.
+          python -m pytest \
+            tests/unit/lambda_handlers/test_workflow_handler.py \
+            -m worker_isolated -p no:xdist -o addopts="" -v --no-header
+
+  fleet-schema-governance:
+    name: Fleet Schema Governance
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1 (node24)
+
+      - name: Generate GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0 (node24)
+        with:
+          app-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          owner: autom8y
+          repositories: autom8y-api-schemas
+
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1 (node24)
+        with:
+          repository: autom8y/autom8y-api-schemas
+          path: _autom8y-api-schemas
+          token: ${{ steps.app-token.outputs.token }}
+          persist-credentials: false
+
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0 (node24)
+        with:
+          python-version: '3.12'
+
+      - name: Fleet schema governance (V1-subclass check)
+        run: |
+          set +e
+          python _autom8y-api-schemas/src/autom8y_api_schemas/governance/check_response_meta.py \
+            --json ./src/ > /tmp/governance.json
+          exit_code=$?
+          set -e
+          {
+            echo "## Fleet Schema Governance"
+            echo '```json'
+            cat /tmp/governance.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ $exit_code -ne 0 ]; then
+            echo "::error::V1-subclassing hazard detected. See governance output."
+            exit 1
+          fi
+
+  lint-noqa-drift:
+    name: Lint noqa Drift Guard (RUF100)
+    # Closes L-001 (asana-readiness-hygiene): the RUF100 dead-noqa drift-guard
+    # (justfile:96 `lint-noqa-drift`) enforced ONLY in local `just check`, never in
+    # CI. A removed dead-noqa class could silently regrow via any PR that skips the
+    # local recipe (base rate: PR #176 removed 36). This satellite-local job wires the
+    # SAME invariant into PR-gating CI. A reusable-repo edit = FORK-LOCUS (fleet blast
+    # radius) → out of scope; this job is autom8y-asana-local and revert-safe: delete
+    # the block to revert cleanly (no `needs:`, no shared state, no other job depends).
+    #
+    # Minimal toolchain BY DESIGN: ruff is a standalone binary on PUBLIC PyPI
+    # (pyproject [[tool.uv.index]] default = pypi; ruff is NOT in [tool.uv.sources]),
+    # so NO CodeArtifact auth / AWS OIDC is needed — unlike the fuzz / isolated jobs
+    # which sync the full autom8y-* dependency tree. This removes the CodeArtifact
+    # get-authorization-token flake class (PR #121 / FINDING-3) from the gate so it
+    # CANNOT false-RED, and lets the job run least-privilege (contents: read only).
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1 (node24)
+        with:
+          persist-credentials: false   # zizmor artipacked hardening (mirrors fuzz/isolated jobs)
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b # v8.1.0
+        with:
+          enable-cache: true
+
+      - name: RUF100 drift-guard (fail on unused noqa in src/; KEEP-floor honored via pyproject)
+        # MUST run from the checkout root with the RELATIVE `src/` target: ruff resolves
+        # [tool.ruff.lint.per-file-ignores] relative to the pyproject dir, so the
+        # SCAR-IDEM-001 idempotency.py RUF100 exemption (pyproject:293) is honored ONLY
+        # when cwd == repo root + relative path. Absolute paths / `--config <abs>` break
+        # per-file-ignore matching (VERIFIED: fires RUF100 on idempotency.py:770 + a
+        # storm of otherwise-exempt TID251/E402/T201). GH Actions default
+        # working-directory IS the checkout root, so DO NOT add a working-directory:
+        # override and DO NOT rewrite `src/` to an absolute path.
+        #
+        # `--extend-select RUF100` (NOT `--select RUF100`): --select DISABLES the base
+        # ruleset (pyproject select = E,F,I,UP,B,G,LOG,TCH,TID,SIM,T201,ERA,S*,BLE001),
+        # making every real-rule noqa read as "unused" → 314 false positives (VERIFIED).
+        # --extend-select keeps the base ruleset LIVE and ADDS RUF100 → only genuinely
+        # orphaned noqas fire (VERIFIED: 0 on the clean tree).
+        #
+        # NO `--fix`: `ruff check` without `--fix` FAILS (exit non-zero) on drift and
+        # never auto-repairs. `just lint` (== `ruff check . --fix`) is untouched.
+        # ruff@0.15.4 == uv.lock resolved version (uv.lock:2438); keep in sync on bumps.
+        run: uvx ruff@0.15.4 check src/ --extend-select RUF100
+    # NOTE: gate ruff pin (0.15.4) is independent of the uv-managed project ruff — bump in lockstep to avoid local/CI RUF100 divergence.

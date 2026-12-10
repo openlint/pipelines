@@ -1,0 +1,38 @@
+name: OB OpenAPI Validator
+
+on: [push, pull_request]
+
+jobs:
+  swagger-editor-oas-validator-remote:
+    name: Swagger Editor OAS Validator Remote
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Validate OB OpenAPI
+        run: |
+          # 1. curl: Sends the OB taxonomy to the Swagger's validation API.
+          # 2. jq: Prints the validation error messages in the API response.
+          #   a. jq has exit code 0 if error messages are present.
+          #   b. jq has exit code 4 if no error messages are present.
+          #   c. View the exit code of a program by typing 'echo $?'.
+          # 3. The '!' in front of 'curl' negates the jq exit code.
+          #   a. jq has exit code 0 -> '!' has exit code 1 -> fail GitHub action.
+          #   b. jq has nonzero exit code (e.g., 4) -> '!' has exit code 0 -> do not fail action.
+          ! curl https://validator.swagger.io/validator/debug --silent --data @Master-OB-OpenAPI.json -H 'Content-Type: application/json' | jq --exit-status --raw-output 'select(.messages) | .messages[]'
+
+  ob-open-api-validator:
+    name: OB OpenAPI Validator
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Setup
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Install IBM OpenAPI Validator with Its Spectral OpenAPI Ruleset
+        run: npm install -g ibm-openapi-validator@1.37.8 && npm install @ibm-cloud/openapi-ruleset@1.33.5
+      - name: Install Typo.js Spellchecker
+        run: npm install typo-js@1.3.1
+      - name: Run validator
+        run: lint-openapi Master-OB-OpenAPI.json -r ./.github/configs/schema-validator/.spectral.yaml

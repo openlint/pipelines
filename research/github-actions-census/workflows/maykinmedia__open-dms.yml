@@ -1,0 +1,46 @@
+
+name: OAS
+
+on:
+  push:
+    branches:
+      - main
+      - stable/*
+    tags:
+      - '*'
+  pull_request:
+  workflow_dispatch:
+
+# least privilege as default, should be overridden per job if necessary
+permissions:
+  contents: read
+
+jobs:
+  oas:
+    name: Checks
+    uses: maykinmedia/open-api-workflows/.github/workflows/oas.yml@v6
+    with:
+      python-version: '3.12'
+      apt-packages: 'gdal-bin'
+      django-settings-module: opendms.conf.ci
+      oas-generate-command: ./bin/generate_api_schema.sh
+      schema-path: src/opendms/api/openapi.yaml
+      oas-artifact-name: opendms-api-oas
+      node-version-file: 'src/opendms/frontend/.nvmrc'
+      spectral-version: '^6.15.0'
+      openapi-to-postman-version: '^5.0.0'
+      postman-artifact-name: opendms-api-postman-collection
+      openapi-generator-version: '^2.20.0'
+      # TODO: Revert and fix  nlgov:query-keys-camel-case in other pr
+      spectral-ruleset: ruleset.yaml
+
+
+  ts_types:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+
+      - name: Check generated TypeScript types
+        working-directory: src/opendms/frontend
+        run: npm run check-types

@@ -1,0 +1,56 @@
+name: Manual OpenAPI Spectral & VulnAPI Report
+on:
+  workflow_dispatch:
+jobs:
+  spectral-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Install Spectral CLI
+        run: npm install -g @stoplight/spectral-cli
+      - name: Create report folder
+        run: mkdir -p spectral-reports
+      - name: Run Spectral report for Auction
+        run: spectral lint Auction/auctionSwagger.yaml --format html --ruleset .spectral.yaml > spectral-reports/auction-report.html || true
+      - name: Upload Spectral reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: spectral-reports
+          path: spectral-reports/
+  vulnapi-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Create report folder
+        run: mkdir -p vulnapi-reports
+      - name: Prepare OpenAPI spec for scanning
+        run: |
+          # Create a temporary copy with a mock server URL
+          cp Auction/auctionSwagger.yaml /tmp/temp-swagger.yaml
+          sed -i 's|url: http://{base_url}/{env_id}|url: http://api.example.com/api|g' /tmp/temp-swagger.yaml
+
+      - name: Run VulnAPI scan
+        uses: cerberauth/vulnapi-action@v1
+        with:
+          openapi: /tmp/temp-swagger.yaml
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        
+      - name: Move VulnAPI report
+        run: |
+          if [ -f vulnapi-report.html ]; then
+            mv vulnapi-report.html vulnapi-reports/auction-vulnapi-report.html
+          elif [ -f report.html ]; then
+            mv report.html vulnapi-reports/auction-vulnapi-report.html
+          else
+            echo "No report file found, creating placeholder"
+            echo "<h1>VulnAPI Scan Completed</h1><p>Check GitHub Actions logs for details</p>" > vulnapi-reports/auction-vulnapi-report.html
+          fi
+      - name: Upload VulnAPI report
+        uses: actions/upload-artifact@v4
+        with:
+          name: vulnapi-reports
+          path: vulnapi-reports/

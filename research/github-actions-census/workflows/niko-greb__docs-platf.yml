@@ -1,0 +1,125 @@
+= 🧱 Docs-as-Code CI (docs-ci.yml)
+:toc:
+:toclevels: 2
+
+== 🎯 Назначение
+
+Workflow `docs-ci.yml` обеспечивает автоматическую проверку всей документации проекта:
+* Markdown
+* AsciiDoc
+* OpenAPI (`.yaml`, `.yml`)
+* Стиль и терминология (Vale)
+
+CI запускается при каждом Pull Request и push в `main`.
+
+== ⚙️ Поведение
+
+| Сценарий | Режим | Действие |
+|-----------|--------|-----------|
+| `push` в ветку `main` | **Strict** | Ошибки останавливают сборку |
+| `pull_request` | **Soft** | Ошибки отображаются в PR, но не блокируют слияние |
+
+== 🧰 Основные шаги пайплайна
+
+| Этап | Описание |
+|------|-----------|
+| 🧭 Checkout repository | Клонирует репозиторий в CI окружение |
+| 🧰 Build docs-cli image | Собирает Docker-образ с предустановленными линтерами |
+| 🚀 Run Docs-as-Code Validation | Запускает `.repo/ci/scripts/run-linters.sh` внутри контейнера |
+| 📎 Upload Linter Reports | Сохраняет артефакты с логами |
+| 💬 Comment Summary in PR | Публикует результаты прямо в Pull Request |
+
+== 🧱 Пример структуры
+
+[source,text]
+----
+.repo/
+ ├── ci/
+ │   ├── workflows/docs-ci.yml
+ │   └── scripts/run-linters.sh
+ └── config/
+     ├── .vale.ini
+     ├── .spectral.yaml
+     ├── .markdownlint-cli2.jsonc
+     └── .vale/styles/
+----
+
+== 🚀 Запуск вручную
+
+Если workflow не сработал автоматически — его можно запустить вручную:
+
+1. Открой вкладку **Actions** в GitHub.
+2. Найди **Docs-as-Code CI**.
+3. Нажми **Run workflow** и выбери ветку `main`.
+
+== 🧩 Проверяемые файлы
+
+По умолчанию линтеры анализируют только изменённые файлы (`git diff origin/main...HEAD`),  
+что ускоряет проверку больших репозиториев.
+
+== 🧾 Результаты и аннотации
+
+* Логи сохраняются в артефакты (`artifacts/`)
+* PR-комментарий автоматически содержит:
+  - Сводку ошибок/предупреждений
+  - Режим проверки (Soft / Strict)
+  - Первые 200 строк из каждого лога
+
+== 💡 Пример интеграции
+
+[source,yaml]
+----
+- name: 🚀 Run Docs-as-Code Validation
+  run: |
+    docker run --rm -v "$PWD":/work -w /work docs-cli:ci \
+      bash .repo/ci/scripts/run-linters.sh
+----
+
+== 📈 Возможности расширения
+
+* Поддержка дополнительных линтеров (Yamllint, JSON Schema)
+* Отправка отчётов в Confluence или Slack
+* Привязка метаданных к Jira-таскам
+
+== 🧠 Резюме
+
+✅ Единый CI для всей документации  
+✅ Автоматическая публикация результатов в PR  
+✅ Гибкость и расширяемость  
+✅ Совместимость с Docker и локальной разработкой
+
+
+== ⚙️Тест диаграммы (Mermaid)
+
+[mermaid]
+----
+graph TD
+    A[📦 docs-cli:ci] -->|включает| B[Python 3.11]
+    A --> C[Ruby 3.3]
+    A --> D[Node.js]
+    A --> E[Vale]
+
+    subgraph Утилиты
+        F[markdownlint-cli2]
+        G[mdformat]
+        H[asciidoctor]
+        I[spectral-cli]
+        J[rubocop]
+        K[vale]
+    end
+
+    subgraph Конфигурация
+        L[.repo/config/.vale.ini]
+        M[.repo/config/.spectral.yaml]
+        N[.repo/config/.markdownlint-cli2.jsonc]
+        O[.repo/config/.vale/styles/]
+    end
+
+    subgraph CI
+        P[.repo/ci/scripts/run-linters.sh]
+        Q[.repo/ci/scripts/run_doctest.rb]
+    end
+
+    A --> F & G & H & I & J & K
+    K --> O
+----

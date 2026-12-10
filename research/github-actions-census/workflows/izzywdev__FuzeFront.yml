@@ -1,0 +1,513 @@
+### .github/workflows/ci.yml
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+  release:
+    types: [published]
+
+jobs:
+  lint-and-test:
+    name: Lint & Test
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [18.x, 20.x]
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: |
+          npm ci   # root workspace (backend + shared) — applies root overrides
+          cd frontend && npm ci
+          cd ../sdk && npm ci
+          cd ../api-client && npm ci
+          cd ../task-manager-app && npm ci
+
+      # Build the @fuzefront/identity-ui d.ts BEFORE the frontend type-check.
+      # frontend/tsconfig.json resolves @fuzefront/identity-ui to its built
+      # dist/index.d.ts (like @fuzefront/design-system), NOT its TSX source — so
+      # the frontend's tsc consumes validated types instead of recompiling the
+      # package's source under the frontend's separate @types/react + csstype
+      # copy (which produced the csstype CSSProperties clash). Bundling/tests
+      # still resolve from source via the vite/vitest aliases.
+      - name: Build @fuzefront/identity-ui (d.ts for frontend type-check)
+        run: npm run -w @fuzefront/identity-ui build
+
+      # @fuzefront/chat-ui is consumed by the host frontend (FuzeChatWidget) and
+      # has NO vite source alias, so both the frontend type-check (tsconfig →
+      # chat-ui/dist/index.d.ts) and `vite build` resolve it from dist. Build its
+      # dependency @fuzefront/chat-client first, then chat-ui.
+      - name: Build @fuzefront/chat-client + chat-ui (for frontend type-check)
+        run: |
+          npm run -w @fuzefront/chat-client build
+          npm run -w @fuzefront/chat-ui build
+
+      # @fuzefront/i18n is consumed by the host (main.tsx, contexts, components).
+      # frontend/tsconfig.json resolves it to dist/index.d.ts (like identity-ui),
+      # so build it before the frontend type-check. vite/vitest still alias it to
+      # source for bundling/tests.
+      - name: Build @fuzefront/i18n (d.ts for frontend type-check)
+        run: npm run -w @fuzefront/i18n build
+
+      - name: Type checking
+        run: |
+          cd backend && npm run type-check
+          cd ../frontend && npm run type-check
+          cd ../sdk && npm run type-check
+          cd ../api-client && npm run type-check
+
+      - name: Lint code
+        run: |
+          cd backend && npm run lint
+          cd ../frontend && npm run lint
+          cd ../sdk && npm run lint
+
+      # Backend tests need a Postgres service (and the Permit PDP), so they run
+      # in the dedicated jobs that provide that infra — the `integration-tests`
+      # job below and the `Backend Authentication Tests` workflow — not in this
+      # infra-less lint/type/unit job.
+
+      - name: Run frontend tests
+        run: cd frontend && npm test
+
+      - name: Run SDK tests
+        run: cd sdk && npm test
+
+  identity-ui-and-security:
+    name: Identity UI + Security (unit)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+          cache: 'npm'
+
+      # Root install links the @fuzefront/* workspaces (design-system,
+      # identity-ui, security-service, core, shared) as local symlinks, so no
+      # GitHub Packages auth is needed here.
+      - name: Install dependencies (root workspaces)
+        run: npm ci
+
+      # --- @fuzefront/identity-ui -----------------------------------------
+      - name: identity-ui — type-check (tsc --noEmit)
+        run: npm run -w @fuzefront/identity-ui type-check
+
+      - name: identity-ui — unit tests (vitest)
+        run: npm run -w @fuzefront/identity-ui test
+
+      - name: identity-ui — library build (es/cjs/d.ts)
+        run: npm run -w @fuzefront/identity-ui build
+
+      - name: identity-ui — assert build artifacts
+        run: |
+          test -f packages/identity-ui/dist/index.js
+          test -f packages/identity-ui/dist/index.cjs
+          test -f packages/identity-ui/dist/index.d.ts
+          echo "identity-ui dist artifacts present (es + cjs + d.ts)"
+
+      # --- @fuzefront/security-service (API tokens) -----------------------
+      # core + shared/kafka must be built first — the jest moduleNameMapper
+      # resolves them from their dist/ output.
+      - name: build core + shared (jest deps)
+        run: |
+          npm run -w @fuzefront/core build
+          npm run -w @fuzefront/shared build
+
+      - name: security — API-token jest suite (DB mocked, no Postgres)
+        run: |
+          cd backend/security
+          npx jest tests/api-token.test.ts tests/api-token-auth.test.ts tests/api-tokens.routes.test.ts
+
+      - name: security — OIDC unit tests (openid-client mocked, no Authentik required)
+        run: |
+          cd backend/security
+          npx jest tests/oidc-google-signin.test.ts tests/oidc-state.test.ts tests/oidc-code-exchange.test.ts
+
+  build:
+    name: Build Applications
+    runs-on: ubuntu-latest
+    needs: lint-and-test
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: |
+          npm ci   # root workspace (backend + shared) — applies root overrides
+          cd frontend && npm ci
+          cd ../sdk && npm ci
+          cd ../task-manager-app && npm ci
+
+      - name: Build backend
+        run: cd backend && npm run build
+
+      # chat-ui is bundled into the host frontend from its dist (no vite source
+      # alias), and depends on chat-client — build both before `vite build`.
+      - name: Build @fuzefront/chat-client + chat-ui (for frontend bundle)
+        run: |
+          npm run -w @fuzefront/chat-client build
+          npm run -w @fuzefront/chat-ui build
+
+      - name: Build frontend
+        run: cd frontend && npm run build
+
+      - name: Build SDK
+        run: cd sdk && npm run build
+
+      - name: Build task manager app
+        run: cd task-manager-app && npm run build
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-artifacts
+          path: |
+            backend/dist/
+            frontend/dist/
+            sdk/dist/
+            task-manager-app/dist/
+
+  integration-tests:
+    name: Integration Tests
+    runs-on: ubuntu-latest
+    needs: build
+
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: frontfuse_test
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+          cache: 'npm'
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: build-artifacts
+
+      - name: Install dependencies
+        run: |
+          npm ci   # root workspace (backend + shared) — applies root overrides
+          cd frontend && npm ci
+
+      - name: Run integration tests
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/frontfuse_test
+          NODE_ENV: test
+          # The backend reads individual DB_* vars (not DATABASE_URL). Point them
+          # at the pre-created `frontfuse_test` service DB: ensureDatabase now
+          # verifies the DB exists (no auto-create since the bootstrap split), so
+          # DB_NAME must match the POSTGRES_DB the service created.
+          DB_HOST: localhost
+          DB_PORT: '5432'
+          DB_NAME: frontfuse_test
+          DB_USER: postgres
+          DB_PASSWORD: postgres
+          # Use real PERMIT_API_KEY when available (secret); fall back to ci-noop
+          # so the job doesn't fail when the secret is absent (e.g. forks).
+          PERMIT_API_KEY: ${{ secrets.PERMIT_API_KEY || 'ci-noop' }}
+          PERMIT_PDP_URL: http://localhost:7766
+        # Real integration tests (auth + apps + permissions) against the Postgres
+        # service — they genuinely assert behavior, so a failure is a real bug.
+        run: cd backend && npm run test:integration
+
+  email-integration:
+    name: Email Integration (MailHog)
+    runs-on: ubuntu-latest
+    needs: build
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+          cache: 'npm'
+
+      - name: Install root workspace (shared deps)
+        run: npm ci
+
+      - name: Install email-service deps
+        # email-service is not in the root workspace so npm install can't resolve
+        # @fuzefront/shared via workspace symlinks. Link shared directly first,
+        # then install remaining deps (no package-lock.json, so npm install not ci).
+        run: |
+          mkdir -p services/email-service/node_modules/@fuzefront
+          ln -sf "$(pwd)/shared" services/email-service/node_modules/@fuzefront/shared
+          cd services/email-service && npm install --ignore-scripts
+
+      - name: Build email-service
+        run: cd services/email-service && npm run build
+
+      - name: Start MailHog + Kafka + email-service
+        run: |
+          # Start Kafka + MailHog first. Use --wait so docker compose blocks until
+          # ALL declared healthchecks pass. For Kafka-KRaft the healthcheck waits
+          # for the broker to be fully initialised (not just the TCP port binding),
+          # which eliminates the race where kafka-topics --create runs before the
+          # broker is ready to serve requests.
+          docker compose -f docker-compose.test.yml up -d --wait --wait-timeout 300 mailhog kafka-test
+          echo "Kafka and MailHog are healthy."
+          echo "Pre-creating Kafka topic notify.email.requested..."
+          docker exec test-kafka kafka-topics \
+            --bootstrap-server localhost:9092 \
+            --create --topic notify.email.requested \
+            --partitions 1 --replication-factor 1 --if-not-exists
+          echo "Topic created."
+          echo "Starting email-service..."
+          docker compose -f docker-compose.test.yml up -d email-service-test
+          echo "Waiting for email-service health (up to 60s)..."
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:3004/health >/dev/null 2>&1; then echo "email-service up"; break; fi
+            if [ "$i" -eq 30 ]; then
+              echo "ERROR: email-service did not become healthy after 60s" >&2
+              docker compose -f docker-compose.test.yml logs email-service-test
+              exit 1
+            fi
+            sleep 2
+          done
+          # Give the Kafka consumer inside email-service time to join its group
+          # and establish partition assignment before the test produces messages.
+          echo "Waiting 10s for Kafka consumer group to stabilise..."
+          sleep 10
+
+      - name: Run email integration tests
+        env:
+          KAFKA_BROKERS: localhost:9094
+          MAILHOG_API: http://localhost:8025
+        run: cd services/email-service && npm test
+
+      - name: Dump email-service logs on failure
+        if: failure()
+        run: docker compose -f docker-compose.test.yml logs email-service-test
+
+      - name: Tear down harness
+        if: always()
+        run: docker compose -f docker-compose.test.yml down -v
+
+  # ── Tier 4: Contract ─────────────────────────────────────────────────────
+  contract-tests:
+    name: Contract Tests (OpenAPI)
+    runs-on: ubuntu-latest
+    needs: build
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+
+      - name: Discover OpenAPI specs
+        id: discover
+        run: |
+          specs=$(find services -maxdepth 2 -type f \( -name 'openapi.yaml' -o -name 'openapi.yml' \) 2>/dev/null || true)
+          if [ -z "$specs" ]; then
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "found=true" >> "$GITHUB_OUTPUT"
+            echo "Specs found:"; echo "$specs"
+          fi
+          {
+            echo 'specs<<EOF'
+            echo "$specs"
+            echo 'EOF'
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Lint specs (Spectral) + smoke the Prism mock
+        if: steps.discover.outputs.found == 'true'
+        run: |
+          # Pin the CLIs: unpinned installs pull a spectral-cli whose transitive
+          # @asyncapi/specs ships an ESM index that crashes on CJS require
+          # ("module is not defined in ES module scope") before any lint runs.
+          # 6.11.1 predates that break and lints OpenAPI 3.1 fine.
+          npm install -g @stoplight/spectral-cli@6.11.1 @stoplight/prism-cli@5.8.1
+          echo "${{ steps.discover.outputs.specs }}" | while read -r spec; do
+            [ -z "$spec" ] && continue
+            echo "=== $spec ==="
+            spectral lint "$spec" || exit 1
+            # Stand the contract up as a mock and confirm it boots.
+            prism mock "$spec" --port 4010 >/tmp/prism.log 2>&1 &
+            prism_pid=$!
+            for _ in $(seq 1 15); do
+              # No -f: the spec defines no GET / so Prism answers 404, which still
+              # proves the mock is up; -f would treat that as not-ready forever.
+              if curl -s -o /dev/null http://localhost:4010 2>/dev/null; then echo "prism mock up for $spec"; break; fi
+              sleep 1
+            done
+            kill "$prism_pid" 2>/dev/null || true
+          done
+
+      - name: No contracts yet (stub)
+        if: steps.discover.outputs.found != 'true'
+        run: |
+          echo "::notice title=Contract tier::No services/*/openapi.yaml found yet."
+          echo "TODO (contract-first, see CLAUDE.md): freeze + PR an OpenAPI spec per"
+          echo "service, generate the @fuzefront/<svc>-client from it, and this tier"
+          echo "will Spectral-lint each spec and boot a Prism mock automatically —"
+          echo "no workflow edits required (discovery is already wired above)."
+
+  security-scan:
+    name: Security Scan
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+      pull-requests: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          format: 'sarif'
+          output: 'trivy-results.sarif'
+          ignore-unfixed: true
+          exit-code: '0'
+          trivyignores: '.trivyignore'
+
+      - name: Detect open PR (associate SARIF with PR comparison when dispatched)
+        id: detect-pr
+        if: always()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: ${{ github.ref_name }}
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            echo "upload_ref=$REF" >> "$GITHUB_OUTPUT"
+            echo "upload_sha=${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+          elif [ "$EVENT" = "workflow_dispatch" ]; then
+            PR_DATA=$(gh api "repos/${GITHUB_REPOSITORY}/pulls?state=open" \
+              --jq "[.[] | select(.head.ref == \"${BRANCH}\")][0]" 2>/dev/null || echo "")
+            if [ -n "$PR_DATA" ] && [ "$PR_DATA" != "null" ]; then
+              PR_NUM=$(echo "$PR_DATA" | jq -r '.number')
+              MERGE_SHA=$(echo "$PR_DATA" | jq -r '.merge_commit_sha')
+              if [ -n "$MERGE_SHA" ] && [ "$MERGE_SHA" != "null" ]; then
+                echo "upload_ref=refs/pull/${PR_NUM}/merge" >> "$GITHUB_OUTPUT"
+                echo "upload_sha=${MERGE_SHA}" >> "$GITHUB_OUTPUT"
+              else
+                echo "upload_ref=refs/pull/${PR_NUM}/head" >> "$GITHUB_OUTPUT"
+                echo "upload_sha=${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+              fi
+            else
+              echo "upload_ref=$REF" >> "$GITHUB_OUTPUT"
+              echo "upload_sha=${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            echo "upload_ref=$REF" >> "$GITHUB_OUTPUT"
+            echo "upload_sha=${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload Trivy scan results to GitHub Security tab
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        continue-on-error: true
+        with:
+          sarif_file: 'trivy-results.sarif'
+          # No explicit category — matches master's baseline analysis key so the
+          # PR comparison check can find this upload as ci.yml:security-scan.
+          ref: ${{ steps.detect-pr.outputs.upload_ref }}
+          sha: ${{ steps.detect-pr.outputs.upload_sha }}
+
+  deploy-docs:
+    name: Deploy Documentation
+    runs-on: ubuntu-latest
+    needs: build
+    if: github.ref == 'refs/heads/master'
+    permissions:
+      contents: write # peaceiris/actions-gh-pages creates/pushes the gh-pages branch
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+
+      - name: Build documentation
+        run: |
+          mkdir -p docs
+          cp sdk/README.md docs/sdk-guide.md
+          cp README.md docs/index.md
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./docs
+
+  # Platform image build/push moved to release.yml (GHCR + GitOps tag bump).
+
+  notify:
+    name: Notify Team
+    runs-on: ubuntu-latest
+    needs: [lint-and-test, build, integration-tests, email-integration]
+    if: always()
+
+    steps:
+      - name: Notify on success
+        if: ${{ needs.lint-and-test.result == 'success' && needs.build.result == 'success' && needs.integration-tests.result == 'success' && needs.email-integration.result == 'success' }}
+        run: |
+          echo "✅ All checks passed! Ready for deployment."
+
+      - name: Notify on failure
+        if: ${{ needs.lint-and-test.result == 'failure' || needs.build.result == 'failure' || needs.integration-tests.result == 'failure' || needs.email-integration.result == 'failure' }}
+        run: |
+          echo "❌ Some checks failed. Please review the logs."
+          exit 1

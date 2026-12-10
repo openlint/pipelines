@@ -1,0 +1,25 @@
+name: Build
+on: [push]
+jobs:
+  BuildPlugin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          fetch-depth: '0'
+      - name: JDK
+        uses: actions/setup-java@v3
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+      - name: Node
+        uses: actions/setup-node@v3
+        with:
+          node-version: 22
+      - run: npm i -g @stoplight/spectral-cli
+      - name: Setup Gradle
+        uses: gradle/gradle-build-action@v2
+      - name: Run Build
+        run: RUN_PATH_TEST=true PATH_TO_SPECTRAL="$(which spectral)" ./gradlew build
+      - name: Publish Plugin
+        run: ./gradlew publishPlugins -Pgradle.publish.key=${{ secrets.GRADLE_PLUGIN_PUBLISH_KEY }} -Pgradle.publish.secret=${{ secrets.GRADLE_PLUGIN_PUBLISH_SECRET }}

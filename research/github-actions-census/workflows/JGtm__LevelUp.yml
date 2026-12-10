@@ -1,0 +1,405 @@
+name: CI
+
+on:
+  push:
+    branches: [main, feature/*, refactor/*, fix/*, docs/*, chore/*]
+  pull_request:
+    branches: [main]
+
+jobs:
+  frontend:
+    name: Frontend (TypeScript + Vite build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --prefer-offline
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Lint (ESLint)
+        run: npm run lint --if-present
+
+      - name: Lint multi-titres (no hardcoded FieldKey)
+        run: npm run lint:fields
+
+      - name: Guard — feedback-drawer ne doit pas importer le wrapper api
+        run: |
+          if grep -E "^import.*\\bapi\\b.*from.*['\"]@/lib/api/client" apps/web/src/features/feedback-drawer/queries.ts; then
+            echo "::error::feedback-drawer/queries.ts ne doit JAMAIS importer { api } — il leakerait X-LevelUp-Title et les cookies de session vers GitHub. Utiliser fetch() direct avec credentials: 'omit'."
+            exit 1
+          fi
+
+      - name: Build (Vite)
+        run: npm run build
+
+      - name: Run tests (Vitest) + coverage
+        # P3.8 (revue 2026-04-29) : activation Vitest coverage en CI.
+        # Pas de ratchet pour l'instant (baseline a etablir une fois par main).
+        # Le rapport HTML est uploade en artefact pour debug.
+        run: npm run test:coverage --if-present
+
+      - name: Upload coverage report (Vitest)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-coverage-html
+          path: apps/web/coverage/
+          if-no-files-found: warn
+          retention-days: 7
+
+  go-build:
+    name: Go Build + Test
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    defaults:
+      run:
+        working-directory: apps/go-api
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: apps/go-api/go.mod
+          cache-dependency-path: apps/go-api/go.sum
+
+      - name: go vet (domain + analysis — sans CGo)
+        run: go vet ./internal/domain/... ./internal/analysis/...
+        env:
+          CGO_ENABLED: "0"
+
+      - name: go build (contracttest — sans CGo)
+        run: go build ./contracttest/...
+        env:
+          CGO_ENABLED: "0"
+
+      - name: go test (unit, no CGo DB)
+        run: go test ./internal/domain/... ./internal/analysis/... ./contracttest/... -timeout 60s -count=1
+        env:
+          CGO_ENABLED: "0"
+          LEVELUP_DEMO_MODE: "true"
+          # P6.1 (revue 2026-04-29) : flag MULTI_TITLE_API_ENABLED active en CI
+          # pour exercer les chemins multi-titres (sinon le code derriere le flag
+          # reste non couvert).
+          MULTI_TITLE_API_ENABLED: "true"
+          # P3.4 : flag PRESTIGE_ENABLED active en CI pour exercer les ~21 routes
+          # Prestige (smoke tests + route registration).
+          PRESTIGE_ENABLED: "true"
+
+  go-lint:
+    name: Go Lint (golangci-lint)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/go-api
+    steps:
+      # fetch-depth: 0 requis par golangci-lint-action avec only-new-issues :
+      # sans l'historique complet, le diff vs la base échoue sur un push de
+      # branche neuve ("failed to fetch push patch ... Not Found") et le job
+      # remonte alors toute la dette gelée au lieu des seules issues nouvelles.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Go
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: apps/go-api/go.mod
+          cache-dependency-path: apps/go-api/go.sum
+
+      # golangci-lint : équivalent ruff + ruff-format + enforce_size_limits + McCabe pour Go
+      # Règles : gocyclo max 12 / funlen 80L / lll 100c / revive argument-limit 5
+      # Config en format v2 (migration 2026-05-20, branche v1 abandonnée depuis mars 2025).
+      #
+      # `only-new-issues: true` (2026-05-20) : freeze la dette préexistante
+      # (~479 issues : goconst, noctx, funlen, gocyclo) post-bump v1.62 -> v2.12.2.
+      # Le bump v1.62 (compilé Go 1.23) refusait la config sur Go 1.26 depuis
+      # plusieurs commits ; la dette n'avait donc jamais été reportée. Le sprint
+      # cleanup a déjà réduit de 2413 -> 479 (-80%). Les ~479 restants seront
+      # progressivement réduits via le mécanisme normal : chaque PR doit pas
+      # ajouter de nouveaux warnings (only-new-issues bloque sur du new).
+      # TODO : repasser `only-new-issues: false` quand la dette tend vers 0.
+      - name: golangci-lint
+        uses: golangci/golangci-lint-action@v9
+        with:
+          version: v2.12.2
+          working-directory: apps/go-api
+          args: --timeout 5m
+          only-new-issues: true
+
+  go-lease-enforcement:
+    name: Go Lease Enforcement (ADR 0013)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/go-api
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check lease enforcement (no direct DB writes in service/handlers)
+        run: bash scripts/check_lease_enforcement.sh
+
+  go-baseline-tests:
+    name: Go Baseline Tests (non-régression)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/go-api
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: apps/go-api/go.mod
+          cache-dependency-path: apps/go-api/go.sum
+
+      - name: Vérifier GCC (CGO requis pour DuckDB)
+        run: gcc --version
+
+      - name: Vérifier suite baseline de tests pré-migration
+        run: bash ../../scripts/check_test_baseline.sh tests
+        env:
+          CGO_ENABLED: "1"
+          LEVELUP_DEMO_MODE: "true"
+          MULTI_TITLE_API_ENABLED: "true"
+          PRESTIGE_ENABLED: "true"
+
+  go-coverage:
+    name: Go Coverage (CGO_ENABLED=1 — ./... complet)
+    # ubuntu-latest dispose de GCC — CGO_ENABLED=1 fonctionne sans config supplémentaire
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/go-api
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: apps/go-api/go.mod
+          cache-dependency-path: apps/go-api/go.sum
+
+      # S45 T8 — décision : CGO=0 fast-check = job go-build ; CGO=1 full = ce job.
+      - name: Vérifier GCC (CGO requis pour DuckDB)
+        run: gcc --version
+
+      # S45 T1-2 : -coverpkg=./... garantit que les tests externes (golden, contracttest)
+      # remontent la couverture des packages qu'ils exercent.
+      # S45 T3 : exclusions gen/ et msal-poc/ via coverage_filter.sh
+      - name: go test avec couverture complète (CGO + intégration)
+        run: |
+          go test \
+            -coverprofile=coverage.raw \
+            -covermode=atomic \
+            -coverpkg=./... \
+            -tags=integration \
+            -timeout 300s \
+            -count=1 \
+            ./...
+        env:
+          CGO_ENABLED: "1"
+          LEVELUP_DEMO_MODE: "true"
+          # P6.1 / P3.4 (revue 2026-04-29) : flags actives en CI pour couvrir
+          # les chemins multi-titres + Prestige.
+          MULTI_TITLE_API_ENABLED: "true"
+          PRESTIGE_ENABLED: "true"
+
+      # S45 T3 : filtrer internal/api/gen/ et cmd/msal-poc/ du profil
+      - name: Filtrer exclusions (gen/ + msal-poc/)
+        run: bash scripts/coverage_filter.sh coverage.raw > coverage.out
+
+      # S49 closure : ratchet via coverage_check.sh — seuil actuel = baseline 76.0%
+      # Progressive : S45→15%, S46→35%, S47→55%, S48→70%, S49→76% (per-package mean, tous ≥ 50%)
+      # platform/auth=66%, validation=52.9%, ops=51.4% — sync/migration exclus (integration only)
+      - name: Vérifier ratchet couverture (vs coverage_baseline.txt)
+        run: bash scripts/coverage_check.sh coverage.out coverage_baseline.txt
+        env:
+          CI: "true"
+          GITHUB_REF: ${{ github.ref }}
+
+      # S45 gate : rapport HTML accessible en artifact CI
+      - name: Générer rapport HTML
+        run: go tool cover -html=coverage.out -o coverage.html
+        if: always()
+
+      - name: Upload rapport HTML (artifact 30j)
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: go-coverage-html
+          path: apps/go-api/coverage.html
+          retention-days: 30
+
+      - name: Upload profil coverage.out
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: go-coverage-profile
+          path: apps/go-api/coverage.out
+          retention-days: 7
+
+      # S51 : internal/sync absent du profil ./... (angle mort identifié audit Phase 11).
+      # Ce step isole le package sync pour mesurer sa couverture réelle.
+      - name: go test couverture internal/sync (CGO + intégration)
+        run: |
+          go test \
+            -coverprofile=cov_sync.out \
+            -covermode=atomic \
+            -coverpkg=./internal/sync/... \
+            -tags=integration \
+            -timeout 300s \
+            -count=1 \
+            ./internal/sync/...
+        env:
+          CGO_ENABLED: "1"
+          LEVELUP_DEMO_MODE: "true"
+
+      - name: Afficher couverture internal/sync
+        run: go tool cover -func=cov_sync.out | tail -5
+        if: always()
+
+      - name: Upload profil cov_sync.out
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: go-coverage-sync
+          path: apps/go-api/cov_sync.out
+          retention-days: 7
+
+  go-openapi-lint:
+    name: OpenAPI Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Validate openapi.yaml (spectral)
+        uses: stoplightio/spectral-action@v0.8.13
+        with:
+          file_glob: apps/go-api/api/openapi.yaml
+
+  go-contract-test:
+    name: Go Contract Test (OpenAPI YAML)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/go-api
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: apps/go-api/go.mod
+          cache-dependency-path: apps/go-api/go.sum
+
+      # Tests YAML-only : vérifie que openapi.yaml est valide, complet (≥20 paths)
+      # et que les paths obligatoires (health, bootstrap, settings…) sont présents.
+      # CGO_ENABLED=0 : aucune dépendance platform/duckdb.
+      - name: Run contract tests
+        run: |
+          go test ./contracttest/... -run TestContract -v -timeout 30s
+        env:
+          CGO_ENABLED: "0"
+          LEVELUP_DEMO_MODE: "true"
+
+  e2e-react:
+    name: E2E React (Playwright)
+    runs-on: ubuntu-latest
+    # Coût ~3-5 min + flakiness retries=2, et les tests auth E2E exigent des
+    # identifiants absents en CI → le job traînait ~48 min puis rougissait main.
+    # Trigger : PR vers main UNIQUEMENT (verdict avant merge), jamais sur push
+    # (n'allonge plus / ne bloque plus main). Pour lancer à la demande :
+    # `cd apps/web && npx playwright test` localement.
+    if: github.event_name == 'pull_request'
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --prefer-offline
+
+      - name: Install Playwright browsers (Chromium uniquement)
+        run: npx playwright install chromium --with-deps
+
+      - name: Set up Go (backend démo)
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: apps/go-api/go.mod
+          cache-dependency-path: apps/go-api/go.sum
+
+      - name: Build Go backend
+        working-directory: apps/go-api
+        # CGO_ENABLED=1 obligatoire : cmd/server/ importe platform/duckdb qui
+        # dépend de duckdb-go-bindings (binding C). ubuntu-latest fournit gcc.
+        run: CGO_ENABLED=1 go build -o levelup-api ./cmd/server/
+        env:
+          CGO_ENABLED: "1"
+
+      - name: Start backend in demo mode
+        working-directory: apps/go-api
+        run: |
+          LEVELUP_DEMO_MODE=true LEVELUP_API_PORT=8000 ./levelup-api &
+          echo "Backend PID: $!"
+          # Attendre que l'API réponde (max 30s)
+          for _ in $(seq 1 30); do
+            curl -sf http://localhost:8000/health && break
+            sleep 1
+          done
+        env:
+          LEVELUP_DEMO_MODE: "true"
+
+      - name: Start frontend dev server
+        run: |
+          VITE_API_BASE_URL=http://localhost:8000 npm run dev &
+          echo "Frontend PID: $!"
+          # Attendre que Vite soit prêt (max 30s)
+          for _ in $(seq 1 30); do
+            curl -sf http://localhost:5173 && break
+            sleep 1
+          done
+        env:
+          VITE_API_BASE_URL: "http://localhost:8000"
+
+      - name: Run Playwright tests
+        run: |
+          npx playwright test \
+            --project=chromium \
+            --reporter=list \
+            --timeout=30000 \
+            --retries=2
+        env:
+          CI: "true"
+          PLAYWRIGHT_BASE_URL: "http://localhost:5173"
+
+      - name: Upload Playwright report (on failure)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report/
+          retention-days: 7

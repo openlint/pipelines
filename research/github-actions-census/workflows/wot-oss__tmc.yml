@@ -1,0 +1,188 @@
+# This workflow will build a golang project
+# For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-go
+
+name: Go
+
+env:
+  FILENAME_PREFIX: ${{ github.event.repository.name }}
+  GOOS_GARCH_TARGETS: "linux,amd64;darwin,amd64;darwin,arm64;windows,amd64;windows,arm64"
+  OPENAPI_SPEC: ./api/tm-catalog.openapi.yaml
+
+on:
+  push:
+    branches: [ "*" ]
+  pull_request:
+    branches: [ "main" ]
+  create:
+    tags:
+      - 'v*.*.*'
+      
+jobs:
+  openapi-lint:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    container:
+      image: stoplight/spectral:6.11
+
+    steps:
+      - uses: actions/checkout@v3
+      - name: Run spectral linting
+        run: |
+          echo 'extends: ["spectral:oas"]' > .spectral.yaml
+          spectral lint ${OPENAPI_SPEC}
+
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+      docs: ${{ steps.filter.outputs.docs }}
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+    - uses: dorny/paths-filter@v3
+      id: filter
+      with:
+        filters: |
+          code:
+            - 'api/**'
+            - 'cmd/**'
+            - 'internal/**'
+            - 'resources/**'
+            - 'test/**'
+          docs:
+            - '.github/**'
+            - 'docs/**'          
+
+  build:
+    needs: 
+      - openapi-lint
+      - changes
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+
+    permissions:
+      contents: write
+      
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Set up Go
+      if: ${{ needs.changes.outputs.code == 'true' }}
+      uses: actions/setup-go@v4
+      with:
+        go-version: '1.21'
+        cache: false
+        cache-dependency-path: |
+          go.sum
+          ${{ runner.os }}-${{ github.run_id }}
+    
+    - name: Install Goimports
+      if: ${{ needs.changes.outputs.code == 'true' }} 
+      run: go install golang.org/x/tools/cmd/goimports@latest
+
+    - name: Check Golang imports order and formatting
+      if: ${{ needs.changes.outputs.code == 'true' }}
+      run: goimports -l -w .
+
+    - name: Test (Linux/macOS)
+      if: ${{ needs.changes.outputs.code == 'true' && (runner.os == 'Linux' || runner.os == 'macOS') }}
+      run: CGO_ENABLED=0 go test -v ./...
+
+    - name: Test (win)
+      if: ${{ needs.changes.outputs.code == 'true' && runner.os == 'Windows' }}
+      run: go test -v ./...
+
+    - name: Compile (Linux/macOS)
+      if: ${{ needs.changes.outputs.code == 'true' && (runner.os == 'Linux' || runner.os == 'macOS') }}
+      run: |
+        echo "FILE_NAME ${FILENAME_PREFIX}"
+        export FILENAME_PREFIX=${FILENAME_PREFIX}
+        export TMC_VERSION=$(git describe --tags --always)   
+        echo "TMC_VERSION ${TMC_VERSION}"       
+        bash ./build/compile.sh
+
+    - name: Compile (win)
+      if: ${{ needs.changes.outputs.code == 'true' && runner.os == 'Windows' }}
+      shell: powershell
+      run: |
+        echo "FILE_NAME $env:FILENAME_PREFIX"
+        $env:FILENAME_PREFIX = "${{ env.FILENAME_PREFIX }}"
+        $env:TMC_VERSION = (git describe --tags --always)
+        echo "TMC_VERSION $env:TMC_VERSION"
+        bash ./build/compile.sh
+
+    - name: List-Dependencies (Linux/macOS)
+      if: ${{ needs.changes.outputs.code == 'true' && (runner.os == 'Linux' || runner.os == 'macOS') }}
+      run: |
+        export FILENAME_PREFIX=${FILENAME_PREFIX}
+        bash ./build/list-dependencies.sh
+    
+    - name: List-Dependencies (win)
+      if: ${{ needs.changes.outputs.code == 'true' && runner.os == 'Windows' }}
+      shell: powershell
+      run: |
+        bash -c "export FILENAME_PREFIX='$env:FILENAME_PREFIX' && ./build/list-dependencies.sh"
+
+    - name: Release-Notes
+      if: ${{ needs.changes.outputs.code == 'true' && startsWith(github.ref, 'refs/tags') && (runner.os == 'Linux') }} 
+      run: |
+        echo "Extracting release notes for version ${{github.ref}}"
+        export VERSION=${{github.ref_name}}
+        bash build/extract-release-notes.sh >> release-notes.md
+
+    - name: Release
+      if: ${{ needs.changes.outputs.code == 'true' && startsWith(github.ref, 'refs/tags') && (runner.os == 'Linux') }}
+      uses: softprops/action-gh-release@v1
+      with:
+        body_path: release-notes.md
+        files: ${{ env.FILENAME_PREFIX }}*
+        token: ${{ secrets.GITHUB_TOKEN }}
+        
+  docker:
+    if: startsWith(github.ref, 'refs/tags') 
+    needs: build
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write
+      
+    env:
+      REGISTRY: ghcr.io
+      IMAGE_NAME: ${{ github.repository }}
+      
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Log in to the Container registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+  
+      - name: Extract metadata (tags, labels) for Docker
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+
+      - name: Set up docker buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and push Docker images
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./docker/Dockerfile
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}

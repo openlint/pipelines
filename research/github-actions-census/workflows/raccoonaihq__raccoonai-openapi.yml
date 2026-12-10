@@ -1,0 +1,15 @@
+name: Validate OpenAPI Spec
+
+on:
+  - pull_request
+
+jobs:
+  validate:
+    name: Run Spectral
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+
+      - uses: stoplightio/spectral-action@latest
+        with:
+          file_glob: 'openapi.json'

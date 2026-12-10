@@ -1,0 +1,146 @@
+### .github/workflows/ci-heo-research-spectral.yml
+name: HEO Research — Spectral Matrix
+
+on:
+  push:
+    branches: [ "main", "ci-**", "feat/**", "fix/**" ]
+  pull_request:
+
+jobs:
+  spectral-matrix:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run spectral diagnostic
+        run: |
+          python ci/heo/research/spectral_matrix.py --sequence ci/data/sequences/periodic_7_0010010.json --k-min -6 --k-max 6 --xi 2.0 --top 5
+
+
+### .github/workflows/labs/ds.yml
+name: ds
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+jobs:
+  guards:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lattice JSON
+        run: bash scripts/phys/lattice_from_params.sh .tau_ledger/phys/lattice.json
+      - name: Spectral gap (hard)
+        run: EPS=1e-6 SOFT=0 bash scripts/phys/spectral_gap_guard.sh .tau_ledger/phys/lattice.json
+      - name: Debye cap
+        run: bash scripts/phys/debye_cap_from_lattice.sh .tau_ledger/phys/lattice.json .tau_ledger/phys/debye_cap.txt
+      - name: Recursion guard (hard)
+        run: HARD=1 bash scripts/lean/recursion_cap_guard.sh .tau_ledger/phys/debye_cap.txt src
+
+
+### .github/workflows/labs/phys_guards.yml
+name: tau-phys-guards
+on:
+  push: {branches: ["**"]}
+  pull_request: {}
+jobs:
+  guards:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Ensure bash settings
+        run: echo "set +H" >> "$HOME/.bashrc"
+      - name: Run lattice + gap + cap + recursion guards
+        shell: bash
+        run: |
+          set -Eeuo pipefail; set +H; umask 022
+          bash scripts/phys/lattice_from_params.sh .tau_ledger/phys/lattice.json
+          EPS=1e-6 bash scripts/phys/spectral_gap_guard.sh .tau_ledger/phys/lattice.json
+          bash scripts/phys/debye_cap_from_lattice.sh .tau_ledger/phys/lattice.json .tau_ledger/phys/debye_cap.txt
+          bash scripts/lean/recursion_cap_guard.sh .tau_ledger/phys/debye_cap.txt src || true
+
+
+### .github/workflows/labs/tau_phys_guards.yml
+name: tau-phys-guards
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+jobs:
+  guards:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lattice JSON
+        run: bash scripts/phys/lattice_from_params.sh .tau_ledger/phys/lattice.json
+      - name: Spectral gap (hard)
+        run: EPS=1e-6 SOFT=0 bash scripts/phys/spectral_gap_guard.sh .tau_ledger/phys/lattice.json
+      - name: Debye cap
+        run: bash scripts/phys/debye_cap_from_lattice.sh .tau_ledger/phys/lattice.json .tau_ledger/phys/debye_cap.txt
+      - name: Recursion guard (hard)
+        run: HARD=1 bash scripts/lean/recursion_cap_guard.sh .tau_ledger/phys/debye_cap.txt src
+# policy: pinned Γ via K0=1e-3
+
+
+### .github/workflows/labs/tau_post_emit.yml
+name: tau-post-emit
+on:
+  workflow_run:
+    workflows: ["assure","Assumption Census + Conformance (Warn-Only)","Boundary and Rationale Checks (Warn-Only)","codeql","Receipt Verification","tau-crystal","Lake Receipts","Lean Proofs","lean-ci","receipt","τ‑Crystal Docs Verification","tau-receipt","tau-trace (Jupyter receipts)","tau-adapter-smoke","tau-seal","tau_bundled","tau_test","lean","lean-remote-cache","Lake Receipts","repo-guard","smart-ci","smoke","spec-guard","three-streams","τ-Crystal Verify (Consumer)"]
+    types: [completed]
+jobs:
+  emit:
+    if: ${{ github.event.workflow_run.conclusion == success }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Emit H1 and spectral pages
+        run: |
+          set -Eeuo pipefail
+          set +H
+          umask 022
+          bash scripts/cohomology/h1_receipt_cech.sh || true
+          bash scripts/spectral/sseq_build.sh || true
+      - name: Upload tau artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: tau-epistemic-artifacts
+          path: |
+            .tau_ledger/metrics/h1_cech.json
+            .tau_ledger/sseq/E_pages.svg
+
+
+### .github/workflows/labs/tau_post_emit_push.yml
+name: tau-post-emit-push
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main" ]
+jobs:
+  emit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Emit H1 and spectral pages
+        run: |
+          set -Eeuo pipefail; set +H; umask 022
+          bash scripts/cohomology/h1_receipt_cech.sh || true
+          bash scripts/spectral/sseq_build.sh || true
+      - name: Upload tau artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: tau-epistemic-artifacts
+          path: |
+            .tau_ledger/metrics/h1_cech.json
+            .tau_ledger/sseq/E_pages.svg

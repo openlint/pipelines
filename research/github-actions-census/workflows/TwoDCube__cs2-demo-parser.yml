@@ -1,0 +1,389 @@
+# Primary CI pipeline.
+#
+# Jobs are kept small and independent so a failure isolates the cause.
+# Required-status-checks on master (see docs/CI.md) are:
+#   vet-lint, build, unit-test, integration-test, coverage,
+#   doc-check, manifest-validate.
+#
+# Action versions are pinned to a major where the vendor has a stable
+# major-tag floating reference, and to a fully-qualified tag where the
+# action does not. Bump deliberately, with the bump landing in its own PR
+# so a regression bisect is unambiguous.
+
+name: ci
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+# Cancel an in-flight run when a newer commit lands on the same ref. CI
+# is a finite resource; running the same job on a stale SHA is waste.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: read
+
+env:
+  GO_VERSION: "1.24.x"
+  # See .golangci.yml for the enforced preset. Bumping the linter is its
+  # own PR; bumping here without bumping the config invites mismatches.
+  GOLANGCI_LINT_VERSION: "v2.12.2"
+
+jobs:
+  # ---------------------------------------------------------------------
+  # vet-lint — staticcheck/govet/errcheck/gosec/gocritic/revive via golangci-lint v2.
+  # Fast (<2 minutes against a warm cache). First gate to fail.
+  # ---------------------------------------------------------------------
+  vet-lint:
+    name: vet + golangci-lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          # Setup-go's built-in cache keys on go.sum. That is what we want:
+          # cache reuse is per-go.sum, not per-branch (see docs/CI.md).
+          cache-dependency-path: |
+            go.sum
+      - name: go vet
+        run: go vet ./...
+      - name: golangci-lint
+        uses: golangci/golangci-lint-action@v8
+        with:
+          version: ${{ env.GOLANGCI_LINT_VERSION }}
+          args: --timeout=5m
+          # The action manages its own cache. We do not pass a custom key;
+          # the default key already includes the linter version and go.sum.
+          only-new-issues: false
+
+  # ---------------------------------------------------------------------
+  # build — link every cmd/* binary. Catches missing imports, ldflag typos,
+  # and unfound packages early; runs in parallel with the test jobs.
+  # ---------------------------------------------------------------------
+  build:
+    name: build all binaries
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # `git describe` needs full history for VERSION in the Makefile.
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: go.sum
+      - name: make build
+        run: make build
+      - name: verify all binaries linked
+        run: |
+          set -euo pipefail
+          for b in api worker recluster migrate admin; do
+            test -x "bin/${b}" || { echo "missing bin/${b}"; exit 1; }
+          done
+
+  # ---------------------------------------------------------------------
+  # unit-test — non-integration packages with -race and a coverage profile.
+  # Coverage profile is uploaded as an artifact for the coverage job.
+  #
+  # Integration-tagged tests are excluded via the build tag `integration`,
+  # which the parser/store/objectstore engineers set on tests that need a
+  # live container. (See docs/CI.md if the convention changes.)
+  # ---------------------------------------------------------------------
+  unit-test:
+    name: unit tests + coverage profile
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: go.sum
+      - name: go test (race + coverprofile)
+        run: |
+          go test -race -count=1 -timeout=5m \
+            -coverprofile=coverage.out \
+            -covermode=atomic \
+            ./...
+      - name: upload coverage profile
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-profile
+          path: coverage.out
+          if-no-files-found: error
+          retention-days: 7
+
+  # ---------------------------------------------------------------------
+  # integration-test — talks to a live Postgres+PostGIS and a live MinIO.
+  #
+  # We use GitHub Actions `services:` here rather than dockertest because
+  # service containers start before the job step runs, are health-checked
+  # by the runner, and use the runner's docker daemon natively. Dockertest
+  # works against the same daemon too, but services give us a declarative
+  # contract that fails the job at setup time if the image is wrong.
+  #
+  # Note for local dev: the application's own integration tests use
+  # dockertest (CLAUDE.md §8.1). The two paths exercise the same code; in
+  # CI we pre-provision via services because it is faster and observable.
+  #
+  # Tests are tagged `integration`. Until the database/parser engineers
+  # actually ship integration-tagged tests, the `go test -tags=integration`
+  # invocation succeeds with "no test files" — which is the right answer
+  # for a foundation PR.
+  # ---------------------------------------------------------------------
+  integration-test:
+    name: integration tests
+    runs-on: ubuntu-latest
+    # Allow this job to run longer than the unit-test job. It is gated on
+    # its own concurrency group so an unrelated job re-run does not starve it.
+    timeout-minutes: 20
+    services:
+      postgres:
+        # PostGIS image used in production via the CrunchyData PGO is the
+        # same on-disk schema; for CI we use the community postgis/postgis
+        # image to avoid pulling the operator. Version pinned to track our
+        # production server major.
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_USER: postgres
+          POSTGRES_DB: cs2_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d cs2_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+          --health-start-period 10s
+      minio:
+        image: quay.io/minio/minio:RELEASE.2025-04-22T22-12-26Z
+        env:
+          MINIO_ROOT_USER: minio
+          MINIO_ROOT_PASSWORD: minio123
+        ports:
+          - 9000:9000
+          - 9001:9001
+        # NB: MinIO removed curl from its image; the runner-side health
+        # check uses the HTTP probe via the runner's curl, not the
+        # container's. See docs/CI.md for the trade-off discussion.
+        options: >-
+          --health-cmd "curl -fSs http://localhost:9000/minio/health/live || exit 1"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 6
+          --health-start-period 30s
+    env:
+      # These env vars are the canonical wiring for `internal/store` and
+      # `internal/objectstore` integration tests. The names are the
+      # exported envconfig keys (see internal/config).
+      CS2_POSTGRES_URL: postgres://postgres:postgres@localhost:5432/cs2_ci?sslmode=disable
+      CS2_OBJECTSTORE_ENDPOINT: http://localhost:9000
+      CS2_OBJECTSTORE_ACCESS_KEY: minio
+      CS2_OBJECTSTORE_SECRET_KEY: minio123
+      CS2_OBJECTSTORE_BUCKET: demos-ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: go.sum
+      - name: wait for postgres (defensive — service health-check should already cover this)
+        run: |
+          for i in $(seq 1 30); do
+            if pg_isready -h localhost -p 5432 -U postgres >/dev/null 2>&1; then
+              echo "postgres ready"; exit 0
+            fi
+            sleep 1
+          done
+          echo "postgres did not become ready"; exit 1
+      - name: integration tests
+        # `-tags=integration` selects only tests with `//go:build integration`
+        # (or `// +build integration`). The parser/store engineers add these
+        # as they ship; until then this runs zero packages, which is the
+        # correct "I have nothing to verify yet" answer.
+        #
+        # We emit a coverage profile so the `coverage` job can merge it with
+        # the unit-test profile. Packages like internal/store legitimately
+        # have most of their coverage in integration tests; gating on the
+        # unit-only profile would force false-fail or shadow-tests.
+        run: |
+          go test -race -count=1 -timeout=15m -tags=integration \
+            -coverprofile=integration-coverage.out \
+            -covermode=atomic \
+            ./...
+      - name: upload integration coverage profile
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: integration-coverage-profile
+          path: integration-coverage.out
+          if-no-files-found: warn
+          retention-days: 7
+
+  # ---------------------------------------------------------------------
+  # coverage — fail if any load-bearing package fell below threshold.
+  # Pulls artifacts from both unit-test and integration-test and merges
+  # them so packages with integration-side coverage (notably internal/store)
+  # are evaluated against the union, not the unit-only slice.
+  #
+  # Decoupling the gate from the test runs lets us re-run it without
+  # re-running the suite.
+  # ---------------------------------------------------------------------
+  coverage:
+    name: coverage gate
+    runs-on: ubuntu-latest
+    needs: [unit-test, integration-test]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: go.sum
+      - name: download unit coverage profile
+        uses: actions/download-artifact@v4
+        with:
+          name: coverage-profile
+          path: ./_cov/unit
+      - name: download integration coverage profile
+        # Integration profile may not exist on the very first run (the
+        # integration-test job uploads `if-no-files-found: warn`); proceed
+        # without it rather than failing the gate.
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: integration-coverage-profile
+          path: ./_cov/integration
+      - name: merge coverage profiles
+        # Go coverage profiles are line-oriented and can be concatenated:
+        # keep one `mode:` header and append the body lines from each file.
+        # Duplicate location lines from -covermode=atomic are tolerated by
+        # `go tool cover`; our gate aggregates per package which gives the
+        # right answer either way (the union is at-least as covered).
+        run: |
+          set -euo pipefail
+          merged=coverage.out
+          first=1
+          : > "$merged"
+          for f in ./_cov/unit/coverage.out ./_cov/integration/integration-coverage.out; do
+            if [ ! -f "$f" ]; then continue; fi
+            if [ $first -eq 1 ]; then
+              cat "$f" >> "$merged"
+              first=0
+            else
+              # Skip the `mode:` header on subsequent files.
+              tail -n +2 "$f" >> "$merged"
+            fi
+          done
+          test -s "$merged" || { echo "no coverage profiles to merge"; exit 1; }
+          echo "merged $(wc -l < "$merged") lines"
+      - name: enforce per-package thresholds
+        run: |
+          go run ./tools/coverage-gate \
+            -profile=coverage.out \
+            -thresholds=tools/coverage-gate/thresholds.yaml
+
+  # ---------------------------------------------------------------------
+  # doc-check — every internal/* and pkg/* package has a non-trivial doc.go.
+  # Cheap, runs in parallel with everything.
+  # ---------------------------------------------------------------------
+  doc-check:
+    name: doc.go convention
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: go.sum
+      - name: doc-check
+        run: go run ./tools/doc-check -roots=internal,pkg
+
+  # ---------------------------------------------------------------------
+  # manifest-validate — server-dry-run the OpenShift kustomize overlays.
+  #
+  # The runner does not have `oc` preinstalled (per CLAUDE.md /global, we
+  # use `oc`, not `kubectl`). We install the OpenShift client from a
+  # mirror and run `oc apply --dry-run=server -k ...` against each overlay.
+  # If the runner cannot reach a cluster for server-side validation, fall
+  # back to a client-side dry-run (still catches the majority of typos)
+  # and emit a workflow warning so the gap is visible.
+  #
+  # Skipped entirely until deploy/openshift/overlays/{staging,prod}/
+  # exists (the openshift engineer owns T4); we check for the path and
+  # short-circuit with a notice so reviewers see the gap clearly.
+  # ---------------------------------------------------------------------
+  manifest-validate:
+    name: manifest validation (oc dry-run)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: check for overlays
+        id: overlays
+        run: |
+          if [ -d deploy/openshift/overlays/staging ] && [ -d deploy/openshift/overlays/prod ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice title=manifest-validate skipped::deploy/openshift/overlays/{staging,prod} not present yet (owned by T4); skipping with warning."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: install oc
+        if: steps.overlays.outputs.present == 'true'
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/oc.tgz \
+            https://mirror.openshift.com/pub/openshift-v4/clients/ocp/stable/openshift-client-linux.tar.gz
+          tar -xzf /tmp/oc.tgz -C /tmp oc
+          sudo install -m 0755 /tmp/oc /usr/local/bin/oc
+          oc version --client
+      - name: dry-run staging overlay
+        if: steps.overlays.outputs.present == 'true'
+        run: |
+          # Without a cluster, server-side dry-run is unavailable; fall back
+          # to client-side. The notice makes the degradation visible.
+          if oc apply --dry-run=server -k deploy/openshift/overlays/staging >/dev/null 2>&1; then
+            echo "server-side dry-run OK"
+          else
+            echo "::warning title=manifest-validate degraded::no cluster reachable from runner; using client-side dry-run for staging overlay"
+            oc apply --dry-run=client -k deploy/openshift/overlays/staging
+          fi
+      - name: dry-run prod overlay
+        if: steps.overlays.outputs.present == 'true'
+        run: |
+          if oc apply --dry-run=server -k deploy/openshift/overlays/prod >/dev/null 2>&1; then
+            echo "server-side dry-run OK"
+          else
+            echo "::warning title=manifest-validate degraded::no cluster reachable from runner; using client-side dry-run for prod overlay"
+            oc apply --dry-run=client -k deploy/openshift/overlays/prod
+          fi
+
+  # ---------------------------------------------------------------------
+  # openapi-lint — validate the API spec if and only if it exists. Owned
+  # by the api engineer (T8); short-circuits with a notice until then.
+  # ---------------------------------------------------------------------
+  openapi-lint:
+    name: openapi spec lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: check for spec
+        id: spec
+        run: |
+          if [ -f docs/api/openapi.yaml ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice title=openapi-lint skipped::docs/api/openapi.yaml not present yet (owned by T8)."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: spectral lint
+        if: steps.spec.outputs.present == 'true'
+        # Spectral is the de-facto OpenAPI linter; install via npx so we
+        # do not pin a node setup step we will rarely touch. The
+        # ruleset lives next to the spec at docs/api/.spectral.yaml;
+        # passing it explicitly avoids Spectral's auto-discovery
+        # walking past CI's working directory and missing the file.
+        run: npx --yes @stoplight/spectral-cli lint --ruleset docs/api/.spectral.yaml docs/api/openapi.yaml

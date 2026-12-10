@@ -1,0 +1,21 @@
+---
+name: Run Spectral on OpenAPI Specification CI
+on:
+  workflow_call:
+    inputs:
+      file-glob:
+        required: true
+        type: string
+
+jobs:
+  spectral:
+    name: Run Spectral
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+
+      - name: Run Spectral
+        uses: stoplightio/spectral-action@6416fd018ae38e60136775066eb3e98172143141 # v0.8.13
+        with:
+          file_glob: ${{ inputs.file-glob }}

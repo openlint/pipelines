@@ -1,0 +1,62 @@
+name: CI/CD Workflow
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      port_context:
+        description: 'Port context'
+        required: true
+        type: object
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v2
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v2
+        with:
+          node-version: 16
+
+      - name: Configure Git
+        run: |
+          git config --global user.email "vamsi.sapireddy@outlook.com"
+          git config --global user.name "vamsi560"
+        env:
+          CI: true
+
+      - name: Installing Dependencies
+        run: |
+          az login --use-device-code
+          Install-Module -Name Az -force -AllowClobber
+          Install-Module -Name powershell-yaml -Force
+          Import-Module -Name powershell-yaml
+          npm install -g @stoplight/spectral
+          npm install -g openapi-to-postmanv2
+
+      - name: Generate Postman collection from OpenAPI file
+        run: |
+          openapi2postmanv2 -s openapi.yaml -o .api/postman_collection.json
+          
+      - name: Commit Postman collection to GitHub repository
+        run: |
+          git pull
+          git add .api/postman_collection.json
+          git commit -m "Add Postman collection"
+          git push
+        env:
+          GH_PAT: ${{ secrets.GH_PAT }}
+
+      - name: API Specification Validation (Spectral)
+        run: |
+          spectral lint --ruleset .api/spectral.yml openapi.yaml
+
+      - name: Run PowerShell script
+        run: |
+          Set-Location -Path .api
+          # Run your PowerShell script
+          .\everesrapidynamic.ps1

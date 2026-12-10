@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  push:
+    branches: [main, tester]
+  pull_request:
+    branches: [main, tester]
+
+env:
+  PYTHON_VERSION: "3.12"
+  SUPABASE_URL: https://mgquucfvversfeaojpsa.supabase.co
+  SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+  SECRET_KEY: ${{ secrets.SECRET_KEY }}
+  ENVIRONMENT: test
+
+jobs:
+  openapi-contract:
+    name: OpenAPI contract & quality
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install schemathesis==3.38.10 "hypothesis<6.112"
+
+      - name: Setup Node (Spectral)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Spectral CLI
+        run: npm install -g @stoplight/spectral-cli@6.14.3
+
+      - name: Regenerate OpenAPI snapshot
+        run: python tools/export_openapi.py
+
+      - name: Validate $ref and RFC 7807 examples
+        run: python tools/validate_openapi_refs.py
+
+      - name: Lint OpenAPI with Spectral (RFC 7807 + REST)
+        run: |
+          spectral lint docs/openapi.json --ruleset .spectral.yaml --fail-severity error
+          spectral lint docs/openapi.yaml --ruleset .spectral.yaml --fail-severity error || true
+
+      - name: Run unit tests
+        run: pytest tests/ -q --tb=short
+
+      - name: Start API for contract tests
+        run: |
+          uvicorn app.main:app --host 127.0.0.1 --port 8000 &
+          echo $! > /tmp/uvicorn.pid
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:8000/live >/dev/null; then
+              echo "API ready"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "API failed to start"
+          exit 1
+
+      - name: Schemathesis contract smoke tests
+        run: |
+          schemathesis run docs/openapi.json \
+            --experimental=openapi-3.1 \
+            --base-url=http://127.0.0.1:8000 \
+            --hypothesis-max-examples=5 \
+            --hypothesis-deadline=5000 \
+            --checks status_code_conformance,not_a_server_error,content_type_conformance \
+            --include-path=/ \
+            --include-path=/health \
+            --include-path=/live \
+            --include-path=/ready \
+            --include-path=/api/v1/health \
+            --include-path=/api/v1/auth/login \
+            --hypothesis-suppress-health-check=too_slow
+
+      - name: Stop API
+        if: always()
+        run: |
+          if [ -f /tmp/uvicorn.pid ]; then
+            kill "$(cat /tmp/uvicorn.pid)" || true
+          fi

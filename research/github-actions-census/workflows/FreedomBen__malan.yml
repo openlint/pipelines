@@ -1,0 +1,189 @@
+name: Build -> Test -> Deploy
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'prod-*'
+  # Triggers a Build -> Test -> Deploy  at 2:00am EST (0600 UTC)
+  schedule:
+    - cron: '0 6 * * *'
+
+env:
+  RELEASE_VERSION: ${{ github.sha }}
+
+# Default GITHUB_TOKEN permissions for every job. No job in this workflow
+# writes to the repo, opens PRs, cuts releases, or modifies settings — the
+# Docker registry, Kubernetes API, and Slack are all reached through their
+# own dedicated secrets (DOCKER_CONFIG / K8S_TOKEN_* / SLACK_TOKEN), and
+# `actions/upload-artifact` uses the Actions runtime token rather than
+# GITHUB_TOKEN. Restricting to `contents: read` blunts the blast radius if
+# any step or transitive action is ever compromised.
+permissions:
+  contents: read
+
+jobs:
+  build-dev:
+    name: Build and Push (Dev)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Build Image
+        run: ./scripts/build-dev.sh
+
+      - name: Authenticate to Container Registry
+        env:
+          DOCKER_CONFIG: ${{ secrets.DOCKER_CONFIG }}
+        run: |
+          mkdir -p $HOME/.docker
+          echo "${DOCKER_CONFIG}" > $HOME/.docker/config.json
+
+      - name: Push Image
+        run: ./scripts/push-dev.sh
+
+  build:
+    name: Build and Push (Prod)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Build Image
+        run: ./scripts/build-release.sh
+
+      - name: Authenticate to Container Registry
+        env:
+          DOCKER_CONFIG: ${{ secrets.DOCKER_CONFIG }}
+        run: |
+          mkdir -p $HOME/.docker
+          echo "${DOCKER_CONFIG}" > $HOME/.docker/config.json
+
+      - name: Push Image
+        run: ./scripts/push-release.sh
+
+  build-arm-dev:
+    name: Build and Push ARM (Dev)
+    runs-on: ubuntu-24.04-arm
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Build Image
+        run: ./scripts/build-arm-dev.sh
+
+      - name: Authenticate to Container Registry
+        env:
+          DOCKER_CONFIG: ${{ secrets.DOCKER_CONFIG }}
+        run: |
+          mkdir -p $HOME/.docker
+          echo "${DOCKER_CONFIG}" > $HOME/.docker/config.json
+
+      - name: Push Image
+        run: ./scripts/push-arm-dev.sh
+
+  build-arm:
+    if: ${{ startsWith(github.ref, 'refs/tags/prod-') }}
+    name: Build and Push ARM (Prod)
+    runs-on: ubuntu-24.04-arm
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Build Image
+        run: ./scripts/build-arm-release.sh
+
+      - name: Authenticate to Container Registry
+        env:
+          DOCKER_CONFIG: ${{ secrets.DOCKER_CONFIG }}
+        run: |
+          mkdir -p $HOME/.docker
+          echo "${DOCKER_CONFIG}" > $HOME/.docker/config.json
+
+      - name: Push Image
+        run: ./scripts/push-arm-release.sh
+
+  test:
+    name: Run Tests
+    needs: [build-dev]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Lint OpenAPI
+        run: npx -y @stoplight/spectral-cli@6 lint priv/openapi/openapi.yaml
+
+      - name: Test
+        run: ./scripts/run-ci.sh
+
+  deploy-staging:
+    name: Deploy (Staging)
+    needs: [build, test]
+    runs-on: ubuntu-latest
+    concurrency: deploy_staging_mutex
+    env:
+      ENV: staging
+      K8S_SERVER: ${{ secrets.K8S_ENDPOINT_STAGING }}
+      K8S_TOKEN: ${{ secrets.K8S_TOKEN_STAGING }}
+      K8S_CA_CERT: ${{ secrets.K8S_CA_CERT_STAGING }}
+      SLACK_CHANNEL: '#infra-info'
+      SLACK_TOKEN: ${{ secrets.SLACK_TOKEN }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Render Manifests
+        run: ./scripts/deploy-release.sh --save-all --manifest-dir "manifests-${RELEASE_VERSION}-${ENV}" --debug
+
+      - name: Archive Rendered Kubernetes Manifests
+        uses: actions/upload-artifact@v6
+        with:
+          name: "manifests-${{ env.RELEASE_VERSION }}-${{ env.ENV }}"
+          path: "manifests-${{ env.RELEASE_VERSION }}-${{ env.ENV }}"
+
+      - name: Run migrations
+        run: ./scripts/deploy-release.sh --apply-migration --manifest-dir "manifests-${RELEASE_VERSION}-${ENV}" --debug
+
+      - name: Deploy new version
+        run: ./scripts/deploy-release.sh --apply-deploy --manifest-dir "manifests-${RELEASE_VERSION}-${ENV}" --debug
+
+  deploy-prod:
+    if: ${{ startsWith(github.ref, 'refs/tags/prod-') }}
+    name: Deploy (Prod)
+    needs: [build, test, deploy-staging]
+    runs-on: ubuntu-latest
+    concurrency: deploy_prod_mutex
+    env:
+      ENV: prod
+      K8S_SERVER: ${{ secrets.K8S_ENDPOINT_PROD }}
+      K8S_TOKEN: ${{ secrets.K8S_TOKEN_PROD }}
+      K8S_CA_CERT: ${{ secrets.K8S_CA_CERT_PROD }}
+      SLACK_CHANNEL: '#infra-info'
+      SLACK_TOKEN: ${{ secrets.SLACK_TOKEN }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Render Manifests
+        run: ./scripts/deploy-release.sh --save-all --manifest-dir "manifests-${RELEASE_VERSION}-${ENV}" --debug
+
+      - name: Archive Rendered Kubernetes Manifests
+        uses: actions/upload-artifact@v6
+        with:
+          name: "manifests-${{ env.RELEASE_VERSION }}-${{ env.ENV }}"
+          path: "manifests-${{ env.RELEASE_VERSION }}-${{ env.ENV }}"
+
+      - name: Run migrations
+        run: ./scripts/deploy-release.sh --apply-migration --manifest-dir "manifests-${RELEASE_VERSION}-${ENV}" --debug
+
+      - name: Deploy new version
+        run: ./scripts/deploy-release.sh --apply-deploy --manifest-dir "manifests-${RELEASE_VERSION}-${ENV}" --debug

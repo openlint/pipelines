@@ -1,0 +1,177 @@
+name: End-to-End Tests
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  e2e-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v3
+
+    - name: Build and start services
+      run: |
+        docker compose -f ops/compose/e2e.yml up -d --build
+
+    - name: Wait for services to be healthy
+      run: |
+        echo "Waiting for API to be healthy..."
+        for i in {1..30}; do
+          if curl -f http://localhost:8080/healthz > /dev/null 2>&1; then
+            echo "✅ API is healthy"
+            break
+          fi
+          echo "Attempt $i: API not ready yet..."
+          sleep 10
+        done
+
+        if ! curl -f http://localhost:8080/healthz > /dev/null 2>&1; then
+          echo "❌ API failed to become healthy"
+          exit 1
+        fi
+
+        echo "Waiting for UI to be ready..."
+        for i in {1..10}; do
+          if curl -f http://localhost:3000 > /dev/null 2>&1; then
+            echo "✅ UI is ready"
+            break
+          fi
+          echo "Attempt $i: UI not ready yet..."
+          sleep 10
+        done
+
+    - name: Install Playwright dependencies
+      run: |
+        cd tests/playwright
+        npm ci
+
+    - name: Install Playwright browsers
+      run: |
+        cd tests/playwright
+        npx playwright install --with-deps
+
+    - name: Run Playwright tests
+      run: |
+        cd tests/playwright
+        npm test
+      env:
+        BASE_URL: http://localhost:3000
+        CI: true
+
+    - name: Upload test results
+      uses: actions/upload-artifact@v3
+      if: always()
+      with:
+        name: playwright-report
+        path: tests/playwright/test-results/
+        retention-days: 7
+
+    - name: Upload test videos
+      uses: actions/upload-artifact@v3
+      if: always()
+      with:
+        name: playwright-videos
+        path: tests/playwright/test-results/videos/
+        retention-days: 7
+
+    - name: Stop services
+      if: always()
+      run: |
+        docker compose -f ops/compose/e2e.yml down -v
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Go
+      uses: actions/setup-go@v4
+      with:
+        go-version: '1.22'
+
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'npm'
+        cache-dependency-path: |
+          apps/ui/package-lock.json
+          packages/sdk/package-lock.json
+          tests/playwright/package-lock.json
+
+    - name: Install dependencies
+      run: |
+        cd apps/ui && npm ci
+        cd ../../packages/sdk && npm ci
+        cd ../../tests/playwright && npm ci
+
+    - name: Lint TypeScript code
+      run: |
+        cd apps/ui && npm run lint
+        cd ../../packages/sdk && npm run lint
+
+    - name: Lint Go code
+      run: |
+        cd apps/api && go vet ./...
+        cd ../../packages/engine && go vet ./...
+
+    - name: Format check
+      run: |
+        # Check Go formatting
+        if [ "$(gofmt -s -l . | wc -l)" -gt 0 ]; then
+          echo "Go code is not formatted:"
+          gofmt -s -l .
+          exit 1
+        fi
+
+        # Check TypeScript formatting (using prettier)
+        cd apps/ui && npx prettier --check .
+        cd ../../packages/sdk && npx prettier --check .
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Go
+      uses: actions/setup-go@v4
+      with:
+        go-version: '1.22'
+
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'npm'
+        cache-dependency-path: |
+          apps/ui/package-lock.json
+          packages/sdk/package-lock.json
+
+    - name: Build Go API
+      run: |
+        cd apps/api && go build -o bin/api ./cmd/api
+
+    - name: Build TypeScript SDK
+      run: |
+        cd packages/sdk && npm ci && npm run build
+
+    - name: Build Remix UI
+      run: |
+        cd apps/ui && npm ci && npm run build
+
+    - name: Validate OpenAPI spec
+      run: |
+        # Install spectral for OpenAPI validation
+        npm install -g @apidevtools/swagger-parser
+        swagger-codegen validate schema/openapi.yaml

@@ -1,0 +1,25 @@
+# https://opensource.zalando.com/restful-api-guidelines
+# https://apistylebook.stoplight.io/docs/zalando-restful-api-guidelines
+extends:
+  - https://raw.githubusercontent.com/baloise-incubator/spectral-ruleset/main/zalando.yml
+  - spectral:oas
+
+rules:
+  must-provide-api-identifiers: off
+  must-have-info-x-api-id: off
+  must-provide-api-audience: off
+  must-use-problem-json-for-errors: off
+  must-use-problem-json-as-default-response: off
+
+overrides:
+  - files:
+      - "specs/**/*.yml"
+    rules:
+      must-have-info-contact-url: off # https://github.com/Redocly/redoc/issues/2572
+      oas3-server-variables: off
+  - files:
+      - "specs/common/*.yml"
+      - "specs/**/components/*.yml"
+    rules:
+      oas3-unused-component: off
+      oas3-api-servers: off

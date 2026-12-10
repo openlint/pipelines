@@ -1,0 +1,207 @@
+name: CI Contracts
+
+on:
+  pull_request:
+    paths:
+      - 'contracts/**'
+      - 'configs/seed_profiles/**'
+      - '.github/workflows/ci-contracts.yml'
+      - 'scripts/ci/seed-data-*.sh'
+      - 'scripts/ci/deps-seed.sh'
+      - 'scripts/ci/seed-manifest-validate.js'
+      - 'scripts/ci/validate-seed-contracts.sh'
+      - 'scripts/ci/validate-finops.sh'
+      - 'scripts/api/check_rate_headers.sh'
+      - 'contracts/pacts/financial-calculator.json'
+      - 'specs/003-seed-data-automation/contracts/**'
+      - 'contracts/seed-data.openapi.yaml'
+      - 'contracts/seed-profile.schema.json'
+      - 'contracts/finops/**'
+      - 'configs/finops/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+  workflow_dispatch:
+
+env:
+  PNPM_VERSION: 9.12.2
+  NODE_VERSION: 20.17.0
+
+jobs:
+  validate-contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Seed guardrails (anti-snapshot/dump)
+        run: ./scripts/ci/seed-guardrails.sh
+        shell: bash
+
+      - name: Detect baseline via PR label (contracts:baseline-3.1)
+        if: ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'contracts:baseline-3.1') }}
+        run: |
+          echo "OPENAPI_BASELINE=contracts/api.baseline-3.1.yaml" >> "$GITHUB_ENV"
+          echo "Usando baseline alternativo por label: $OPENAPI_BASELINE"
+        shell: bash
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+          cache-dependency-path: |
+            pnpm-lock.yaml
+
+      - name: Install dependencies (pnpm)
+        if: ${{ hashFiles('package.json') != '' }}
+        run: pnpm install --frozen-lockfile
+        shell: bash
+
+      - name: Seed deps audit (pip-audit + pnpm audit)
+        run: ./scripts/ci/deps-seed.sh
+        shell: bash
+
+      # Cache do oasdiff por versão (v1.11.7)
+      - name: Restore oasdiff cache
+        id: cache-oasdiff
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/oasdiff/1.11.7
+          key: oasdiff-${{ runner.os }}-v1.11.7
+
+      - name: Install oasdiff (v1.11.7, linux_amd64) [cache miss]
+        if: ${{ steps.cache-oasdiff.outputs.cache-hit != 'true' }}
+        id: install-oasdiff
+        run: |
+          set -euo pipefail
+          OASDIFF_VERSION="1.11.7"
+          OASDIFF_URL="https://github.com/oasdiff/oasdiff/releases/download/v${OASDIFF_VERSION}/oasdiff_${OASDIFF_VERSION}_linux_amd64.tar.gz"
+          INSTALL_DIR="$HOME/.cache/oasdiff/${OASDIFF_VERSION}"
+          mkdir -p "$INSTALL_DIR"
+          echo "Baixando oasdiff de $OASDIFF_URL"
+          curl -sSL "$OASDIFF_URL" -o "$INSTALL_DIR/oasdiff.tar.gz"
+          tar -xzf "$INSTALL_DIR/oasdiff.tar.gz" -C "$INSTALL_DIR"
+          rm -f "$INSTALL_DIR/oasdiff.tar.gz"
+          chmod +x "$INSTALL_DIR/oasdiff"
+        shell: bash
+
+      - name: Add oasdiff to PATH
+        run: |
+          set -euo pipefail
+          INSTALL_DIR="$HOME/.cache/oasdiff/1.11.7"
+          echo "$INSTALL_DIR" >> "$GITHUB_PATH"
+          # Tornar disponível também neste step
+          export PATH="$INSTALL_DIR:$PATH"
+          if ! command -v oasdiff >/dev/null 2>&1; then
+            echo "oasdiff não encontrado no PATH após setup; realizando fallback de instalação" >&2
+            OASDIFF_VERSION="1.11.7"
+            OASDIFF_URL="https://github.com/oasdiff/oasdiff/releases/download/v${OASDIFF_VERSION}/oasdiff_${OASDIFF_VERSION}_linux_amd64.tar.gz"
+            mkdir -p "$INSTALL_DIR"
+            curl -sSL "$OASDIFF_URL" -o "$INSTALL_DIR/oasdiff.tar.gz"
+            tar -xzf "$INSTALL_DIR/oasdiff.tar.gz" -C "$INSTALL_DIR"
+            rm -f "$INSTALL_DIR/oasdiff.tar.gz"
+            chmod +x "$INSTALL_DIR/oasdiff"
+            export PATH="$INSTALL_DIR:$PATH"
+          fi
+          oasdiff --version || true
+        shell: bash
+
+      - name: Seed-data contracts lint/diff
+        run: |
+          ./scripts/ci/validate-seed-contracts.sh
+        shell: bash
+
+      - name: Spectral lint (via pnpm openapi:lint)
+        run: |
+          if command -v pnpm >/dev/null 2>&1; then
+            if [ -n "$(ls contracts 2>/dev/null)" ]; then
+              # Fonte única de verdade: usa o ruleset de contratos explicitamente
+              pnpm openapi:lint || exit 1
+            else
+              echo "::warning::No contracts directory to lint"
+            fi
+          else
+            echo "::warning::pnpm not available; skipping Spectral lint"
+          fi
+        shell: bash
+
+      - name: OpenAPI diff (oasdiff breaking via script)
+        run: |
+          if [ -f contracts/api.yaml ]; then
+            contracts/scripts/oasdiff.sh || exit 1
+          else
+            echo "::warning::Spec atual ausente; skipping diff"
+          fi
+        shell: bash
+
+      - name: OpenAPI changelog (texto)
+        if: ${{ always() }}
+        run: |
+          set +e
+          mkdir -p artifacts/contracts
+          OUT="artifacts/contracts/changelog.txt"
+          BASELINE_PATH="${OPENAPI_BASELINE:-contracts/api.previous.yaml}"
+          if [ -f contracts/api.yaml ] && [ -f "$BASELINE_PATH" ]; then
+            if command -v oasdiff >/dev/null 2>&1; then
+              if ! oasdiff changelog "$BASELINE_PATH" contracts/api.yaml -f text > "$OUT"; then
+                echo "Falha ao gerar changelog com oasdiff; verifique os logs do step de diff." > "$OUT"
+              fi
+            else
+              echo "oasdiff indisponível neste run; sem mudanças de contracts ou instalação não executada." > "$OUT"
+            fi
+          else
+            echo "Baseline ou spec ausente; nada a relatar (sem changelog)." > "$OUT"
+          fi
+        shell: bash
+
+      - name: Upload artifacts (contracts)
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: contracts-diff
+          path: artifacts/contracts
+          if-no-files-found: ignore
+
+      - name: Resumo do OpenAPI changelog
+        if: ${{ always() }}
+        run: |
+          OUT="artifacts/contracts/changelog.txt"
+          echo "### OpenAPI Changelog (oasdiff)" >> "$GITHUB_STEP_SUMMARY"
+          if [ -s "$OUT" ]; then
+            first=$(head -n1 "$OUT" | tr -d '\r')
+            echo "- Summary: $first" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "- Summary: arquivo vazio (sem diffs ou step não executado)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "- Artifact: contracts-diff (artifacts/contracts/changelog.txt)" >> "$GITHUB_STEP_SUMMARY"
+        shell: bash
+
+      - name: Pact contract tests
+        run: |
+          if command -v pnpm >/dev/null 2>&1 && pnpm run | grep -q 'test:pact'; then
+            pnpm run test:pact
+          else
+            echo "::warning::No pact test command defined; skipping"
+          fi
+        shell: bash
+
+      - name: Verify rate limiting headers script
+        run: |
+          ./scripts/api/check_rate_headers.sh --help > /dev/null
+        shell: bash
+
+  validate-finops:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate FinOps cost model
+        run: |
+          ./scripts/ci/validate-finops.sh
+        shell: bash

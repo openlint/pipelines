@@ -1,0 +1,1089 @@
+# Spectral-in-pipelines corpus (1087 content-verified repos)
+
+- [128na/simutrans-portal](https://github.com/128na/simutrans-portal) — .github/workflows/openapi-docs.yml
+- [13735430910/comfyUI](https://github.com/13735430910/comfyUI) — .github/workflows/openapi-lint.yml
+- [15web/symfony-starter-kit](https://github.com/15web/symfony-starter-kit) — .github/workflows/check-code-quality.yml
+- [4moda/mache-viewer](https://github.com/4moda/mache-viewer) — .github/workflows/check.yml
+- [Aairuxul/ThermosenseAPI](https://github.com/Aairuxul/ThermosenseAPI) — .github/workflows/quality-gate.yml
+- [abdullahaghaMAF/payment-integration-mvp](https://github.com/abdullahaghaMAF/payment-integration-mvp) — .github/workflows/payment-api-cicd.yml
+- [Abendgast/Gitea](https://github.com/Abendgast/Gitea) — .github/workflows/files-changed.yml
+- [abhisarkar2022/apiops](https://github.com/abhisarkar2022/apiops) — .github/workflows/run-publisher-with-env.yaml
+- [Abhishek-yadav04/AgisFL](https://github.com/Abhishek-yadav04/AgisFL) — .github/workflows/api-validation.yml
+- [abymsft/apiops](https://github.com/abymsft/apiops) — .github/workflows/run-publisher-with-env.yaml
+- [achenchi7/writetech-accelerator-portfolio-Jully](https://github.com/achenchi7/writetech-accelerator-portfolio-Jully) — .github/workflows/spectral.yml, .spectral.yml
+- [actions-marketplace-validations/ahmetgeymen_spectral-lint-action](https://github.com/actions-marketplace-validations/ahmetgeymen_spectral-lint-action) — .github/workflows/main.yml
+- [actions-marketplace-validations/crudo_spectral-action](https://github.com/actions-marketplace-validations/crudo_spectral-action) — .github/workflows/main.yml
+- [actions-marketplace-validations/stoplightio_spectral-action](https://github.com/actions-marketplace-validations/stoplightio_spectral-action) — .github/workflows/spectral.yml
+- [adambereg/20251216go2asia](https://github.com/adambereg/20251216go2asia) — .github/workflows/ci.yml
+- [adamjwebb/apiops-ops](https://github.com/adamjwebb/apiops-ops) — .github/workflows/run-publisher-with-env.yaml
+- [adewg/ICAR](https://github.com/adewg/ICAR) — .github/workflows/Spectral-Lint-On-PR, .github/workflows/ValidateWithSpectral.yml
+- [adf-labs/speckit-template-next-supabase](https://github.com/adf-labs/speckit-template-next-supabase) — .github/workflows/mode-policy-gate.yml, .github/workflows/spec-trace.yml
+- [adrianmin/spectral-rules](https://github.com/adrianmin/spectral-rules) — .github/workflows/main.yml
+- [aeimer/clockify-openapi-spec](https://github.com/aeimer/clockify-openapi-spec) — .github/workflows/ci.yml
+- [AET-DevOps26/team-devoops](https://github.com/AET-DevOps26/team-devoops) — .github/workflows/ci.yml
+- [ahadify/VDL-gg](https://github.com/ahadify/VDL-gg) — .github/workflows/ci.yml
+- [ai-agent-assembly/agent-assembly](https://github.com/ai-agent-assembly/agent-assembly) — .github/workflows/ci.yml
+- [ai-sage-software/automotive](https://github.com/ai-sage-software/automotive) — .github/workflows/spectral.yml
+- [aieera/DOCMS](https://github.com/aieera/DOCMS) — .github/workflows/ci.yml
+- [aionic/IQ-Workshop](https://github.com/aionic/IQ-Workshop) — .github/workflows/ci.yml
+- [aivo-ai/aivo-virtual-brain](https://github.com/aivo-ai/aivo-virtual-brain) — .github/workflows/stage6-services-ci.yml
+- [aiyinluya/openapi-starter-kit](https://github.com/aiyinluya/openapi-starter-kit) — .github/workflows/validate.yml
+- [ajaynarang/api-contracts](https://github.com/ajaynarang/api-contracts) — .github/workflows/lint.yml
+- [akamenev/apiops](https://github.com/akamenev/apiops) — .github/workflows/run-publisher-with-env.yaml
+- [akieni-tech/sfec-api](https://github.com/akieni-tech/sfec-api) — .github/workflows/validate.yml
+- [AkitoSakurabaCreator/Rule-MCP-Server](https://github.com/AkitoSakurabaCreator/Rule-MCP-Server) — .github/workflows/ci.yml
+- [AksharaSp17/secret_scanning_practice](https://github.com/AksharaSp17/secret_scanning_practice) — .github/workflows/spectral-scan.yml
+- [alangonzalez/poc](https://github.com/alangonzalez/poc) — .github/workflows/spectral.yml
+- [alberto-gonzalez-es/api-demo](https://github.com/alberto-gonzalez-es/api-demo) — .github/workflows/openapi-pr-verify.yml
+- [alebrije-io/alebrije-workflows](https://github.com/alebrije-io/alebrije-workflows) — .github/workflows/reusable-openapi-check.yml
+- [alex-bea/cms_api](https://github.com/alex-bea/cms_api) — .github/workflows/api-contract-lint.yml
+- [Alexandru2984/drogon_blog](https://github.com/Alexandru2984/drogon_blog) — .github/workflows/ci.yml
+- [alfaarizi/first-run](https://github.com/alfaarizi/first-run) — .github/workflows/ci.yml
+- [alicemq/lt-electricity-full-price-nordpool](https://github.com/alicemq/lt-electricity-full-price-nordpool) — .github/workflows/ci.yml
+- [aliencube/azure-openai-sdk-proxy](https://github.com/aliencube/azure-openai-sdk-proxy) — .github/workflows/azure-dev-build-only.yml, .github/workflows/azure-dev.yml
+- [allenhouchins/fleet-software-yaml-collection](https://github.com/allenhouchins/fleet-software-yaml-collection) — fleet_yaml_files/Windows/stoplight-spectral.yml
+- [aloerina/typescript-backend-sample](https://github.com/aloerina/typescript-backend-sample) — .github/workflows/lint.yaml
+- [amitporwal107/nivesh.ai](https://github.com/amitporwal107/nivesh.ai) — .github/workflows/ci.yml, .spectral.yml
+- [Ammly/remote-farming-api](https://github.com/Ammly/remote-farming-api) — .github/workflows/ci.yml
+- [Amsterdam/brp-kennisgevingen-api](https://github.com/Amsterdam/brp-kennisgevingen-api) — .github/workflows/test-open-api-spec.yml
+- [Amsterdam/dso-api](https://github.com/Amsterdam/dso-api) — .github/workflows/test-openapi-spec.yaml
+- [analysis-tools-dev/static-analysis](https://github.com/analysis-tools-dev/static-analysis) — data/tools/spectral.yml
+- [andmoredev/1password-devtools](https://github.com/andmoredev/1password-devtools) — .github/workflows/shared-pre-deploy-validations.yaml
+- [andmoredev/api-gateway-auth-with-cognito](https://github.com/andmoredev/api-gateway-auth-with-cognito) — .github/workflows/shared-pre-deploy-validations.yaml
+- [andmoredev/aws-community-day-mx](https://github.com/andmoredev/aws-community-day-mx) — .github/workflows/shared-pre-deploy-validations.yaml
+- [andmoredev/aws-summit-2025](https://github.com/andmoredev/aws-summit-2025) — .github/workflows/shared-pre-deploy-validations.yaml
+- [andmoredev/layerless-esbuild-lambda](https://github.com/andmoredev/layerless-esbuild-lambda) — .github/workflows/shared-pre-deploy-validations.yaml
+- [AndreasFischer1985/ausbildungssuche-api](https://github.com/AndreasFischer1985/ausbildungssuche-api) — .github/workflows/deutschland_generator.yml, .github/workflows/openapi_check.yaml
+- [AndreasFischer1985/berufenet-api](https://github.com/AndreasFischer1985/berufenet-api) — .github/workflows/deutschland_generator.yml, .github/workflows/openapi_check.yaml
+- [AndreasFischer1985/berufssprachkurssuche-api](https://github.com/AndreasFischer1985/berufssprachkurssuche-api) — .github/workflows/deutschland_generator.yaml
+- [AndreasFischer1985/bewerberboerse-api](https://github.com/AndreasFischer1985/bewerberboerse-api) — .github/workflows/deutschland_generator.yaml, .github/workflows/openapi_check.yaml
+- [AndreasFischer1985/dashboard-deutschland-api](https://github.com/AndreasFischer1985/dashboard-deutschland-api) — .github/workflows/deutschland_generator.yaml, .github/workflows/openapi_check.yaml
+- [AndreasFischer1985/deutschlandatlas-api](https://github.com/AndreasFischer1985/deutschlandatlas-api) — .github/workflows/deutschland_generator.yaml, .github/workflows/openapi_check.yaml
+- [AndreasFischer1985/entgeltatlas-api](https://github.com/AndreasFischer1985/entgeltatlas-api) — .github/workflows/deutschland_generator.yml, .github/workflows/openapi_check.yaml
+- [AndreasFischer1985/studiensuche-api](https://github.com/AndreasFischer1985/studiensuche-api) — .github/workflows/deutschland_generator.yml, .github/workflows/openapi_check.yaml
+- [AndreasFischer1985/tagesschau-api](https://github.com/AndreasFischer1985/tagesschau-api) — .github/workflows/deutschland_generator.yml, .github/workflows/openapi_check.yaml
+- [AndreasFischer1985/vag-api](https://github.com/AndreasFischer1985/vag-api) — .github/workflows/deutschland_generator.yaml, .github/workflows/openapi_check.yaml
+- [AndreasFischer1985/weiterbildungssuche-api](https://github.com/AndreasFischer1985/weiterbildungssuche-api) — .github/workflows/deutschland_generator.yaml, .github/workflows/openapi_check.yaml
+- [andrelucasti/toilet-near-me-java](https://github.com/andrelucasti/toilet-near-me-java) — .github/workflows/api-cycle.yml
+- [andymaier/predic8_APIS-REST_GRAPHQL_frei_10102024](https://github.com/andymaier/predic8_APIS-REST_GRAPHQL_frei_10102024) — .spectral.yml
+- [angel-cruz-femsa/api-service](https://github.com/angel-cruz-femsa/api-service) — .github/workflows/ci.yml
+- [Aniket-a14/SRA](https://github.com/Aniket-a14/SRA) — .github/workflows/openapi-lint.yml
+- [Anish07/APIOps](https://github.com/Anish07/APIOps) — .github/workflows/run-publisher-with-env.yaml
+- [anoopkum/apim-apiops](https://github.com/anoopkum/apim-apiops) — .github/workflows/run-publisher-with-env.yaml
+- [AnoRebel/licensing](https://github.com/AnoRebel/licensing) — .github/workflows/openapi-contract.yml
+- [anotherRedbeard/apimdemo-environment](https://github.com/anotherRedbeard/apimdemo-environment) — .github/workflows/run-publisher-with-env.yaml
+- [anotherRedbeard/apiops-demo](https://github.com/anotherRedbeard/apiops-demo) — .github/workflows/run-publisher-with-env.yaml
+- [anstrom/scanorama](https://github.com/anstrom/scanorama) — .github/workflows/docs.yml
+- [AntarEspadas/ejemplo-openapi](https://github.com/AntarEspadas/ejemplo-openapi) — .github/workflows/ci.yml
+- [Antonio7098/coach-up-frontend](https://github.com/Antonio7098/coach-up-frontend) — .github/workflows/api-docs.yml, .github/workflows/openapi-lint.yml
+- [antonkupreychik/plants-care](https://github.com/antonkupreychik/plants-care) — .github/workflows/api-contract.yml
+- [apache/nutch](https://github.com/apache/nutch) — .github/workflows/master-build.yml
+- [api-evangelist/camara](https://github.com/api-evangelist/camara) — spectral/camara.spectral.yml
+- [api-evangelist/carrier-global](https://github.com/api-evangelist/carrier-global) — spectral/carrier-global.spectral.yml
+- [api-evangelist/cartography](https://github.com/api-evangelist/cartography) — spectral/cartography.spectral.yml
+- [api-evangelist/charityapi](https://github.com/api-evangelist/charityapi) — spectral/charityapi-spectral.yml
+- [api-evangelist/charles-schwab](https://github.com/api-evangelist/charles-schwab) — spectral/charles-schwab-spectral.yml
+- [api-evangelist/charmhealth](https://github.com/api-evangelist/charmhealth) — spectral/charmhealth-spectral.yml
+- [api-evangelist/chase](https://github.com/api-evangelist/chase) — spectral/chase-spectral.yml
+- [api-evangelist/checkpoint](https://github.com/api-evangelist/checkpoint) — spectral/checkpoint-spectral.yml
+- [api-evangelist/chicago-transit-authority](https://github.com/api-evangelist/chicago-transit-authority) — spectral/chicago-transit-authority-spectral.yml
+- [api-evangelist/choreo](https://github.com/api-evangelist/choreo) — spectral/choreo-spectral.yml
+- [api-evangelist/chroma](https://github.com/api-evangelist/chroma) — spectral/chroma-spectral.yml
+- [api-evangelist/ciena](https://github.com/api-evangelist/ciena) — spectral/ciena-spectral.yml
+- [API-Green-Score/apigreenscoreanalyzer](https://github.com/API-Green-Score/apigreenscoreanalyzer) — .github/workflows/pr-green-api.yml
+- [Apicurio/apicurio-registry](https://github.com/Apicurio/apicurio-registry) — .github/workflows/README.md, .github/workflows/validate-openapi.yaml
+- [apify/apify-docs](https://github.com/apify/apify-docs) — .github/workflows/openapi-ci.yaml
+- [APIMDevops/apiops](https://github.com/APIMDevops/apiops) — .github/workflows/run-publisher-with-env.yaml
+- [apiopsbook/apiops](https://github.com/apiopsbook/apiops) — .github/workflows/build-kong.yaml.completed, .github/workflows/build-kusk.yaml.completed, .github/workflows/build-transform.yaml.completed, .github/workflows/pr-build.completed
+- [AravindRTW/APIStrategyPOC](https://github.com/AravindRTW/APIStrategyPOC) — .github/workflows/houndci.yml
+- [ArneDeProft/techorama-demo](https://github.com/ArneDeProft/techorama-demo) — .github/workflows/run-publisher-with-env.yaml
+- [artembiserov/pet](https://github.com/artembiserov/pet) — .github/workflows/ci.yml
+- [artifact-keeper/artifact-keeper-api](https://github.com/artifact-keeper/artifact-keeper-api) — .github/workflows/generate.yml, .github/workflows/validate.yml
+- [artpromedia/aivo-v5](https://github.com/artpromedia/aivo-v5) — .github/workflows/ci.yml
+- [ASGCompute/asg-docs-public](https://github.com/ASGCompute/asg-docs-public) — .github/workflows/docs-ci.yml
+- [asMODhias/VerseGuy](https://github.com/asMODhias/VerseGuy) — .github/workflows/docs-ci.yml
+- [AsoraKK/Asora](https://github.com/AsoraKK/Asora) — .github/workflows/api-contract.yml, .github/workflows/ci.yml, .github/workflows/openapi.yml
+- [Athletics-app/Athletics.app-API](https://github.com/Athletics-app/Athletics.app-API) — .github/workflows/openapi-lint.yml
+- [auths-dev/auths](https://github.com/auths-dev/auths) — .github/workflows/api-spec.yml
+- [autom8y/autom8y-asana](https://github.com/autom8y/autom8y-asana) — .github/workflows/test.yml
+- [autom8y/autom8y-workflows](https://github.com/autom8y/autom8y-workflows) — .github/workflows/satellite-ci-reusable.yml
+- [autosolutionsai-didac/frank-create](https://github.com/autosolutionsai-didac/frank-create) — .github/workflows/openapi-lint.yml
+- [autosolutionsai-didac/frankcreative-comfy](https://github.com/autosolutionsai-didac/frankcreative-comfy) — .github/workflows/openapi-lint.yml
+- [Aviv-public/Aviv-Web-Technical-Test](https://github.com/Aviv-public/Aviv-Web-Technical-Test) — .github/workflows/ci-openapi.yaml
+- [avrvenkatesa/pathfinder-phase1a-mvp](https://github.com/avrvenkatesa/pathfinder-phase1a-mvp) — .github/workflows/openapi-ci.yml
+- [Azure/azure-openapi-validator](https://github.com/Azure/azure-openapi-validator) — .github/workflows/src/extract-rule-names-and-run-validation.js, .github/workflows/test/extract-rule-names.test.js
+- [BackToNull/devstar](https://github.com/BackToNull/devstar) — .github/workflows/files-changed.yml
+- [Bahuleyandr/VH-Health-Platform](https://github.com/Bahuleyandr/VH-Health-Platform) — .github/workflows/_reusable-backend-lint-test.yml, apps/backend/.spectral.yml
+- [barandaja/enterprise-app-template](https://github.com/barandaja/enterprise-app-template) — .github/workflows/api-versioning.yml
+- [Bastion-Technologies/github_workflows](https://github.com/Bastion-Technologies/github_workflows) — .github/workflows/check-unused-dependencies-pnpm.yml, .github/workflows/check-unused-dependencies.yml
+- [BasujitaBhattacharya/APIOps](https://github.com/BasujitaBhattacharya/APIOps) — .github/workflows/run-publisher-with-env.yaml
+- [batleforc/MonoFolio](https://github.com/batleforc/MonoFolio) — .github/workflows/rust-api-lint.yml
+- [batleforc/ProxyAuthK8S](https://github.com/batleforc/ProxyAuthK8S) — .github/workflows/api-lint.yaml
+- [bcgov/api-specs](https://github.com/bcgov/api-specs) — .github/workflows/main.yml
+- [bcgov/bcregistry-sre](https://github.com/bcgov/bcregistry-sre) — .github/workflows/oas-ci.yaml
+- [bcgov/gwa-api](https://github.com/bcgov/gwa-api) — .github/workflows/dev.yml, .github/workflows/master.yml
+- [bcgov/sdx-openapi](https://github.com/bcgov/sdx-openapi) — .github/workflows/static.yml
+- [behrouzbk/eswmp](https://github.com/behrouzbk/eswmp) — .github/workflows/build.yml
+- [bellanov/openapi-template](https://github.com/bellanov/openapi-template) — .github/workflows/validate.yml
+- [benber86/cow-solver-services](https://github.com/benber86/cow-solver-services) — .github/workflows/pull-request.yaml
+- [Benjrm/Benjrm](https://github.com/Benjrm/Benjrm) — .github/workflows/ci.yaml, .github/workflows/spectral.yaml
+- [bens1001/gdg-hack-2025](https://github.com/bens1001/gdg-hack-2025) — .github/workflows/spectral.yml
+- [bf2fc6cc711aee1a0c2a/kafka-admin-api](https://github.com/bf2fc6cc711aee1a0c2a/kafka-admin-api) — .github/workflows/openapi_lint.yaml
+- [bgoonz/awesome-4-new-developers](https://github.com/bgoonz/awesome-4-new-developers) — _AWESOME/static-analysis/data/tools/spectral.yml
+- [BIBSYSDEV/alma-sru-proxy](https://github.com/BIBSYSDEV/alma-sru-proxy) — .github/workflows/openapi-linter.yml
+- [BIBSYSDEV/authority-sru-proxy](https://github.com/BIBSYSDEV/authority-sru-proxy) — .github/workflows/openapi-linter.yml
+- [BIBSYSDEV/innholdstjeneste-backend-api](https://github.com/BIBSYSDEV/innholdstjeneste-backend-api) — .github/workflows/openapi-linter.yml
+- [BIBSYSDEV/nva-github-workflows](https://github.com/BIBSYSDEV/nva-github-workflows) — .github/workflows/java.yml
+- [BigPhenomics/cubeglm](https://github.com/BigPhenomics/cubeglm) — .github/workflows/python-app.yml, .github/workflows/python-package-conda.yml
+- [billabear/swagger-docs](https://github.com/billabear/swagger-docs) — .github/workflows/linter.yaml
+- [billjohnathan8/smu-crumbs-crm](https://github.com/billjohnathan8/smu-crumbs-crm) — .github/workflows/reusable-lint.yml, .spectral.yml
+- [Bladerunner-hue/Neuroscience](https://github.com/Bladerunner-hue/Neuroscience) — .github/workflows/deploy-pages.yml
+- [Blankeeir/demo](https://github.com/Blankeeir/demo) — .github/workflows/lint_test_build.yml, .github/workflows/validate-openapi.yml
+- [bmstu-iu9/ptp2022-8-todo-list](https://github.com/bmstu-iu9/ptp2022-8-todo-list) — docs/.spectral.yml
+- [bmsull560/Fabric_4L](https://github.com/bmsull560/Fabric_4L) — .github/workflows/pr-checks.yml
+- [bolaxxx/thunderfat-spring-boot-back](https://github.com/bolaxxx/thunderfat-spring-boot-back) — .github/workflows/api-contract-pipeline.yml, .spectral.yml
+- [BoldNight153/PetShelterRegistrySystem](https://github.com/BoldNight153/PetShelterRegistrySystem) — .github/workflows/openapi-lint.yml
+- [BondForge/bondforge-openapi](https://github.com/BondForge/bondforge-openapi) — .github/workflows/ci.yml
+- [Bookie-Breaker/bookie-breaker-docs](https://github.com/Bookie-Breaker/bookie-breaker-docs) — .github/workflows/ci.yml
+- [botlingua/EcommXAI-integration](https://github.com/botlingua/EcommXAI-integration) — .github/workflows/ci.yml
+- [braginantonev/mhserver](https://github.com/braginantonev/mhserver) — .github/workflows/spectral-linter.yml, .spectral.yml
+- [brendadeeznuts1111/f402-openapi](https://github.com/brendadeeznuts1111/f402-openapi) — .github/workflows/fantasy402-secured-contract.yml
+- [brendadeeznuts1111/syndicate-api-citadel](https://github.com/brendadeeznuts1111/syndicate-api-citadel) — .github/workflows/traceability-audit.yml
+- [BriamV/AI-Doc-Editor](https://github.com/BriamV/AI-Doc-Editor) — .spectral.yml
+- [BrianNguyen29/intent-rebase](https://github.com/BrianNguyen29/intent-rebase) — .github/workflows/ci.yml
+- [BriceKrispies/atlas](https://github.com/BriceKrispies/atlas) — .github/workflows/quality.yml
+- [BriceKrispies/data-workflow-system](https://github.com/BriceKrispies/data-workflow-system) — .github/workflows/e2e.yml
+- [brockhager/neuroswarm](https://github.com/brockhager/neuroswarm) — .github/workflows/ns-llm-ci.yml
+- [brokermr810/QuantDinger](https://github.com/brokermr810/QuantDinger) — .github/workflows/openapi-ci.yml
+- [brownbaerchen/Specktral](https://github.com/brownbaerchen/Specktral) — .github/workflows/CI.yaml
+- [BRP-API/Haal-Centraal-BRP-historie-bevragen](https://github.com/BRP-API/Haal-Centraal-BRP-historie-bevragen) — .spectral.yml
+- [bthwani2-boop/BTH](https://github.com/bthwani2-boop/BTH) — .github/workflows/contracts-validate.yml
+- [bthwani2-boop/bthfinal](https://github.com/bthwani2-boop/bthfinal) — .github/workflows/contracts-validate.yml
+- [bthwani2-boop/bthwani-suite](https://github.com/bthwani2-boop/bthwani-suite) — .github/workflows/governance-baseline.yml
+- [BTLzdravtech/gitea-bck](https://github.com/BTLzdravtech/gitea-bck) — .github/workflows/files-changed.yml
+- [bugloper/redokly](https://github.com/bugloper/redokly) — .github/workflows/validate_specs.yml
+- [bundesAPI/api-doc-template](https://github.com/bundesAPI/api-doc-template) — .github/workflows/deutschland_generator.yml, .github/workflows/openapi_check.yaml
+- [bundesAPI/autobahn-api](https://github.com/bundesAPI/autobahn-api) — .github/workflows/deutschland_generator.yaml, .github/workflows/openapi_check.yaml
+- [bundesAPI/bundeshaushalt-api](https://github.com/bundesAPI/bundeshaushalt-api) — .github/workflows/deutschland_generator.yml
+- [bundesAPI/bundesrat-api](https://github.com/bundesAPI/bundesrat-api) — .github/workflows/deutschland_generator.yaml, .github/workflows/openapi_check.yaml
+- [bundesAPI/bundestag-api](https://github.com/bundesAPI/bundestag-api) — .github/workflows/deutschland_generator.yaml, .github/workflows/openapi_check.yaml
+- [bundesAPI/bundestag-lobbyregister-api](https://github.com/bundesAPI/bundestag-lobbyregister-api) — .github/workflows/deutschland_generator.yml
+- [bundesAPI/bundestag-tagesordnung-api](https://github.com/bundesAPI/bundestag-tagesordnung-api) — .github/workflows/deutschland_generator.yml, .github/workflows/openapi_check.yaml
+- [bundesAPI/ddb-api](https://github.com/bundesAPI/ddb-api) — .github/workflows/deutschland_generator.yml, .github/workflows/openapi_check.yaml
+- [bundesAPI/destatis-api](https://github.com/bundesAPI/destatis-api) — .github/workflows/deutschland_generator.yaml, .github/workflows/openapi_check.yaml
+- [bundesAPI/digitale-verwaltung-api](https://github.com/bundesAPI/digitale-verwaltung-api) — .github/workflows/deutschland_generator.yml, .github/workflows/openapi_check.yaml
+- [bundesAPI/dip-bundestag-api](https://github.com/bundesAPI/dip-bundestag-api) — .github/workflows/deutschland_generator.yml
+- [bundesAPI/dwd-api](https://github.com/bundesAPI/dwd-api) — .github/workflows/deutschland_generator.yaml, .github/workflows/openapi_check.yaml
+- [bundesAPI/eco-visio-api](https://github.com/bundesAPI/eco-visio-api) — .github/workflows/deutschland_generator.yml, .github/workflows/openapi_check.yaml
+- [bundesAPI/feiertage-api](https://github.com/bundesAPI/feiertage-api) — .github/workflows/deutschland_generator.yml, .github/workflows/openapi_check.yaml
+- [bundesAPI/hilfsmittel-api](https://github.com/bundesAPI/hilfsmittel-api) — .github/workflows/deutschland_generator.yml
+- [bundesAPI/interpol-api](https://github.com/bundesAPI/interpol-api) — .github/workflows/deutschland_generator.yaml
+- [bundesAPI/jobsuche-api](https://github.com/bundesAPI/jobsuche-api) — .github/workflows/deutschland_generator.yaml
+- [bundesAPI/klinikatlas-api](https://github.com/bundesAPI/klinikatlas-api) — .github/workflows/deutschland_generator.yml, .github/workflows/openapi_check.yaml
+- [bundesAPI/ladestationen-api](https://github.com/bundesAPI/ladestationen-api) — .github/workflows/deutschland_generator.yaml, .github/workflows/openapi_check.yaml
+- [bundesAPI/lebensmittelwarnung-api](https://github.com/bundesAPI/lebensmittelwarnung-api) — .github/workflows/deutschland_generator.yaml, .github/workflows/openapi_check.yaml
+- [bundesAPI/luftqualitaet-api](https://github.com/bundesAPI/luftqualitaet-api) — .github/workflows/deutschland_generator.yaml, .github/workflows/openapi_check.yaml
+- [bundesAPI/marktstammdaten-api](https://github.com/bundesAPI/marktstammdaten-api) — .github/workflows/deutschland_generator.yml
+- [bundesAPI/mobilitaetsatlas-rlp-api](https://github.com/bundesAPI/mobilitaetsatlas-rlp-api) — .github/workflows/deutschland_generator.yml, .github/workflows/openapi_check.yaml
+- [bundesAPI/mudab-api](https://github.com/bundesAPI/mudab-api) — .github/workflows/deutschland_generator.yaml, .github/workflows/openapi_check.yaml
+- [bundesAPI/nina-api](https://github.com/bundesAPI/nina-api) — .github/workflows/deutschland_generator.yaml, .github/workflows/openapi_check.yaml
+- [bundesAPI/pegel-online-api](https://github.com/bundesAPI/pegel-online-api) — .github/workflows/deutschland_generator.yaml, .github/workflows/openapi_check.yml
+- [bundesAPI/pflanzenschutzmittelzulassung-api](https://github.com/bundesAPI/pflanzenschutzmittelzulassung-api) — .github/workflows/deutschland_generator.yml, .github/workflows/openapi_check.yaml
+- [bundesAPI/rigoletto-api](https://github.com/bundesAPI/rigoletto-api) — .github/workflows/deutschland_generator.yml, .github/workflows/openapi_check.yaml
+- [bundesAPI/risikogebiete-api](https://github.com/bundesAPI/risikogebiete-api) — .github/workflows/deutschland_generator.yaml, .github/workflows/openapi_check.yaml
+- [bundesAPI/smard-api](https://github.com/bundesAPI/smard-api) — .github/workflows/deutschland_generator.yaml, .github/workflows/openapi_check.yaml
+- [bundesAPI/strahlenschutz-api](https://github.com/bundesAPI/strahlenschutz-api) — .github/workflows/deutschland_generator.yaml, .github/workflows/openapi_check.yaml
+- [bundesAPI/zoll-api](https://github.com/bundesAPI/zoll-api) — .github/workflows/deutschland_generator.yaml, .github/workflows/openapi_check.yaml
+- [buzzni-parker/testtestset](https://github.com/buzzni-parker/testtestset) — .github/workflows/linter.yaml
+- [bwilczynski/homelab-api-spec](https://github.com/bwilczynski/homelab-api-spec) — .github/workflows/lint.yaml
+- [Byt3Ninja/Catalesta](https://github.com/Byt3Ninja/Catalesta) — .github/workflows/ci.yml
+- [caitlinnew/662258gh](https://github.com/caitlinnew/662258gh) — .github/workflows/main.yml
+- [caitlinnew/yeti](https://github.com/caitlinnew/yeti) — .github/workflows/main.yml
+- [calebrath-ych/APIMTest](https://github.com/calebrath-ych/APIMTest) — .github/workflows/run-publisher-with-env.yaml
+- [cam-ai-lab/dummy-card-issuer-api](https://github.com/cam-ai-lab/dummy-card-issuer-api) — .github/workflows/quality-gates.yml, .spectral.yml
+- [camaraproject/ApplicationEndpointRegistration](https://github.com/camaraproject/ApplicationEndpointRegistration) — .github/workflows/spectral-oas-caller.yml
+- [camaraproject/ApplicationProfiles](https://github.com/camaraproject/ApplicationProfiles) — .github/workflows/spectral-oas-caller.yml
+- [camaraproject/CallForwardingSignal](https://github.com/camaraproject/CallForwardingSignal) — .github/workflows/spectral-oas-caller.yml
+- [camaraproject/ConsentInfo](https://github.com/camaraproject/ConsentInfo) — .github/workflows/spectral-oas-caller.yml
+- [camaraproject/DeviceStatus](https://github.com/camaraproject/DeviceStatus) — .github/workflows/megalinter.yml, .github/workflows/spectral_oas_lint.yml
+- [camaraproject/EdgeCloud](https://github.com/camaraproject/EdgeCloud) — .github/workflows/megalinter.yml, .github/workflows/spectral_oas_lint.yml
+- [camaraproject/EnergyFootprintNotification](https://github.com/camaraproject/EnergyFootprintNotification) — .github/workflows/spectral-oas-caller.yml
+- [camaraproject/eSimRemoteManagement](https://github.com/camaraproject/eSimRemoteManagement) — .github/workflows/spectral-oas-caller.yml
+- [camaraproject/IoTDeviceManagement](https://github.com/camaraproject/IoTDeviceManagement) — .github/workflows/spectral-oas-caller.yml
+- [camaraproject/IoTNetworkOptimization](https://github.com/camaraproject/IoTNetworkOptimization) — .github/workflows/spectral-oas-caller.yml, spectral.yml
+- [camaraproject/KnowYourCustomerAgeVerification](https://github.com/camaraproject/KnowYourCustomerAgeVerification) — .github/workflows/spectral-oas-caller.yml
+- [camaraproject/KnowYourCustomerFill-in](https://github.com/camaraproject/KnowYourCustomerFill-in) — .github/workflows/spectral-oas-caller.yml
+- [camaraproject/KnowYourCustomerMatch](https://github.com/camaraproject/KnowYourCustomerMatch) — .github/workflows/spectral-oas-caller.yml
+- [camaraproject/test-repo-wo-linting](https://github.com/camaraproject/test-repo-wo-linting) — .github/workflows/new/spectral-oas-caller.yml, .github/workflows/spectral-oas-caller.yml
+- [camaraproject/tooling](https://github.com/camaraproject/tooling) — .github/workflows/pr_validation.yml, .github/workflows/spectral-oas.yml, .github/workflows/tooling-ci.yml, .github/workflows/validation.yml
+- [camaraproject/TrafficInfluence](https://github.com/camaraproject/TrafficInfluence) — .github/workflows/spectral-oas-caller.yml
+- [camilo-cf/restricted-diet-cookbook-ai](https://github.com/camilo-cf/restricted-diet-cookbook-ai) — .github/workflows/ci.yml
+- [camunda/camunda](https://github.com/camunda/camunda) — .github/workflows/ci.yml
+- [camunda/camunda-spectral](https://github.com/camunda/camunda-spectral) — .github/workflows/camunda-release.yml, .github/workflows/check-upstream-release.yml, .github/workflows/commit.yml, .github/workflows/release-nix.yml, .github/workflows/release-windows.yml, .github/workflows/release.yml
+- [CandidNitz/apiops](https://github.com/CandidNitz/apiops) — .github/workflows/run-publisher-with-env.yaml
+- [Capri-Labs/capri-dam](https://github.com/Capri-Labs/capri-dam) — .github/workflows/integration.yml
+- [captainsafia/TrainingApi](https://github.com/captainsafia/TrainingApi) — .github/workflows/ci.yml, .spectral.yml
+- [cardano-foundation/catalyst-ci](https://github.com/cardano-foundation/catalyst-ci) — examples/openapi/.spectral.yml
+- [cardano-foundation/jormungandr](https://github.com/cardano-foundation/jormungandr) — .github/workflows/api.yml
+- [cardano-foundation/vit-servicing-station](https://github.com/cardano-foundation/vit-servicing-station) — .github/workflows/api.yml
+- [carls-rodrigues/The-Warehouse-Hub---TWH](https://github.com/carls-rodrigues/The-Warehouse-Hub---TWH) — .github/workflows/ci.yml
+- [carolwkc/tyk-sync-demo](https://github.com/carolwkc/tyk-sync-demo) — .github/workflows/tyk-lint.yml
+- [CBID2/writetech-accelerator-portfolio-christinebelzie](https://github.com/CBID2/writetech-accelerator-portfolio-christinebelzie) — .github/workflows/spectral.yml
+- [CBIIT/ccdi-federation-api](https://github.com/CBIIT/ccdi-federation-api) — .github/workflows/specification.yml
+- [cedricziel/assistant](https://github.com/cedricziel/assistant) — .github/workflows/ci.yml
+- [chanakarn0515-coder/Chanakarn-buathog](https://github.com/chanakarn0515-coder/Chanakarn-buathog) — .github/workflows/ci.yml
+- [ChekarchievT/apiops](https://github.com/ChekarchievT/apiops) — .github/workflows/run-publisher-with-env.yaml
+- [cherrera0001/NeatSpace-Erick](https://github.com/cherrera0001/NeatSpace-Erick) — .github/workflows/qa.yml
+- [chilcano/how-tos](https://github.com/chilcano/how-tos) — .github/workflows/megalinter-owasp-apisec.yaml, .github/workflows/old/megalinter-ci.yaml, .github/workflows/old/megalinter-openapi.yaml, .github/workflows/old/spectral-ci.yaml, .github/workflows/old/spectral-owasp.yaml, .github/workflows/spectral-owasp-apisec-sarif.yaml, .github/workflows/spectral-owasp-apisec.yaml
+- [chilcano/mac-address-manuf-lookup](https://github.com/chilcano/mac-address-manuf-lookup) — .github/workflows/02-sast-api-sec-spectral-owasp.yaml
+- [chkp-rolandop/devsecops-training-shiftleft](https://github.com/chkp-rolandop/devsecops-training-shiftleft) — .github/workflows/spectral.yml
+- [christopherhouse/api-ops-example](https://github.com/christopherhouse/api-ops-example) — .github/workflows/run-publisher-with-env.yaml
+- [christopherhouse/Api-Specs](https://github.com/christopherhouse/Api-Specs) — .github/workflows/lint-and-release.yml
+- [christopherhouse/Log-Processing](https://github.com/christopherhouse/Log-Processing) — .github/workflows/run-publisher-with-env.yaml
+- [christopherkenny/template-gallery](https://github.com/christopherkenny/template-gallery) — .github/workflows/publish.yml
+- [chrom/quarkus-ms-gold-template](https://github.com/chrom/quarkus-ms-gold-template) — .github/workflows/ci.yaml, .github/workflows/openapi-contract.yml
+- [cjackson202/My_APIOps](https://github.com/cjackson202/My_APIOps) — .github/workflows/run-publisher-with-env.yaml
+- [ckatle/actions](https://github.com/ckatle/actions) — .github/workflows/oas-lint.yaml
+- [Cknutson3030/NewToMe](https://github.com/Cknutson3030/NewToMe) — .github/workflows/ci.yml
+- [ClaudioRibeiro2023/techdengue-mt](https://github.com/ClaudioRibeiro2023/techdengue-mt) — .github/workflows/ci.yml
+- [cloudamqp/lavinmq](https://github.com/cloudamqp/lavinmq) — .github/workflows/ci.yml
+- [cloudfoundry-community/capi-openapi-spec](https://github.com/cloudfoundry-community/capi-openapi-spec) — .github/workflows/README.md, .github/workflows/test-comprehensive.yml
+- [cmendible/azure.samples](https://github.com/cmendible/azure.samples) — .github/workflows/run-publisher-with-env.yaml
+- [co-cddo/api-standards-linting](https://github.com/co-cddo/api-standards-linting) — .github/workflows/spectral-ruleset-govuk-public-ci.yml
+- [co-cddo/federated-api-model](https://github.com/co-cddo/federated-api-model) — schemas/.spectral.yml
+- [codecentric/api-showcases](https://github.com/codecentric/api-showcases) — .github/workflows/linting.yml
+- [CodeCrafters-ES/tribehub-social_network-backend](https://github.com/CodeCrafters-ES/tribehub-social_network-backend) — .github/workflows/ci-pr.yml
+- [codeedu/fc-api-gateway-k8s-bets-app](https://github.com/codeedu/fc-api-gateway-k8s-bets-app) — .github/workflows/api-cycle.yaml
+- [codeedu/fc-api-gateway-k8s-championships-app](https://github.com/codeedu/fc-api-gateway-k8s-championships-app) — .github/workflows/api-cycle.yaml
+- [codeedu/fc-api-gateway-k8s-matches-app](https://github.com/codeedu/fc-api-gateway-k8s-matches-app) — .github/workflows/api-cycle.yaml
+- [codeedu/fc-championships-app-players-app](https://github.com/codeedu/fc-championships-app-players-app) — .github/workflows/api-cycle.yaml
+- [Codelezz/Codelezz-Nodes](https://github.com/Codelezz/Codelezz-Nodes) — .github/workflows/lint.yml
+- [cody-carmichael/discra](https://github.com/cody-carmichael/discra) — .github/workflows/validate-openapi.yml
+- [coherosphere/architecture](https://github.com/coherosphere/architecture) — .github/workflows/validate-arch-openapi.yml
+- [Comfy-Org/ComfyUI](https://github.com/Comfy-Org/ComfyUI) — .github/workflows/openapi-lint.yml
+- [contofalskyR/epistemic-receipts](https://github.com/contofalskyR/epistemic-receipts) — .github/workflows/api-contract.yml
+- [CountRicardoOrg/apiops_gh](https://github.com/CountRicardoOrg/apiops_gh) — .github/workflows/run-publisher-with-env.yaml
+- [cowprotocol/services](https://github.com/cowprotocol/services) — .github/workflows/pull-request.yaml
+- [craigedmunds/domain-apis](https://github.com/craigedmunds/domain-apis) — .github/workflows/ci.yaml
+- [ctf01d/ctf01d-training-platform](https://github.com/ctf01d/ctf01d-training-platform) — .github/workflows/ci.yml
+- [CTFBox/CTFBox](https://github.com/CTFBox/CTFBox) — .github/workflows/main.yml
+- [cvsz/openapi-builder](https://github.com/cvsz/openapi-builder) — .github/workflows/ci.yml
+- [cvxgrp/scs](https://github.com/cvxgrp/scs) — .github/workflows/build_spectral.yml
+- [cyberark/conjur-openapi-spec](https://github.com/cyberark/conjur-openapi-spec) — .github/workflows/linting.yml, .spectral.yml
+- [cyphergurke/audistro-dev](https://github.com/cyphergurke/audistro-dev) — .github/workflows/ci.yml
+- [dacq-trap/dacq](https://github.com/dacq-trap/dacq) — .github/workflows/openapi.yaml
+- [daggerstuff/ai](https://github.com/daggerstuff/ai) — .github/workflows/api-documentation.yml
+- [daggerstuff/gemcityxyz](https://github.com/daggerstuff/gemcityxyz) — .github/workflows/apiscanning.yml
+- [dalisoft/airlight](https://github.com/dalisoft/airlight) — .spectral.yml
+- [damnthonyy/micro-service-infra](https://github.com/damnthonyy/micro-service-infra) — .github/workflows/ci.yml, .github/workflows/llm-feedback.yml
+- [damnthonyy/openapi-spectral-llm](https://github.com/damnthonyy/openapi-spectral-llm) — .github/workflows/build-and-test.yml.yml, .spectral.yml
+- [Dango-go/Infrastructure-microsoft-app](https://github.com/Dango-go/Infrastructure-microsoft-app) — app/.spectral.yml
+- [DaniellaFreese/apiops-gateway](https://github.com/DaniellaFreese/apiops-gateway) — .github/workflows/ci.yaml
+- [danielschuster-muc/potter-db](https://github.com/danielschuster-muc/potter-db) — .github/workflows/rubyonrails.yml
+- [dankimjw/PrepSense](https://github.com/dankimjw/PrepSense) — .github/workflows/ci-cd-comprehensive.yml
+- [Dapo-code/apiops](https://github.com/Dapo-code/apiops) — .github/workflows/run-publisher-with-env.yaml
+- [darryyna/standastization-lab](https://github.com/darryyna/standastization-lab) — .github/workflows/docs.yml
+- [Darshitpandya/api-lifecycle-devex-ax](https://github.com/Darshitpandya/api-lifecycle-devex-ax) — .github/workflows/api-lint.yml
+- [dartisgit/dartgit](https://github.com/dartisgit/dartgit) — .github/workflows/files-changed.yml
+- [dataGriff/contract.catalog](https://github.com/dataGriff/contract.catalog) — .github/workflows/lint-contracts.yml
+- [dataGriff/dog-walking](https://github.com/dataGriff/dog-walking) — .github/workflows/docs.yml
+- [dataGriff/domain-api-template](https://github.com/dataGriff/domain-api-template) — .github/workflows/audit.yml, .github/workflows/docs.yml
+- [dataGriff/pet.insurance.domain.app.v1](https://github.com/dataGriff/pet.insurance.domain.app.v1) — .github/workflows/docs.yml
+- [dataGriff/spec-dog-walking](https://github.com/dataGriff/spec-dog-walking) — .github/workflows/audit.yml
+- [dataGriff/whiskey-inventory](https://github.com/dataGriff/whiskey-inventory) — .github/workflows/contract-ci.yml
+- [dataGriff/whiskey-reviews-api](https://github.com/dataGriff/whiskey-reviews-api) — .github/workflows/docs.yml
+- [davidleathers113/dependable-call-exchange-backend](https://github.com/davidleathers113/dependable-call-exchange-backend) — .github/workflows/contract-tests.yml
+- [davidterranova/contacts](https://github.com/davidterranova/contacts) — .github/workflows/openapi.yml
+- [davidterranova/cqrs](https://github.com/davidterranova/cqrs) — .github/workflows/openapi.yml
+- [davidyell/Learning-Express-MTG-Api](https://github.com/davidyell/Learning-Express-MTG-Api) — .github/workflows/openapi-validation.yaml
+- [dbt-labs/dbt-cloud-openapi-spec](https://github.com/dbt-labs/dbt-cloud-openapi-spec) — .github/workflows/spectral.yml
+- [dcm-project/kubevirt-service-provider](https://github.com/dcm-project/kubevirt-service-provider) — .github/workflows/check-aep.yaml
+- [dcm-project/shared-workflows](https://github.com/dcm-project/shared-workflows) — .github/workflows/check-aep.yaml
+- [Deech08/whampy](https://github.com/Deech08/whampy) — .github/workflows/tests.yml
+- [dennisholee/IntegrationHub](https://github.com/dennisholee/IntegrationHub) — .github/workflows/ci.yml
+- [dennisholee/TranslationAdapter](https://github.com/dennisholee/TranslationAdapter) — .github/workflows/ci.yml
+- [desk-ai-bizness/DeskAI](https://github.com/desk-ai-bizness/DeskAI) — .github/workflows/contracts-ci.yml
+- [dev-jwshin/jest-swag](https://github.com/dev-jwshin/jest-swag) — .github/workflows/jest-swag.yml
+- [developer-overheid-nl/don-api-register](https://github.com/developer-overheid-nl/don-api-register) — .github/workflows/json-ci.yml
+- [developerallwhen/api](https://github.com/developerallwhen/api) — .github/workflows/validate-openapi.yml
+- [DFarynski99/gitea](https://github.com/DFarynski99/gitea) — .github/workflows/files-changed.yml
+- [dgarcia360/openapi-boilerplate](https://github.com/dgarcia360/openapi-boilerplate) — .github/workflows/linter.yaml
+- [dibyanshusinha/api-design-standard](https://github.com/dibyanshusinha/api-design-standard) — .github/workflows/validate-standard.yml
+- [dibyanshusinha/product-api-spec](https://github.com/dibyanshusinha/product-api-spec) — .github/workflows/openapi-lint.yml
+- [DICKY1987/CLI_RESTART](https://github.com/DICKY1987/CLI_RESTART) — .github/workflows/ci.yml, .github/workflows/openapi-validation.yml
+- [digitalocean/openapi](https://github.com/digitalocean/openapi) — .github/workflows/spec.main.yml, spectral/bundled.spectral.yml
+- [dkijania/vit-servicing-station-archive](https://github.com/dkijania/vit-servicing-station-archive) — .github/workflows/api.yml
+- [dlai-sd/waooaw-platform](https://github.com/dlai-sd/waooaw-platform) — .github/workflows/ci.yaml
+- [DogStark/PetChain-Contracts](https://github.com/DogStark/PetChain-Contracts) — .github/workflows/backend-2fa.yml
+- [dolmen-go/goeval](https://github.com/dolmen-go/goeval) — sub/.spectral.yml
+- [domaindrivendev/Swashbuckle.AspNetCore](https://github.com/domaindrivendev/Swashbuckle.AspNetCore) — .github/workflows/lint.yml
+- [dret/spectral-devweek-2025](https://github.com/dret/spectral-devweek-2025) — .github/workflows/spectral.yml
+- [dret/spectral-innoq-2025](https://github.com/dret/spectral-innoq-2025) — .github/workflows/spectral.yml
+- [dtolb/API-Quality-Lifecycle](https://github.com/dtolb/API-Quality-Lifecycle) — .github/workflows/spectral.yaml
+- [DudsFerraz/GAM-backend-API](https://github.com/DudsFerraz/GAM-backend-API) — .github/workflows/openapi-governance.yml
+- [duizhang2021/video-scoring](https://github.com/duizhang2021/video-scoring) — .github/workflows/ci-cd.yml
+- [Duragraph/duragraph](https://github.com/Duragraph/duragraph) — .github/workflows/contracts.yml
+- [e-m-b-a/embark](https://github.com/e-m-b-a/embark) — .github/workflows/lint.yml
+- [earelin/conxugal](https://github.com/earelin/conxugal) — .github/workflows/openapi-lint.yml
+- [eccentricnode/landan_mymove](https://github.com/eccentricnode/landan_mymove) — swagger-def/.spectral.yml
+- [eclipse-tractusx/item-relationship-service](https://github.com/eclipse-tractusx/item-relationship-service) — .github/workflows/spectral.yaml
+- [edenreich/n8n-cli](https://github.com/edenreich/n8n-cli) — .github/workflows/ci.yml, .github/workflows/claude.yml
+- [edmundsj/spectralpy](https://github.com/edmundsj/spectralpy) — .github/workflows/python-package-conda.yml
+- [EffortlessMetrics/hl7v2-rs](https://github.com/EffortlessMetrics/hl7v2-rs) — .github/workflows/contracts.yml, .github/workflows/release-readiness.yml
+- [EffortlessMetrics/hl7v2-rs-swarm](https://github.com/EffortlessMetrics/hl7v2-rs-swarm) — .github/workflows/contracts.yml
+- [egorov-ma/aqstream](https://github.com/egorov-ma/aqstream) — .github/workflows/docs.yml
+- [egorribun/university_ecosystem](https://github.com/egorribun/university_ecosystem) — .github/workflows/contract-validation.yml
+- [eladbash/side-effect-emulator](https://github.com/eladbash/side-effect-emulator) — .github/workflows/spectral.yml
+- [elisco-latour/clean-code-hard-part-conf](https://github.com/elisco-latour/clean-code-hard-part-conf) — classic/.spectral.yml
+- [emmaarthur191/coastal-project](https://github.com/emmaarthur191/coastal-project) — .github/workflows/api-lint.yml
+- [EnriqueMascote/Rekognition](https://github.com/EnriqueMascote/Rekognition) — .github/workflows/openapi.yml
+- [entur/api-guidelines](https://github.com/entur/api-guidelines) — .github/workflows/ci.yml
+- [entur/geocoder](https://github.com/entur/geocoder) — .github/workflows/api-docs.yml
+- [entur/gha-api](https://github.com/entur/gha-api) — .github/workflows/lint.yml, .github/workflows/publish.yml, .github/workflows/validate.yml
+- [enunezvn/e2i_causal_analytics](https://github.com/enunezvn/e2i_causal_analytics) — .github/workflows/verify-types.yml, .spectral.yml
+- [epr-ds/nutriplan](https://github.com/epr-ds/nutriplan) — .github/workflows/contracts.yml
+- [equalizer999/board-game-jam](https://github.com/equalizer999/board-game-jam) — .github/workflows/pr-validation.yml
+- [equinor/api-first-workbench](https://github.com/equinor/api-first-workbench) — .github/workflows/openapi_lint_spectral.yml
+- [equinor/stormgeo-api-docs](https://github.com/equinor/stormgeo-api-docs) — .github/workflows/openapi_lint_spectral.yml
+- [Eraxyso/Go-Template](https://github.com/Eraxyso/Go-Template) — .github/workflows/ci.yaml
+- [ErhanCitil/maykin-booking](https://github.com/ErhanCitil/maykin-booking) — .github/workflows/ci.yml
+- [ErhanCitil/netland](https://github.com/ErhanCitil/netland) — .github/workflows/ci.yml
+- [ErhanCitil/wagtailblog](https://github.com/ErhanCitil/wagtailblog) — .github/workflows/ci.yml
+- [ericson-j-santos/reqsys-v2-enterprise-real](https://github.com/ericson-j-santos/reqsys-v2-enterprise-real) — .github/workflows/openapi-spectral-lint.yml
+- [erwinkramer/ado-spectral](https://github.com/erwinkramer/ado-spectral) — .github/workflows/ci.yml
+- [estanixx/cool-python-project](https://github.com/estanixx/cool-python-project) — .github/workflows/README.md, .github/workflows/ci.yml
+- [Esteban-Marketing/MarkOS](https://github.com/Esteban-Marketing/MarkOS) — .github/workflows/openapi-ci.yml
+- [Esysc/frontend-backend](https://github.com/Esysc/frontend-backend) — .github/workflows/ci-cd.yml
+- [ethereum/remote-signing-api](https://github.com/ethereum/remote-signing-api) — .github/workflows/main.yml
+- [eWaterCycle/remotebmi](https://github.com/eWaterCycle/remotebmi) — .github/workflows/openapi.yml
+- [exafyltd/vitana-platform](https://github.com/exafyltd/vitana-platform) — .github/workflows/CICDL-CORE-OPENAPI-ENFORCE.yml
+- [EXCOFFee/acalud](https://github.com/EXCOFFee/acalud) — .github/workflows/ci.yml
+- [FabienDehopre/my-netatmo-24](https://github.com/FabienDehopre/my-netatmo-24) — .github/workflows/ci.yml
+- [FabrizioMusacchio/Spectral_Unmixing](https://github.com/FabrizioMusacchio/Spectral_Unmixing) — .github/workflows/spectral_unmixing_tests.yml
+- [fairyhunter13/happy-bday-app](https://github.com/fairyhunter13/happy-bday-app) — .github/workflows/ci-full.yml
+- [faserrao/c2m-api-repo](https://github.com/faserrao/c2m-api-repo) — .github/workflows/OtherActions/CIToInstalll/spec-to-postman.yml, .github/workflows/OtherActions/WasWorking/openapi-ci.yml, .github/workflows/README.md
+- [faserrao/c2m-api-v2-postman](https://github.com/faserrao/c2m-api-v2-postman) — .github/workflows/OtherActions/CIToInstalll/spec-to-postman.yml, .github/workflows/OtherActions/WasWorking/openapi-ci.yml, .github/workflows/README.md
+- [fderuiter/imednet-openapi-spec](https://github.com/fderuiter/imednet-openapi-spec) — .github/workflows/lint.yml
+- [FelipeBergaminDantas/backend-climatech](https://github.com/FelipeBergaminDantas/backend-climatech) — .github/workflows/ci.yml
+- [felipementel/DEPLOY.GitHubActions](https://github.com/felipementel/DEPLOY.GitHubActions) — .github/workflows/pr-check.yml, .github/workflows/sandbox-api.yml
+- [felipementel/gh-actions](https://github.com/felipementel/gh-actions) — .github/workflows/dotnet-pr-check.yml, .github/workflows/dotnet-sandbox-api-build.yml, .github/workflows/java-pr-check.yml, .github/workflows/java-sandbox-api-build.yml, .github/workflows/node-pr-check.yml, .github/workflows/node-sandbox-api-build.yml, .github/workflows/python-pr-check.yml, .github/workflows/python-sandbox-api-build.yml
+- [felipementel/Microsoft-Build-Curitiba-2026](https://github.com/felipementel/Microsoft-Build-Curitiba-2026) — .github/workflows/_cicd-sandbox.yml, .github/workflows/deploy-api.yml
+- [felipementel/UTFPR.GreenSE.ProjetoFinal](https://github.com/felipementel/UTFPR.GreenSE.ProjetoFinal) — .github/workflows/_cicd-sandbox.yml, .github/workflows/deploy-api.yml
+- [fernandosoaresjr/foxbit-calc](https://github.com/fernandosoaresjr/foxbit-calc) — .github/workflows/README.md, .github/workflows/ci.yaml
+- [FieldBytes-Inc/svc-1](https://github.com/FieldBytes-Inc/svc-1) — .github/workflows/spectral.yml
+- [FieldBytes-Inc/svc-2](https://github.com/FieldBytes-Inc/svc-2) — .github/workflows/spectral.yml
+- [FieldBytes-Inc/svc-3](https://github.com/FieldBytes-Inc/svc-3) — .github/workflows/spectral.yml
+- [fightBoxing/lance-laker](https://github.com/fightBoxing/lance-laker) — .github/workflows/api-lint.yml
+- [fikrilal/backend-core-kit](https://github.com/fikrilal/backend-core-kit) — .github/workflows/ci.yml
+- [fikrilal/burnly-api](https://github.com/fikrilal/burnly-api) — .github/workflows/ci.yml
+- [finos/architecture-as-code](https://github.com/finos/architecture-as-code) — .github/workflows/validate-spectral.yml
+- [finternet-io/specs](https://github.com/finternet-io/specs) — .github/workflows/ci.yml
+- [firxworx/cf-api-spark](https://github.com/firxworx/cf-api-spark) — .github/workflows/ci.yml
+- [fl-fernandes/spectral-demo](https://github.com/fl-fernandes/spectral-demo) — .github/workflows/spectral.yml
+- [flashbots/relay-specs](https://github.com/flashbots/relay-specs) — .github/workflows/main.yml
+- [flightctl/flightctl](https://github.com/flightctl/flightctl) — .github/workflows/lint-openapi.yaml
+- [flyer-me/weautotools](https://github.com/flyer-me/weautotools) — .github/workflows/openapi-spectral.yml
+- [folio-org/mod-consortia-keycloak](https://github.com/folio-org/mod-consortia-keycloak) — .github/workflows/spectral-lint.yml
+- [folio-org/mod-ebsconet](https://github.com/folio-org/mod-ebsconet) — .github/workflows/spectral-lint.yml
+- [folio-org/mod-locations](https://github.com/folio-org/mod-locations) — .github/workflows/spectral-lint.yml
+- [folio-org/mod-marc-migrations](https://github.com/folio-org/mod-marc-migrations) — .github/workflows/spectral-lint.yml
+- [folio-org/mod-mosaic](https://github.com/folio-org/mod-mosaic) — .github/workflows/spectral-lint.yml
+- [folio-org/mod-quick-marc](https://github.com/folio-org/mod-quick-marc) — .github/workflows/spectral-lint.yml
+- [folio-org/mod-reading-room](https://github.com/folio-org/mod-reading-room) — .github/workflows/spectral-lint.yml
+- [folio-org/mod-record-specifications](https://github.com/folio-org/mod-record-specifications) — .github/workflows/spectral-lint.yml
+- [folio-org/mod-search](https://github.com/folio-org/mod-search) — .github/workflows/spectral-lint.yml
+- [fonvacano/yaxter](https://github.com/fonvacano/yaxter) — .github/workflows/ci.yaml
+- [foo-543674/triary](https://github.com/foo-543674/triary) — .github/workflows/ci.yml
+- [formbricks/hub](https://github.com/formbricks/hub) — .github/workflows/code-quality.yml
+- [Fortigi/IdentityAtlas](https://github.com/Fortigi/IdentityAtlas) — .github/workflows/pr.yml
+- [fossology/fossology](https://github.com/fossology/fossology) — .github/workflows/static-checks.yml
+- [Fountain-Coach/LayoutKit](https://github.com/Fountain-Coach/LayoutKit) — .github/workflows/ci.yml
+- [framna-dk/starter-openapi](https://github.com/framna-dk/starter-openapi) — .github/workflows/lint.yml
+- [framna-dk/starter-openapi-bundled](https://github.com/framna-dk/starter-openapi-bundled) — .github/workflows/lint.yml
+- [frankcnng/ITMO](https://github.com/frankcnng/ITMO) — .github/workflows/runSpectral.yaml
+- [frankkilcommins/simple-spectral-arazzo-GA](https://github.com/frankkilcommins/simple-spectral-arazzo-GA) — .github/workflows/linter.yml
+- [FreedomBen/malan](https://github.com/FreedomBen/malan) — .github/workflows/build-test-deploy.yml
+- [friscapuff/AlphaForge-Brain](https://github.com/friscapuff/AlphaForge-Brain) — .github/workflows/spectral-auto-update.yml
+- [FullstackWEB-developer/mepa-ovipro-api-template](https://github.com/FullstackWEB-developer/mepa-ovipro-api-template) — .github/workflows/openapi-lint.yaml
+- [FumingPower3925/stdocs](https://github.com/FumingPower3925/stdocs) — .github/workflows/ci.yml
+- [futuredapp/OpenAPI-Project-Template](https://github.com/futuredapp/OpenAPI-Project-Template) — .github/workflows/pull_request.yml
+- [fx-world/euvd-api](https://github.com/fx-world/euvd-api) — .github/workflows/lint.yml
+- [g-lalevee/Apigee-Simple-Github-Pipeline](https://github.com/g-lalevee/Apigee-Simple-Github-Pipeline) — .github/workflows/apigee-ci.yml
+- [g-lalevee/lab-apigee-cicd](https://github.com/g-lalevee/lab-apigee-cicd) — .github/workflows/main.yml
+- [g-lalevee/oas-first-first-api](https://github.com/g-lalevee/oas-first-first-api) — .github/workflows/main.yml
+- [ga4gh/task-execution-schemas](https://github.com/ga4gh/task-execution-schemas) — .github/workflows/ci.yml
+- [ga4gh/workflow-execution-service-schemas](https://github.com/ga4gh/workflow-execution-service-schemas) — .github/workflows/ci.yml
+- [gabrielborc/bets-app](https://github.com/gabrielborc/bets-app) — .github/workflows/api-cycle.yaml
+- [GaetanOff/WAF-GaetanDev](https://github.com/GaetanOff/WAF-GaetanDev) — .github/workflows/ci.yml
+- [gangularamya/apiops](https://github.com/gangularamya/apiops) — .github/workflows/run-publisher-with-env.yaml
+- [gangularamya/apiopsdemoGH](https://github.com/gangularamya/apiopsdemoGH) — .github/workflows/run-publisher-with-env.yaml
+- [gar-ema/apiops-demo](https://github.com/gar-ema/apiops-demo) — .github/workflows/run-publisher-with-env.yaml
+- [garzontaleroj/AceleradorDesarrollo](https://github.com/garzontaleroj/AceleradorDesarrollo) — .github/workflows/ci.yml
+- [gauravmohindru/apim](https://github.com/gauravmohindru/apim) — .github/workflows/run-publisher-with-env.yaml
+- [GavinGreenwood/agentic-workflow-template](https://github.com/GavinGreenwood/agentic-workflow-template) — .github/workflows/ci.yml
+- [gbrembati/cloudguard-cnapp-aws-org-onboarding](https://github.com/gbrembati/cloudguard-cnapp-aws-org-onboarding) — .github/workflows/spectral.yml
+- [gbrembati/cloudguard-cnapp-azure-org-onboarding](https://github.com/gbrembati/cloudguard-cnapp-azure-org-onboarding) — .github/workflows/spectral.yml
+- [gbrembati/cloudguard-cnapp-azure-org-onboarding-simple](https://github.com/gbrembati/cloudguard-cnapp-azure-org-onboarding-simple) — .github/workflows/spectral.yml
+- [gbrembati/cloudguard-cnapp-gcp-org-onboarding](https://github.com/gbrembati/cloudguard-cnapp-gcp-org-onboarding) — .github/workflows/spectral.yml
+- [geobeyond/fastgeoapi](https://github.com/geobeyond/fastgeoapi) — .github/workflows/openapi.yml
+- [geobeyond/potto](https://github.com/geobeyond/potto) — .github/workflows/ci.yaml
+- [getaxonflow/axonflow](https://github.com/getaxonflow/axonflow) — .github/workflows/validate-openapi.yml
+- [getlago/lago-openapi](https://github.com/getlago/lago-openapi) — .github/workflows/Spectral.yml
+- [gifrancohe/vtex-api](https://github.com/gifrancohe/vtex-api) — .github/workflows/linter.yml
+- [GioiaZheng/go-chat-system](https://github.com/GioiaZheng/go-chat-system) — .github/workflows/ci.yml
+- [Globator25/Lokaltreu](https://github.com/Globator25/Lokaltreu) — .github/workflows/ci.yml
+- [go-gitea/gitea](https://github.com/go-gitea/gitea) — .github/workflows/files-changed.yml
+- [goharbor/harbor](https://github.com/goharbor/harbor) — .github/workflows/build-package.yml
+- [golusoris/golusoris](https://github.com/golusoris/golusoris) — .github/workflows/ci-go.yml, .github/workflows/ci.yml
+- [gotham64/twilio-oai](https://github.com/gotham64/twilio-oai) — .github/workflows/test-and-deploy.yml
+- [GPP-Woo/GPP-publicatiebank](https://github.com/GPP-Woo/GPP-publicatiebank) — .github/workflows/oas.yml
+- [GPP-Woo/GPP-zoeken](https://github.com/GPP-Woo/GPP-zoeken) — .github/workflows/oas.yml
+- [greatleee/sdf-dx](https://github.com/greatleee/sdf-dx) — .github/workflows/contracts.yml
+- [grofo/VTEX](https://github.com/grofo/VTEX) — .github/workflows/linter.yml
+- [GruppOne/stalker-server](https://github.com/GruppOne/stalker-server) — .github/workflows/documentation.yml
+- [gruzewskimark5-pixel/zMindDumpZeu](https://github.com/gruzewskimark5-pixel/zMindDumpZeu) — .github/workflows/schema-governance.yml
+- [gubesch/go-quiz](https://github.com/gubesch/go-quiz) — .github/workflows/spectral.yaml
+- [guppratik-dc/api-intermediate-di-ps-demo](https://github.com/guppratik-dc/api-intermediate-di-ps-demo) — .github/workflows/run-app-and-tests.yaml
+- [gyrationtechs/wth-ci](https://github.com/gyrationtechs/wth-ci) — .github/workflows/manual-spectral.yml, .github/workflows/spectral.yml
+- [haibeo1/recruitment-management-system](https://github.com/haibeo1/recruitment-management-system) — .github/workflows/ci.yml
+- [HailBytes/hailbytes-api-docs](https://github.com/HailBytes/hailbytes-api-docs) — .github/workflows/validate-openapi.yml
+- [haithamshahin333/apiops-demo](https://github.com/haithamshahin333/apiops-demo) — .github/workflows/run-publisher-with-env.yaml
+- [haithamshahin333/apiops-demo-repo](https://github.com/haithamshahin333/apiops-demo-repo) — .github/workflows/run-publisher-with-env.yaml
+- [haithamshahin333/apiops-example](https://github.com/haithamshahin333/apiops-example) — .github/workflows/run-publisher-with-env.yaml
+- [haithamshahin333/apiops-example-v6](https://github.com/haithamshahin333/apiops-example-v6) — .github/workflows/run-publisher-with-env.yaml
+- [halitdincer/job-scout](https://github.com/halitdincer/job-scout) — .github/workflows/ci.yml
+- [hardrails/steward](https://github.com/hardrails/steward) — .github/workflows/ci.yml
+- [Harmelodic/workflows](https://github.com/Harmelodic/workflows) — .github/workflows/verify-asyncapi.yaml, .github/workflows/verify-openapi.yaml
+- [HashMatrixData/hashmatrix](https://github.com/HashMatrixData/hashmatrix) — .github/workflows/contracts-ci.yml
+- [hashtopolis/server](https://github.com/hashtopolis/server) — .github/workflows/openapi-lint.yml
+- [hashtopolis/web-ui](https://github.com/hashtopolis/web-ui) — .spectral.yml
+- [hbtrack/official](https://github.com/hbtrack/official) — .github/workflows/_reusable-ci.yml, .github/workflows/contract-gates.yml
+- [Henkemannn/YuplanUnified](https://github.com/Henkemannn/YuplanUnified) — .github/workflows/openapi.yml
+- [hennihaus/bambankrest](https://github.com/hennihaus/bambankrest) — .github/workflows/build.yaml
+- [hennihaus/bamconfigbackend](https://github.com/hennihaus/bamconfigbackend) — .github/workflows/build.yaml, .github/workflows/master.yaml
+- [hennihaus/bamschufarest](https://github.com/hennihaus/bamschufarest) — .github/workflows/build.yaml
+- [HewlettPackard/morpheus-openapi](https://github.com/HewlettPackard/morpheus-openapi) — .github/workflows/spectral-lint.yml
+- [heyns1000/nexus-nair](https://github.com/heyns1000/nexus-nair) — .github/workflows/validate-openapi.yml
+- [hilary/apiv2-openapi](https://github.com/hilary/apiv2-openapi) — .github/workflows/lint.yml
+- [hlebtkachenko/monorepo](https://github.com/hlebtkachenko/monorepo) — .github/workflows/openapi-lint.yml
+- [hmcts/api-cp-ai-rag](https://github.com/hmcts/api-cp-ai-rag) — .github/workflows/lint-openapi.yml
+- [hmcts/api-cp-audit-reports](https://github.com/hmcts/api-cp-audit-reports) — .github/workflows/lint-openapi.yml
+- [hmcts/api-cp-caseadmin-case-urn-mapper](https://github.com/hmcts/api-cp-caseadmin-case-urn-mapper) — .github/workflows/lint-openapi.yml
+- [hmcts/api-cp-crime-caseadmin-case-document-knowledge](https://github.com/hmcts/api-cp-crime-caseadmin-case-document-knowledge) — .github/workflows/lint-openapi.yml
+- [hmcts/api-cp-crime-caseadmin-dcs-fulfilment](https://github.com/hmcts/api-cp-crime-caseadmin-dcs-fulfilment) — .github/workflows/lint-openapi.yml
+- [hmcts/api-cp-crime-caseingestion-case](https://github.com/hmcts/api-cp-crime-caseingestion-case) — .github/workflows/lint-openapi.yml
+- [hmcts/api-cp-crime-caseingestion-prosecutor](https://github.com/hmcts/api-cp-crime-caseingestion-prosecutor) — .github/workflows/lint-openapi.yml
+- [hmcts/api-cp-crime-court-list-publisher](https://github.com/hmcts/api-cp-crime-court-list-publisher) — .github/workflows/lint-openapi.yml
+- [hmcts/api-cp-crime-defendant-details](https://github.com/hmcts/api-cp-crime-defendant-details) — .github/workflows/lint-openapi.yml
+- [hmcts/api-cp-crime-echo](https://github.com/hmcts/api-cp-crime-echo) — .github/workflows/lint-openapi.yml
+- [hmcts/api-cp-crime-hearing](https://github.com/hmcts/api-cp-crime-hearing) — .github/workflows/lint-openapi.yml
+- [hmcts/api-cp-crime-hearing-results](https://github.com/hmcts/api-cp-crime-hearing-results) — .github/workflows/lint-openapi.yml
+- [hmcts/api-cp-crime-hearing-results-document-subscription](https://github.com/hmcts/api-cp-crime-hearing-results-document-subscription) — .github/workflows/lint-openapi.yml
+- [hmcts/api-cp-crime-hearing-results-validator](https://github.com/hmcts/api-cp-crime-hearing-results-validator) — .github/workflows/lint-openapi.yml
+- [hmcts/api-cp-crime-prosecution-case](https://github.com/hmcts/api-cp-crime-prosecution-case) — .github/workflows/lint-openapi.yml
+- [hmcts/api-cp-crime-prosecution-case-details](https://github.com/hmcts/api-cp-crime-prosecution-case-details) — .github/workflows/lint-openapi.yml
+- [hmcts/api-cp-crime-results-enforcementgateway](https://github.com/hmcts/api-cp-crime-results-enforcementgateway) — .github/workflows/lint-openapi.yml
+- [hmcts/api-cp-crime-results-pcr](https://github.com/hmcts/api-cp-crime-results-pcr) — .github/workflows/lint-openapi.yml
+- [hmcts/api-cp-crime-schedulingandlisting-courtschedule](https://github.com/hmcts/api-cp-crime-schedulingandlisting-courtschedule) — .github/workflows/lint-openapi.yml
+- [hmcts/api-cp-refdata-courthearing-courthouses](https://github.com/hmcts/api-cp-refdata-courthearing-courthouses) — .github/workflows/lint-openapi.yml
+- [hmcts/api-dcs-crime-caseadmin](https://github.com/hmcts/api-dcs-crime-caseadmin) — .github/workflows/lint-openapi.yml
+- [hmcts/api-hmcts-crime-template](https://github.com/hmcts/api-hmcts-crime-template) — .github/workflows/lint-openapi.yml
+- [hmcts/api-marketplace-onboarding](https://github.com/hmcts/api-marketplace-onboarding) — .github/workflows/lint-openapi.yml
+- [hmcts/cpp-case-aggregator-poc](https://github.com/hmcts/cpp-case-aggregator-poc) — .github/workflows/publish-openapi.yml
+- [hmcts/old-service-cp-refdata-courthearing-courthouses](https://github.com/hmcts/old-service-cp-refdata-courthearing-courthouses) — .github/workflows/lint-openapi.yml
+- [HomericIntelligence/Hermes](https://github.com/HomericIntelligence/Hermes) — .github/workflows/_required.yml
+- [HomericIntelligence/ProjectHermes](https://github.com/HomericIntelligence/ProjectHermes) — .github/workflows/_required.yml
+- [Hostilian/tesis](https://github.com/Hostilian/tesis) — .github/workflows/test.yml
+- [howardginsburg/apimworkshop](https://github.com/howardginsburg/apimworkshop) — .github/workflows/run-publisher-with-env.yaml
+- [hris699/CricketAuction](https://github.com/hris699/CricketAuction) — .github/workflows/main.yml
+- [hse-project/hse](https://github.com/hse-project/hse) — .github/workflows/openapi.ignore.yaml, .github/workflows/openapi.yaml
+- [huangyingting/apiops](https://github.com/huangyingting/apiops) — .github/workflows/run-publisher-with-env.yaml
+- [HUBId/ztate](https://github.com/HUBId/ztate) — .github/workflows/ci.yml
+- [huggingface/dataset-viewer](https://github.com/huggingface/dataset-viewer) — .github/workflows/openapi-spec.yml
+- [hugogirard/apiops](https://github.com/hugogirard/apiops) — .github/workflows/run-publisher-with-env.yaml
+- [huntleyh/apiops-poc](https://github.com/huntleyh/apiops-poc) — .github/workflows/run-publisher-with-env.yaml
+- [i-rme/scm-ci-cd](https://github.com/i-rme/scm-ci-cd) — .github/workflows/deploy.yml
+- [iamqiss/neotea](https://github.com/iamqiss/neotea) — .github/workflows/files-changed.yml
+- [ianlcurtis/apiops](https://github.com/ianlcurtis/apiops) — .github/workflows/run-publisher-with-env.yaml
+- [ibrahimfw/spectral-action](https://github.com/ibrahimfw/spectral-action) — .github/workflows/spectral.yml
+- [ichinya/pushhard-openapi](https://github.com/ichinya/pushhard-openapi) — .github/workflows/lint.yml
+- [icornett/ae-bootcamp-demo](https://github.com/icornett/ae-bootcamp-demo) — .github/workflows/deploy.yaml
+- [IDEA-Africa/financial-agentic-rag](https://github.com/IDEA-Africa/financial-agentic-rag) — .github/workflows/spec-driven-ci.yml
+- [ignitia-core/ignitia-cicd-workflows](https://github.com/ignitia-core/ignitia-cicd-workflows) — .github/workflows/oas-publish-clients.yml, .github/workflows/oas-publish-contract.yml
+- [iguana-devops/gitea](https://github.com/iguana-devops/gitea) — .github/workflows/files-changed.yml
+- [ikenna/chaper9-fix](https://github.com/ikenna/chaper9-fix) — .github/workflows/build-kong.yaml.completed, .github/workflows/build-kusk.yaml.completed, .github/workflows/build.yaml, .github/workflows/pr-build.completed
+- [ikenna/chapter8](https://github.com/ikenna/chapter8) — .github/workflows/pr-build.completed
+- [ikenna/chapter9](https://github.com/ikenna/chapter9) — .github/workflows/pr-build.completed, .github/workflows/pr-build.yml
+- [ikenna/chapter92](https://github.com/ikenna/chapter92) — .github/workflows/build-kong.yaml.completed, .github/workflows/build-kusk.yaml.completed, .github/workflows/build.yaml, .github/workflows/pr-build.completed
+- [ikenna/optictest](https://github.com/ikenna/optictest) — .github/workflows/optic.yaml
+- [ilyannn/bulgarian-app](https://github.com/ilyannn/bulgarian-app) — .github/workflows/api-lint.yml
+- [inen-pt-group-e/inenp-pt-dmp-backend](https://github.com/inen-pt-group-e/inenp-pt-dmp-backend) — .github/workflows/verify.yml
+- [inference-gateway/inference-gateway](https://github.com/inference-gateway/inference-gateway) — .github/workflows/ci.yml
+- [InflowCRM/public-api-docs](https://github.com/InflowCRM/public-api-docs) — .github/workflows/validate-openapi.yml
+- [infobloxopen/apx](https://github.com/infobloxopen/apx) — .github/workflows/ci.yml
+- [Infrastructure-Engineering-PT-Group-F/backend](https://github.com/Infrastructure-Engineering-PT-Group-F/backend) — .github/workflows/verify.yml
+- [InkbridgeNetworks/SubMan-API-schema](https://github.com/InkbridgeNetworks/SubMan-API-schema) — .github/workflows/lint.yml
+- [inripai/projeto-api-faculdade](https://github.com/inripai/projeto-api-faculdade) — .github/workflows/ci-cd.yml
+- [instill-ai/protobufs](https://github.com/instill-ai/protobufs) — .github/workflows/buf-gen-openapi.yaml
+- [integritysystemscompany/animal_schema](https://github.com/integritysystemscompany/animal_schema) — .github/workflows/ValidateWithSpectral.yml
+- [interledger/rafiki](https://github.com/interledger/rafiki) — .github/workflows/node-build.yml
+- [InternationalColorConsortium/iccDEV](https://github.com/InternationalColorConsortium/iccDEV) — .github/workflows/ci-iccdev-tool-tests.yml
+- [ioggstream/python-api-test](https://github.com/ioggstream/python-api-test) — .github/workflows/lint.yml
+- [iolinkcommunity/JSON_for_IO-Link](https://github.com/iolinkcommunity/JSON_for_IO-Link) — .github/workflows/linting.yml
+- [ipfs/pinning-services-api-spec](https://github.com/ipfs/pinning-services-api-spec) — .github/workflows/linter.yml
+- [Ishou/wordsparrow](https://github.com/Ishou/wordsparrow) — .github/workflows/claude-code-review.yml, .github/workflows/openapi-lint.yml
+- [islamu-ngo/Event](https://github.com/islamu-ngo/Event) — .github/workflows/openapi-contract.yml, .github/workflows/workflow-security.yml
+- [Israel-Ferreira/demo-azure-apim-apiops](https://github.com/Israel-Ferreira/demo-azure-apim-apiops) — .github/workflows/run-publisher-with-env.yaml
+- [italia/ansc](https://github.com/italia/ansc) — .github/workflows/openapi-validate.yml
+- [italia/api-oas-checker-mcp](https://github.com/italia/api-oas-checker-mcp) — .github/workflows/ci.yml
+- [italia/developers-italia-api](https://github.com/italia/developers-italia-api) — .github/workflows/spectral.yaml
+- [italia/eid-wallet-it-docs](https://github.com/italia/eid-wallet-it-docs) — .github/workflows/oas-spectral.yml
+- [italia/publiccode-validator-api](https://github.com/italia/publiccode-validator-api) — .github/workflows/spectral.yaml
+- [italia/spid-cie-oidc-schemas](https://github.com/italia/spid-cie-oidc-schemas) — .github/workflows/oas.yml
+- [itedu-tool/ExamPaper](https://github.com/itedu-tool/ExamPaper) — .github/workflows/ci.yml
+- [izzywdev/FuzeFront](https://github.com/izzywdev/FuzeFront) — .github/workflows/ci.yml
+- [j1lecks/frontend-components](https://github.com/j1lecks/frontend-components) — .github/workflows/files-changed.yml
+- [jaanyarin/app_insectos_beneficos](https://github.com/jaanyarin/app_insectos_beneficos) — .github/workflows/documentation-check.yml
+- [jabrena/asyncapi-poc](https://github.com/jabrena/asyncapi-poc) — .github/workflows/build.yaml
+- [jabrena/codespaces-asyncapi-template](https://github.com/jabrena/codespaces-asyncapi-template) — .github/workflows/build.yaml
+- [jacksonlee411/cube-castle](https://github.com/jacksonlee411/cube-castle) — .github/workflows/api-compliance.yml
+- [jaredlang/apim-cai-dev](https://github.com/jaredlang/apim-cai-dev) — .github/workflows/run-publisher-with-env.yaml
+- [JasonTM17/FoodDelivery_App](https://github.com/JasonTM17/FoodDelivery_App) — .github/workflows/openapi-validate.yml
+- [Javizawa/BigSchool](https://github.com/Javizawa/BigSchool) — .github/workflows/ci.yml
+- [jax-a11y/skintwin-ecosystem-design](https://github.com/jax-a11y/skintwin-ecosystem-design) — .github/workflows/ci-contracts.yml
+- [JayTechHQ/jaytech-workflows](https://github.com/JayTechHQ/jaytech-workflows) — .github/workflows/oas-release-contract.yml
+- [JayTechIT/jaytech-pipelines-github-workflows](https://github.com/JayTechIT/jaytech-pipelines-github-workflows) — .github/workflows/oas-contract.yml
+- [jeanyvesruffin/GitHub-Actions](https://github.com/jeanyvesruffin/GitHub-Actions) — ci-spectral.yml
+- [JEFH507/org-chart-goose-orchestrator](https://github.com/JEFH507/org-chart-goose-orchestrator) — .github/workflows/phase1-ci.yml.disabled
+- [jellydn/moleculer-typescript-template](https://github.com/jellydn/moleculer-typescript-template) — .github/workflows/spectral.yml
+- [JGtm/LevelUp](https://github.com/JGtm/LevelUp) — .github/workflows/ci.yml
+- [jhosm/babelstone](https://github.com/jhosm/babelstone) — .github/workflows/ci.yml
+- [Jhowsoares/SmartBuilding_ExpoTech](https://github.com/Jhowsoares/SmartBuilding_ExpoTech) — .github/workflows/ci.yml, spectral.yml
+- [Jineshkumar1/APIMAutomation](https://github.com/Jineshkumar1/APIMAutomation) — .github/workflows/auto-apim.yaml
+- [Jitterx69/inflow-ai](https://github.com/Jitterx69/inflow-ai) — .github/workflows/ci.yaml
+- [jjcopeland32/integration-copilot](https://github.com/jjcopeland32/integration-copilot) — .github/workflows/spectral-openapi.yml
+- [JoaoSouza-ops/minha-api](https://github.com/JoaoSouza-ops/minha-api) — .github/workflows/ci-cd.yaml
+- [jocall3/Aaa](https://github.com/jocall3/Aaa) — .github/workflows/ci.yaml
+- [jolerasioo/APIOpsDemo](https://github.com/jolerasioo/APIOpsDemo) — .github/workflows/run-publisher-with-env.yaml
+- [jonathandhaene/apim-educational](https://github.com/jonathandhaene/apim-educational) — .github/workflows/infra-validate.yml
+- [jonkmatsumo/resume-customizer](https://github.com/jonkmatsumo/resume-customizer) — .github/workflows/docs.yml
+- [JordanReyesLeger/ApimDevOps](https://github.com/JordanReyesLeger/ApimDevOps) — .github/workflows/run-publisher-with-env.yaml
+- [jpetrasek1217/Python-Exercise](https://github.com/jpetrasek1217/Python-Exercise) — .spectral.yml
+- [json-schema-org/json-schema-linting](https://github.com/json-schema-org/json-schema-linting) — spectral/rules/incompatible-type-validations.spectral.yml
+- [jsoref/forgejo-forgejo](https://github.com/jsoref/forgejo-forgejo) — .github/workflows/files-changed.yml
+- [jspoppem/apiops](https://github.com/jspoppem/apiops) — .github/workflows/run-publisher-with-env.yaml
+- [JuanPabloJimenezEsclusa/camila-services](https://github.com/JuanPabloJimenezEsclusa/camila-services) — .github/workflows/openapi-lint.yml
+- [juliendufresne/api-symfony-demo](https://github.com/juliendufresne/api-symfony-demo) — .github/workflows/ci.yaml
+- [Junior-81/TCC-PROJETO](https://github.com/Junior-81/TCC-PROJETO) — .github/workflows/ci.yml
+- [k2tzumi/eg-r2-example](https://github.com/k2tzumi/eg-r2-example) — .github/workflows/test.yml
+- [kafaat/sahool-unified-v15-idp](https://github.com/kafaat/sahool-unified-v15-idp) — .github/workflows/docs.yml, .github/workflows/openapi-validation.yml, .github/workflows/quality-gate.yml
+- [kai-hong/cnapp-code-security](https://github.com/kai-hong/cnapp-code-security) — .github/workflows/Spectral.yml
+- [kaki-org/jwt-api](https://github.com/kaki-org/jwt-api) — .github/workflows/apidoc.yml
+- [kampiech/SAST_1](https://github.com/kampiech/SAST_1) — .github/workflows/Spectral.yml
+- [kampiech/SAST_2](https://github.com/kampiech/SAST_2) — .github/workflows/Spectral.yml
+- [kantheti73/aws_ssp_webmethods_onprem](https://github.com/kantheti73/aws_ssp_webmethods_onprem) — .github/workflows/openapi-lint.yml
+- [karlomikus/bar-assistant](https://github.com/karlomikus/bar-assistant) — .github/workflows/php.yml, .spectral.yml
+- [kdipippo/daeclipse](https://github.com/kdipippo/daeclipse) — .github/workflows/lint-openapi.yml
+- [keepforever/open-api-modularization-boilerplate](https://github.com/keepforever/open-api-modularization-boilerplate) — .github/workflows/linter.yaml
+- [keiji/android-device-integrity](https://github.com/keiji/android-device-integrity) — .github/workflows/openapi_lint.yml
+- [kelleyglenn/AcctAtlas-moderation-service](https://github.com/kelleyglenn/AcctAtlas-moderation-service) — .github/workflows/lint.yaml
+- [kelleyglenn/AcctAtlas-search-service](https://github.com/kelleyglenn/AcctAtlas-search-service) — .github/workflows/lint.yaml
+- [kelleyglenn/AcctAtlas-user-service](https://github.com/kelleyglenn/AcctAtlas-user-service) — .github/workflows/lint.yaml
+- [kelleyglenn/AcctAtlas-video-service](https://github.com/kelleyglenn/AcctAtlas-video-service) — .github/workflows/lint.yaml
+- [kennethaasan/mattis](https://github.com/kennethaasan/mattis) — .github/workflows/ci-cd-pipeline.yml
+- [kieuwangtruong/B-pair09-access-analytics](https://github.com/kieuwangtruong/B-pair09-access-analytics) — .github/workflows/check-lab02.yml
+- [KiranReddy0808/Pegasus](https://github.com/KiranReddy0808/Pegasus) — .github/workflows/main.yml
+- [kiryuxabas/muse-project](https://github.com/kiryuxabas/muse-project) — .github/workflows/cicd.yml, openapi/.spectral.yml
+- [kjnddapigee7/apimops](https://github.com/kjnddapigee7/apimops) — .github/workflows/run-publisher-with-env.yaml
+- [Kkodels/P4-Agile-Kelompok-3](https://github.com/Kkodels/P4-Agile-Kelompok-3) — .github/workflows/ci.yml
+- [kmruddy/web-app-aws](https://github.com/kmruddy/web-app-aws) — .github/workflows/spectral.yml
+- [KN-lang/KN-lang_Zetheta_Open-Banking-API-Gateway-Developer-Portal-Design](https://github.com/KN-lang/KN-lang_Zetheta_Open-Banking-API-Gateway-Developer-Portal-Design) — .github/workflows/lint-openapi.yml
+- [knaw-huc/ost-skg-if-api-tools](https://github.com/knaw-huc/ost-skg-if-api-tools) — merge-docker/API/core/1.0.0-alpha/.spectral.yml, merge-docker/API/core/1.1.3/.spectral.yml, merge-docker/API/core/current/.spectral.yml
+- [kognitos/openapi](https://github.com/kognitos/openapi) — .github/workflows/ci.yml
+- [krishnachandak-2004/fossology-local](https://github.com/krishnachandak-2004/fossology-local) — .github/workflows/static-checks.yml
+- [kryuchenko/google-play-scraper](https://github.com/kryuchenko/google-play-scraper) — .github/workflows/test.yml
+- [kubilitics/kubilitics](https://github.com/kubilitics/kubilitics) — .github/workflows/contract-test.yml
+- [kv-shepherd/shepherd](https://github.com/kv-shepherd/shepherd) — .github/workflows/api-contract-validation.yml
+- [l-legren/aviv_test](https://github.com/l-legren/aviv_test) — .github/workflows/ci-openapi.yaml
+- [l17728/modelpull](https://github.com/l17728/modelpull) — .github/workflows/ci.yml
+- [laat/documentation-repo-example](https://github.com/laat/documentation-repo-example) — .github/workflows/lint.yml, .spectral.yml
+- [lahabana/api-play](https://github.com/lahabana/api-play) — .github/workflows/ci.yaml
+- [lahabana/microservice-mesh-generator](https://github.com/lahabana/microservice-mesh-generator) — .github/workflows/ci.yaml
+- [lasconic/openapi-finary](https://github.com/lasconic/openapi-finary) — .github/workflows/linter.yaml
+- [latamteks-cmyk/SmartEdify_app](https://github.com/latamteks-cmyk/SmartEdify_app) — smartedify_app/.spectral.yml
+- [latamteks-cmyk/SmartEdify_V0](https://github.com/latamteks-cmyk/SmartEdify_V0) — .github/workflows/ci-quality.yml, .github/workflows/ci.yml
+- [LCSOGthb/RACS](https://github.com/LCSOGthb/RACS) — .github/workflows/spectral.yml
+- [LDSPrgrm/SakAI](https://github.com/LDSPrgrm/SakAI) — .github/workflows/ci-api-contract.yml
+- [LeadMagic/leadmagic-openapi](https://github.com/LeadMagic/leadmagic-openapi) — .github/workflows/validate-openapi.yml
+- [Lexatsoled/web-puranatura](https://github.com/Lexatsoled/web-puranatura) — .github/workflows/openapi-contract-tests.yml
+- [LF-Decentralized-Trust-labs/cbweb3](https://github.com/LF-Decentralized-Trust-labs/cbweb3) — .github/workflows/toolbox-ci.yml
+- [lfsgroup/channel-partner-api-docs](https://github.com/lfsgroup/channel-partner-api-docs) — .github/workflows/spectral_lint.yaml
+- [libraos/sdk](https://github.com/libraos/sdk) — .github/workflows/openapi-validate.yml
+- [lichess-org/api](https://github.com/lichess-org/api) — .github/workflows/lint.yml
+- [licungang/gitea](https://github.com/licungang/gitea) — .github/workflows/files-changed.yml
+- [lightclient/builder-apis](https://github.com/lightclient/builder-apis) — .spectral.yml
+- [lightsparkdev/grid-api](https://github.com/lightsparkdev/grid-api) — .github/workflows/lint.yml
+- [lightspeed-core/lightspeed-stack](https://github.com/lightspeed-core/lightspeed-stack) — .github/workflows/openapi_spectral.yaml
+- [lightspeedwp/ai-block-theme-template](https://github.com/lightspeedwp/ai-block-theme-template) — .github/workflows/ci-lint.yml, .github/workflows/ci-markdown-lint.yml
+- [lightspeedwp/copyright-date-block](https://github.com/lightspeedwp/copyright-date-block) — .github/workflows/ci-lint.yml
+- [lightspeedwp/scripts](https://github.com/lightspeedwp/scripts) — .github/workflows/spectral-lint.yml
+- [lightspeedwp/utils](https://github.com/lightspeedwp/utils) — .github/workflows/archived/ci-lint.yml, .github/workflows/archived/spectral-lint.yml
+- [LiorSho/priv13](https://github.com/LiorSho/priv13) — .github/workflows/spectral.yml
+- [lob/lob-openapi](https://github.com/lob/lob-openapi) — .github/workflows/ci.yml, .spectral.yml
+- [Logius-standaarden/API-Design-Rules](https://github.com/Logius-standaarden/API-Design-Rules) — .github/workflows/build.yml
+- [lsendel/rust-security](https://github.com/lsendel/rust-security) — .github/workflows/pr-command-help.yml, .github/workflows/pr-on-demand-api-validation.yml
+- [lsendel/zamaz-debate-mcp](https://github.com/lsendel/zamaz-debate-mcp) — .github/workflows/security-tests.yml
+- [lucashuet93/apiops-vnet-github](https://github.com/lucashuet93/apiops-vnet-github) — .github/workflows/run-publisher-with-env.yaml
+- [lukaspanni/api-client-documentation-template](https://github.com/lukaspanni/api-client-documentation-template) — .github/workflows/deutschland_generator.yml
+- [LukasParke/hive](https://github.com/LukasParke/hive) — .github/workflows/api-contract.yml
+- [lum-tools/lrok](https://github.com/lum-tools/lrok) — .github/workflows/sdk-tests.yml
+- [lvbag/BAG-Gemeentelijke-wensen-tav-BAG-Bevragingen](https://github.com/lvbag/BAG-Gemeentelijke-wensen-tav-BAG-Bevragingen) — .spectral.yml
+- [Lyther/FkLLMProxy](https://github.com/Lyther/FkLLMProxy) — .github/workflows/ci.yml
+- [mailtrap/mailtrap-openapi](https://github.com/mailtrap/mailtrap-openapi) — .github/workflows/openapi-lint.yml
+- [makwanji/webapp](https://github.com/makwanji/webapp) — .github/workflows/kbom.yml
+- [Malipopay/malipopay-openapi](https://github.com/Malipopay/malipopay-openapi) — .github/workflows/validate.yml
+- [manifoldfinance/rpc-eip-drafts](https://github.com/manifoldfinance/rpc-eip-drafts) — mev_sendbetabundle/.default-spectral.yml
+- [manojsingh/apiops-demo](https://github.com/manojsingh/apiops-demo) — .github/workflows/run-publisher-with-env.yaml
+- [manuelarte/go-web-layout](https://github.com/manuelarte/go-web-layout) — .github/workflows/pr-checks.yml
+- [maratonafullcyclesidartaoss/sfg-beer-works](https://github.com/maratonafullcyclesidartaoss/sfg-beer-works) — .github/workflows/ci.yaml
+- [Mark-two/ComfyUI-LTX](https://github.com/Mark-two/ComfyUI-LTX) — .github/workflows/openapi-lint.yml
+- [martin-janci/property-management](https://github.com/martin-janci/property-management) — .github/workflows/api-validation.yml
+- [martin2176/apiops](https://github.com/martin2176/apiops) — .github/workflows/draft/run-publisher-with-env-dev.yaml, .github/workflows/draft/run-publisher-with-env.yaml
+- [martincostello/api](https://github.com/martincostello/api) — .github/workflows/spectral.yml
+- [martincostello/aspnetcore-openapi](https://github.com/martincostello/aspnetcore-openapi) — .github/workflows/build.yml
+- [maschenkeveld/apiops](https://github.com/maschenkeveld/apiops) — .github/workflows/validate-apis.yaml
+- [maschenkeveld/apiops-old](https://github.com/maschenkeveld/apiops-old) — .github/workflows/validate-apis.yaml
+- [MassimilianoPili/agent-framework](https://github.com/MassimilianoPili/agent-framework) — .github/workflows/pr-gates.yml
+- [matiesmengo/spec-driven-design-blackjack](https://github.com/matiesmengo/spec-driven-design-blackjack) — .github/workflows/ci.yml
+- [Matt1211/ridefleet-core-sin142](https://github.com/Matt1211/ridefleet-core-sin142) — .github/workflows/lint-and-validate.yml
+- [MattJackson/basement](https://github.com/MattJackson/basement) — .github/workflows/quality.yml
+- [MauroDataMapper/mauro-micronaut](https://github.com/MauroDataMapper/mauro-micronaut) — .github/workflows/gradle.yml
+- [Maximus-Technologies-Uganda/maximus-training-patrick-mirror](https://github.com/Maximus-Technologies-Uganda/maximus-training-patrick-mirror) — .github/workflows/ci.yml, .github/workflows/quality-gate.yml, .github/workflows/quality-gate.yml.bootstrap-backup, .github/workflows/review-packet.yml
+- [Maximus-Technologies-Uganda/training-hamza-mirror](https://github.com/Maximus-Technologies-Uganda/training-hamza-mirror) — .github/workflows/ci-gate.yml
+- [maykinmedia/objecttypes-api](https://github.com/maykinmedia/objecttypes-api) — .github/workflows/oas.yml
+- [maykinmedia/open-afval](https://github.com/maykinmedia/open-afval) — .github/workflows/oas.yml
+- [maykinmedia/open-api-workflows](https://github.com/maykinmedia/open-api-workflows) — .github/workflows/oas.yml
+- [maykinmedia/open-dms](https://github.com/maykinmedia/open-dms) — .github/workflows/oas.yml
+- [maykinmedia/open-klant](https://github.com/maykinmedia/open-klant) — .github/workflows/oas.yml
+- [maykinmedia/open-object](https://github.com/maykinmedia/open-object) — .github/workflows/oas.yml
+- [maykinmedia/open-organisatie](https://github.com/maykinmedia/open-organisatie) — .github/workflows/oas.yml
+- [maykinmedia/open-plan](https://github.com/maykinmedia/open-plan) — .github/workflows/oas.yml
+- [maykinmedia/open-product](https://github.com/maykinmedia/open-product) — .github/workflows/oas.yml
+- [maykinmedia/open-vtb](https://github.com/maykinmedia/open-vtb) — .github/workflows/oas.yml
+- [maykinmedia/referentielijsten](https://github.com/maykinmedia/referentielijsten) — .github/workflows/oas.yml
+- [maykinmedia/sdg-invoervoorziening](https://github.com/maykinmedia/sdg-invoervoorziening) — .github/workflows/ci.yml
+- [mazrean/one-poll](https://github.com/mazrean/one-poll) — .github/workflows/openapi-ci.yaml
+- [mconneely-sb/swaggerhub-rules](https://github.com/mconneely-sb/swaggerhub-rules) — aws-spectral.yml
+- [MedUnes/quotation-api](https://github.com/MedUnes/quotation-api) — .github/workflows/actions.yml, templates/actions/actions-spectral.yml
+- [MeebitsDAO/erc721-media-api](https://github.com/MeebitsDAO/erc721-media-api) — .github/workflows/openapi_lint_spectral.yml
+- [MeganovaAI/nova-os-sdk](https://github.com/MeganovaAI/nova-os-sdk) — .github/workflows/openapi-validate.yml
+- [meilisearch/meilisearch](https://github.com/meilisearch/meilisearch) — .github/workflows/check-openapi-file.yml
+- [MelvLee/spectral-playground](https://github.com/MelvLee/spectral-playground) — .github/workflows/lint-oas3.yml, .github/workflows/validate-custom-spectral-rules.yml
+- [mengning/DevStar](https://github.com/mengning/DevStar) — .github/workflows/files-changed.yml
+- [mercadopago/openapi](https://github.com/mercadopago/openapi) — .github/workflows/validate-spec.yml
+- [mercedes-benz/odex.viewer](https://github.com/mercedes-benz/odex.viewer) — .github/workflows/openapi-tests.yml
+- [merglbot-core/github](https://github.com/merglbot-core/github) — .github/workflows/reusable-openapi-lint.yml
+- [Metanomic/openapi](https://github.com/Metanomic/openapi) — .github/workflows/linter.yaml
+- [mhbabchia-eviden/apim-offres](https://github.com/mhbabchia-eviden/apim-offres) — .github/workflows/linter-validate-spec.yml
+- [mi-wada/todo-api-rs](https://github.com/mi-wada/todo-api-rs) — .github/workflows/lint.yaml
+- [michael-nestler/gradle-spectral](https://github.com/michael-nestler/gradle-spectral) — .github/workflows/build.yml
+- [microcks/.github](https://github.com/microcks/.github) — .github/workflows/global-replicator.yml
+- [microcks/microcks-spectral-ruleset](https://github.com/microcks/microcks-spectral-ruleset) — .github/workflows/release.yml
+- [microsoft/vscode-azureapicenter](https://github.com/microsoft/vscode-azureapicenter) — evalprompt/generateApiSpecFromCode/spectral.yml, evalprompt/generateApiSpecFromPrompt/spectral.yml
+- [mifurm/apim](https://github.com/mifurm/apim) — .github/workflows/run-publisher-with-env.yaml
+- [mikejsmith1985/devsmith-modular-platform](https://github.com/mikejsmith1985/devsmith-modular-platform) — .github/workflows/quality-performance.yml
+- [mikekistler/aspnet-experiments](https://github.com/mikekistler/aspnet-experiments) — .github/workflows/dotnet.yml
+- [minvws/nl-rdo-woo-web](https://github.com/minvws/nl-rdo-woo-web) — API-Design-Rules.spectral.yml
+- [MissionHub/Mission-hub-Main-paypal-rest](https://github.com/MissionHub/Mission-hub-Main-paypal-rest) — .github/workflows/ci.yml
+- [mitre/cyber-trackr-live](https://github.com/mitre/cyber-trackr-live) — .github/workflows/ci.yml
+- [mitulashah/demo-integrationsvcs](https://github.com/mitulashah/demo-integrationsvcs) — .github/workflows/run-publisher-with-env.yaml
+- [mizzky/sol](https://github.com/mizzky/sol) — .github/workflows/openapi-lint.yml
+- [mmtuentertainment/PayPlan](https://github.com/mmtuentertainment/PayPlan) — .github/workflows/pr-hygiene.yml
+- [mocoarow/cocotola-1.25](https://github.com/mocoarow/cocotola-1.25) — .github/workflows/check-openapi.yml
+- [modelix/modelix.core](https://github.com/modelix/modelix.core) — .github/workflows/linting.yml
+- [moizgillani/spectral-new](https://github.com/moizgillani/spectral-new) — .github/workflows/main.yml
+- [moizgillani/spectral-test](https://github.com/moizgillani/spectral-test) — .github/workflows/spectral.yml
+- [mongodb/openapi](https://github.com/mongodb/openapi) — .github/workflows/code-health-tools.yml, .github/workflows/ipa-changelog.yml, .github/workflows/ipa-commit.yml, .github/workflows/ipa-release.yml, .github/workflows/optional-spec-validations.yml, .github/workflows/release-IPA-metrics.yml, .github/workflows/release-spec-runner.yml, .github/workflows/release-spec.yml, .github/workflows/required-spec-validations.yml, .github/workflows/spectral-lint.yml
+- [monkescience/reference-service-go](https://github.com/monkescience/reference-service-go) — .github/workflows/ci.yaml
+- [morning-night-guild/platform-app](https://github.com/morning-night-guild/platform-app) — .github/workflows/lint.api.yaml
+- [mr-yadav235/gravitee-api-testing](https://github.com/mr-yadav235/gravitee-api-testing) — .github/workflows/api-gitops-ci.yaml
+- [mrunmayee300/upi-reliability-platform](https://github.com/mrunmayee300/upi-reliability-platform) — .github/workflows/README.md
+- [msaleme/agent-fabric-oilgas-apis](https://github.com/msaleme/agent-fabric-oilgas-apis) — .github/workflows/validate-apis.yml
+- [mshul/apiops](https://github.com/mshul/apiops) — .github/workflows/run-publisher-with-env.yaml
+- [mskonovalov/devbox_bug](https://github.com/mskonovalov/devbox_bug) — src/packages/toolkit/.spectral.yml
+- [mso-docs/writetech-accelerator-portfolio-mackenzie](https://github.com/mso-docs/writetech-accelerator-portfolio-mackenzie) — .github/workflows/spectral.yml, spectral.yml
+- [MTES-MCT/prelevements-deau-api](https://github.com/MTES-MCT/prelevements-deau-api) — .github/workflows/openapi-lint.yml
+- [muhlba91/hochschule-burgenland-bswe-ws2024-2at-backend](https://github.com/muhlba91/hochschule-burgenland-bswe-ws2024-2at-backend) — .github/workflows/verify.yml
+- [Mujeeb4/SRE-Project](https://github.com/Mujeeb4/SRE-Project) — .github/workflows/files-changed.yml
+- [myrhydm/KARVIA](https://github.com/myrhydm/KARVIA) — .github/workflows/contracts.yml
+- [nagashima-toru/sandbox-claude-code](https://github.com/nagashima-toru/sandbox-claude-code) — .github/workflows/spec-validation.yml
+- [nanato12/qiita-openapi](https://github.com/nanato12/qiita-openapi) — .github/workflows/openapi_yaml_lint.yml
+- [nathanku3-hue/athelete-ally](https://github.com/nathanku3-hue/athelete-ally) — .github/workflows/integration.yml
+- [Navdeep-Davang/paypal_openapi_spec](https://github.com/Navdeep-Davang/paypal_openapi_spec) — .github/workflows/ci.yml
+- [naveedzaheer/nzaplapimcicd](https://github.com/naveedzaheer/nzaplapimcicd) — .github/workflows/run-publisher-with-env.yaml
+- [NavneetHegde/ReturnResponse](https://github.com/NavneetHegde/ReturnResponse) — .github/workflows/run-publisher-with-env.yaml
+- [nddipiazza/spectral-maven-plugin](https://github.com/nddipiazza/spectral-maven-plugin) — .github/workflows/build.yml, .github/workflows/release.yml, .github/workflows/validate.yml
+- [Neting-srl/atlas-headless-crm](https://github.com/Neting-srl/atlas-headless-crm) — .github/workflows/ci.yml, .spectral.yml
+- [NeuralInverse/base](https://github.com/NeuralInverse/base) — .github/workflows/files-changed.yml
+- [NeXify-AI-by-NeXify-Chat-it-Automat-it/nexifyai-platform](https://github.com/NeXify-AI-by-NeXify-Chat-it-Automat-it/nexifyai-platform) — .github/workflows/all-badges.yml, .github/workflows/openapi-lint.yml
+- [NextronSystems/thunderstorm-openapi](https://github.com/NextronSystems/thunderstorm-openapi) — .github/workflows/openapi.yml
+- [neynarxyz/OAS](https://github.com/neynarxyz/OAS) — .github/workflows/validate-oas.yml
+- [NIAID-BPIMB-whiters/API-DEVOPS](https://github.com/NIAID-BPIMB-whiters/API-DEVOPS) — .github/workflows/run-publisher-with-env.yaml
+- [Nicolasgh91/ibm-hackathon-talent-pool](https://github.com/Nicolasgh91/ibm-hackathon-talent-pool) — .github/workflows/openapi-contract.yml
+- [NicolasMurphy/mass-spectrum-to-audio-converter](https://github.com/NicolasMurphy/mass-spectrum-to-audio-converter) — .github/workflows/lint.yaml
+- [nicolehaugen/APIMAIOpsDemo](https://github.com/nicolehaugen/APIMAIOpsDemo) — .github/workflows/run-publisher-with-env.yaml
+- [niko-greb/docs-platf](https://github.com/niko-greb/docs-platf) — .github/workflows/docs-ci_README.adoc
+- [nithyeswari/common-sdk](https://github.com/nithyeswari/common-sdk) — .github/workflows/openapi-sast.yml
+- [Nixon120/gke-cluster-project](https://github.com/Nixon120/gke-cluster-project) — .github/workflows/openapi-scan.yml
+- [Noibisjunior/writetech-accelerator-portfolio-AbdulSalaam](https://github.com/Noibisjunior/writetech-accelerator-portfolio-AbdulSalaam) — .github/workflows/spectral.yml
+- [norconsult-digital/.github](https://github.com/norconsult-digital/.github) — .github/workflows/apim-run-publisher-with-env.yml
+- [nrgmr/rp-ci-tooling](https://github.com/nrgmr/rp-ci-tooling) — .github/workflows/tooling-ci.yml
+- [nur-azad/api-golden-path](https://github.com/nur-azad/api-golden-path) — .github/workflows/validate.yaml
+- [octopus-synapse/octopus-workflows](https://github.com/octopus-synapse/octopus-workflows) — .github/workflows/_sync-contracts.yml
+- [octopus-synapse/profile-services](https://github.com/octopus-synapse/profile-services) — .github/workflows/ci.contract.api.yml, .github/workflows/ci.yml
+- [OD-Oraf/action-mule-api-linter](https://github.com/OD-Oraf/action-mule-api-linter) — .github/workflows/markdown-lint.yml
+- [Offonika/agronom-bot](https://github.com/Offonika/agronom-bot) — .github/workflows/agent-orchestrator.yml
+- [ohdearapp/oh-dear-openapi-spec](https://github.com/ohdearapp/oh-dear-openapi-spec) — .github/workflows/run-tests.yml
+- [OHMORIYUSUKE/openapi-sample](https://github.com/OHMORIYUSUKE/openapi-sample) — .github/workflows/spectral.yaml
+- [oinani0721/canvas-learning-system](https://github.com/oinani0721/canvas-learning-system) — .github/workflows/api-spec-sync.yml
+- [okTurtles/forkana](https://github.com/okTurtles/forkana) — .github/workflows/files-changed.yml
+- [om-nitrox/dating](https://github.com/om-nitrox/dating) — .github/workflows/ci.yml
+- [OnTime-SE-G/ontime-admin-web](https://github.com/OnTime-SE-G/ontime-admin-web) — .github/workflows/ci.yml
+- [OnTime-SE-G/ontime-driver-web](https://github.com/OnTime-SE-G/ontime-driver-web) — .github/workflows/ci.yml
+- [OnTime-SE-G/ontime-g4](https://github.com/OnTime-SE-G/ontime-g4) — .github/workflows/ci.yml
+- [OnTime-SE-G/ontime-passenger-web](https://github.com/OnTime-SE-G/ontime-passenger-web) — .github/workflows/ci.yml
+- [open-education-api/specification](https://github.com/open-education-api/specification) — .github/workflows/lint-source-vacuum .yaml
+- [Open-EO/openeo-api](https://github.com/Open-EO/openeo-api) — .spectral.yml
+- [open-feature/protocol](https://github.com/open-feature/protocol) — .github/workflows/spec-validate.yaml
+- [open-formulieren/open-forms](https://github.com/open-formulieren/open-forms) — .github/workflows/ci.yml
+- [Open-Orange-Button/Orange-Button-Taxonomy](https://github.com/Open-Orange-Button/Orange-Button-Taxonomy) — .github/workflows/schema-validator.yaml
+- [open-zaak/open-notificaties](https://github.com/open-zaak/open-notificaties) — .github/workflows/oas.yml
+- [open-zaak/open-zaak](https://github.com/open-zaak/open-zaak) — .github/workflows/oas.yml
+- [OpenBanking-Brasil/areadesenvolvedor](https://github.com/OpenBanking-Brasil/areadesenvolvedor) — .github/workflows/build.yml
+- [OpenBanking-Brasil/areadesenvolvedor-fase1](https://github.com/OpenBanking-Brasil/areadesenvolvedor-fase1) — .github/workflows/stoplight.yml
+- [OpenBox-AI/openbox-sdk](https://github.com/OpenBox-AI/openbox-sdk) — .github/workflows/README.md, .github/workflows/codegen.yml
+- [opendatahub-io/models-as-a-service](https://github.com/opendatahub-io/models-as-a-service) — .github/workflows/openapi-validation.yml
+- [opendatalab/Sciverse-Agent-Tools](https://github.com/opendatalab/Sciverse-Agent-Tools) — .github/workflows/test.yml
+- [OpenEVSE/openevse_esp32_firmware](https://github.com/OpenEVSE/openevse_esp32_firmware) — .github/workflows/openapi_validate.yaml
+- [openfoodfacts/openfoodfacts-server](https://github.com/openfoodfacts/openfoodfacts-server) — .github/workflows/api-linting.yml, .github/workflows/generate-doc.yml
+- [openfoodfacts/robotoff](https://github.com/openfoodfacts/robotoff) — .github/workflows/api-lint.yml
+- [openmobilityfoundation/mds-openapi](https://github.com/openmobilityfoundation/mds-openapi) — .github/workflows/lint.yml
+- [openshift-hyperfleet/hyperfleet-api-spec](https://github.com/openshift-hyperfleet/hyperfleet-api-spec) — .github/workflows/ci.yml
+- [openshift-hyperfleet/hyperfleet-api-spec-template](https://github.com/openshift-hyperfleet/hyperfleet-api-spec-template) — .github/workflows/ci.yml
+- [openshift/assisted-service](https://github.com/openshift/assisted-service) — .spectral.yml
+- [Outfitte/backend](https://github.com/Outfitte/backend) — .github/workflows/openapi.yml
+- [outline/openapi](https://github.com/outline/openapi) — .github/workflows/validate.yml, .spectral.yml
+- [outscale/osc-api-deploy](https://github.com/outscale/osc-api-deploy) — .github/workflows/check.yaml
+- [pagopa/cstar-securehub-infra-api-spec](https://github.com/pagopa/cstar-securehub-infra-api-spec) — .github/workflows/IDPAY-spectral-check.yml
+- [pagopa/dx-playground](https://github.com/pagopa/dx-playground) — .github/workflows/run-publisher-with-env.yaml
+- [pagopa/pn-mandate](https://github.com/pagopa/pn-mandate) — .spectral.yml
+- [pantsel/demo-inso-app](https://github.com/pantsel/demo-inso-app) — .github/workflows/promote-api.yaml
+- [par-tec/dati-semantic-csv-apis](https://github.com/par-tec/dati-semantic-csv-apis) — .github/workflows/lint.yml
+- [paramitanit/teststoplight](https://github.com/paramitanit/teststoplight) — .github/workflows/action.yml
+- [ParthibanRajasekaran/text-from-image](https://github.com/ParthibanRajasekaran/text-from-image) — .github/workflows/spec.yml
+- [paulquintal-kong/kong-end-to-end](https://github.com/paulquintal-kong/kong-end-to-end) — .github/workflows/README.md, .github/workflows/stage3-api-spec-testing.yml
+- [Pavel-Sulimau/open_api_playground](https://github.com/Pavel-Sulimau/open_api_playground) — .github/workflows/ci_checks.yml
+- [paypal/paypal-rest-api-specifications](https://github.com/paypal/paypal-rest-api-specifications) — .github/workflows/ci.yml
+- [PaystackOSS/openapi](https://github.com/PaystackOSS/openapi) — .github/workflows/lint-spec.yml
+- [pctiope/smart-i-lab-testbed](https://github.com/pctiope/smart-i-lab-testbed) — .github/workflows/audit.yml
+- [pedrofurtado/spectral-demo](https://github.com/pedrofurtado/spectral-demo) — .github/workflows/ci.yml
+- [PeerRequest/api_spec](https://github.com/PeerRequest/api_spec) — .github/workflows/linter.yaml
+- [peteraritchie/spectral-ruleset](https://github.com/peteraritchie/spectral-ruleset) — src/.spectral.yml
+- [pfrest/pfSense-pkg-RESTAPI](https://github.com/pfrest/pfSense-pkg-RESTAPI) — .github/workflows/build.yml
+- [phlare/elixir-api-core](https://github.com/phlare/elixir-api-core) — .github/workflows/ci.yml
+- [php-openapi/yii2-app-api](https://github.com/php-openapi/yii2-app-api) — .spectral.yml
+- [php-ug/php.ug](https://github.com/php-ug/php.ug) — .github/workflows/spectral.yml
+- [PichuChen/guangfu250923](https://github.com/PichuChen/guangfu250923) — .github/workflows/ci.yml
+- [pipeshub-ai/pipeshub-ai](https://github.com/pipeshub-ai/pipeshub-ai) — .github/workflows/openapi-validator.yml
+- [Pluenet-Killian/Fluence](https://github.com/Pluenet-Killian/Fluence) — .github/workflows/ci.yml
+- [PMeV-EFUL/ucri2](https://github.com/PMeV-EFUL/ucri2) — .github/workflows/validate-openapi.yml
+- [poschi3/abfallnavi-api](https://github.com/poschi3/abfallnavi-api) — .github/workflows/deutschland_generator.yml, .github/workflows/openapi_check.yaml
+- [Postman-Devrel/Banking-API-Demo](https://github.com/Postman-Devrel/Banking-API-Demo) — .github/workflows/postman.yaml
+- [Postman-Devrel/Postman-Native-Git-Cookbook](https://github.com/Postman-Devrel/Postman-Native-Git-Cookbook) — .github/workflows/lint-collections.yaml, .github/workflows/multi-env.yaml, .github/workflows/postman.yaml
+- [ppzxc/relaybox](https://github.com/ppzxc/relaybox) — .github/workflows/api-doc.yml
+- [Pradushkoai/1c-ai-dev-env](https://github.com/Pradushkoai/1c-ai-dev-env) — .github/workflows/openapi-validation.yml
+- [pratikhya35/APIMOps](https://github.com/pratikhya35/APIMOps) — .github/workflows/run-publisher-with-env.yaml
+- [print-trail/api-spec](https://github.com/print-trail/api-spec) — .github/workflows/main.yml
+- [PrivateAIM/node-storage-service](https://github.com/PrivateAIM/node-storage-service) — .github/workflows/spectral.yml
+- [PrivateCaptcha/PrivateCaptcha](https://github.com/PrivateCaptcha/PrivateCaptcha) — .github/workflows/validate-openapi.yml
+- [priya3054/zerodha-specmatic](https://github.com/priya3054/zerodha-specmatic) — .github/workflows/01-contract-repo-ci.yml
+- [Project-Stage-Academy/IoT-Hub-alpha](https://github.com/Project-Stage-Academy/IoT-Hub-alpha) — .github/workflows/ci.yml
+- [Project-Stage-Academy/IoT-Hub-bravo](https://github.com/Project-Stage-Academy/IoT-Hub-bravo) — .github/workflows/lint-and-tests-api.yml
+- [public-anpr/ansc](https://github.com/public-anpr/ansc) — .github/workflows/openapi-validate.yml
+- [pulkitmathurgoogle/Apigee-Simple-Github-Pipeline](https://github.com/pulkitmathurgoogle/Apigee-Simple-Github-Pipeline) — .github/workflows/apigee-ci.yml
+- [punniyab/pkapiops](https://github.com/punniyab/pkapiops) — .github/workflows/run-publisher-with-env.yaml
+- [Punter613/skskprotech](https://github.com/Punter613/skskprotech) — .github/workflows/ci.yaml
+- [QRCodeStack/qr-code-generator-api-public](https://github.com/QRCodeStack/qr-code-generator-api-public) — .github/workflows/validate-openapi.yml
+- [Quazmoz/memoryops](https://github.com/Quazmoz/memoryops) — .github/workflows/ci.yml
+- [questionpy-org/questionpy-server](https://github.com/questionpy-org/questionpy-server) — .github/workflows/ci.yml
+- [quintok/apim-poc](https://github.com/quintok/apim-poc) — .github/workflows/ci.yml
+- [r-irbe/octupus-crawler](https://github.com/r-irbe/octupus-crawler) — .github/workflows/agent-pr-validation.yml, .github/workflows/ci-quality.yml, .github/workflows/security.yml
+- [rabateA30/BluePrintGenerator_v2.0](https://github.com/rabateA30/BluePrintGenerator_v2.0) — .github/workflows/validate.yml
+- [raccoonaihq/raccoonai-openapi](https://github.com/raccoonaihq/raccoonai-openapi) — .github/workflows/validate.yml
+- [RafaelSdeSouza/SpectralUnmix](https://github.com/RafaelSdeSouza/SpectralUnmix) — .github/workflows/quarto.yaml
+- [ragbuaj/inventra](https://github.com/ragbuaj/inventra) — .github/workflows/ci.yml
+- [rajata07/api_ops_demo](https://github.com/rajata07/api_ops_demo) — .github/workflows/run-publisher-with-env.yaml
+- [Rallista/valhalla-openapi-models-kotlin](https://github.com/Rallista/valhalla-openapi-models-kotlin) — .github/workflows/verify.yml
+- [rambleraptor/aepbase](https://github.com/rambleraptor/aepbase) — .github/workflows/openapi-lint.yml
+- [rancher/harbor](https://github.com/rancher/harbor) — .github/workflows/build-package.yml
+- [rarelyprolific/adventure-playground](https://github.com/rarelyprolific/adventure-playground) — .github/workflows/contract-test-ci.yml
+- [rartych/xCAMARA-tooling](https://github.com/rartych/xCAMARA-tooling) — .github/workflows/megalinter.yml, .github/workflows/pr_validation.yml, .github/workflows/spectral-oas.yml
+- [rashmisahoo-developer/APIOPS](https://github.com/rashmisahoo-developer/APIOPS) — .github/workflows/run-publisher-with-env.yaml
+- [ratnathegod/Cost-SLO-Aware-LLM-Inference-Router](https://github.com/ratnathegod/Cost-SLO-Aware-LLM-Inference-Router) — .github/workflows/go-ci.yml
+- [Ravip2006/Demo](https://github.com/Ravip2006/Demo) — .github/workflows/pull_request_merge_checks.yaml
+- [realjkg/adaptcloud](https://github.com/realjkg/adaptcloud) — .github/workflows/azure-iac.yml
+- [RedHatInsights/playbook-dispatcher](https://github.com/RedHatInsights/playbook-dispatcher) — .github/workflows/pr.yml
+- [regiiis/AirQualityMonitoringAndPrediction](https://github.com/regiiis/AirQualityMonitoringAndPrediction) — .github/workflows/main_pipeline.yml
+- [RellWilson/querykey-cases](https://github.com/RellWilson/querykey-cases) — .github/workflows/openapi-validate.yml
+- [RelogioSoft/relogiosoft-api-governance-kit](https://github.com/RelogioSoft/relogiosoft-api-governance-kit) — .github/workflows/lint-openapi.yml
+- [Research-Group-25-26J-506/advance-aws-resource-allocator-v2](https://github.com/Research-Group-25-26J-506/advance-aws-resource-allocator-v2) — .github/workflows/pr-validation.yaml
+- [resq-software/docs](https://github.com/resq-software/docs) — .github/workflows/required.yml
+- [revton/car-fuel](https://github.com/revton/car-fuel) — .github/workflows/openapi-lint.yml
+- [rgranadosd/apidays2024](https://github.com/rgranadosd/apidays2024) — .github/workflows/spectral-pr-check.yml
+- [riosengineer/spectral-demo](https://github.com/riosengineer/spectral-demo) — .github/workflows/spectral.yml, .spectral.yml
+- [rivoli-ai/andy-containers](https://github.com/rivoli-ai/andy-containers) — .github/workflows/openapi.yml
+- [rivoli-ai/andy-policies](https://github.com/rivoli-ai/andy-policies) — .github/workflows/ci.yml
+- [rmontesdeoca81/apiops](https://github.com/rmontesdeoca81/apiops) — .github/workflows/run-publisher-with-env.yaml
+- [rmontesdeoca81/APIOpsWkhp](https://github.com/rmontesdeoca81/APIOpsWkhp) — .github/workflows/run-publisher-with-env.yaml
+- [robertobaya/apiops](https://github.com/robertobaya/apiops) — .github/workflows/run-publisher-with-env.yaml
+- [robertobaya/apiopsbci01](https://github.com/robertobaya/apiopsbci01) — .github/workflows/run-publisher-with-env.yaml
+- [Roblox/creator-docs](https://github.com/Roblox/creator-docs) — tools/checks/utils/openapi/spectral.yml
+- [robsartin/keystone](https://github.com/robsartin/keystone) — .github/workflows/ci.yml
+- [rocardorm/apiazurelab](https://github.com/rocardorm/apiazurelab) — .github/workflows/run-publisher-with-env.yaml
+- [rockymountain/dx-vas](https://github.com/rockymountain/dx-vas) — .github/workflows/openapi-check.yaml
+- [Rogmar0071/RecoB-Gitea](https://github.com/Rogmar0071/RecoB-Gitea) — .github/workflows/files-changed.yml
+- [romanitalian/shorty](https://github.com/romanitalian/shorty) — .github/workflows/ci.yml, .github/workflows/deploy-dev.yml, .github/workflows/deploy-prod.yml
+- [roshair/apiops](https://github.com/roshair/apiops) — .github/workflows/run-publisher-with-env.yaml
+- [routeur-ai/routeur-docs](https://github.com/routeur-ai/routeur-docs) — .github/workflows/ci.yml
+- [rulehub/rulehub](https://github.com/rulehub/rulehub) — .github/workflows/lint-and-build.yml
+- [rutabageldev/ruby-core](https://github.com/rutabageldev/ruby-core) — .github/workflows/ci.yml
+- [ruuvi/ruuvi.cloudapi.yaml](https://github.com/ruuvi/ruuvi.cloudapi.yaml) — .github/workflows/openapi-lint.yml
+- [ryanrasmuss/threatcloud](https://github.com/ryanrasmuss/threatcloud) — .github/workflows/spectral.yml
+- [sacloud/apprun-api-go](https://github.com/sacloud/apprun-api-go) — .github/workflows/tests.yaml
+- [sailpoint-oss/api-linter](https://github.com/sailpoint-oss/api-linter) — .github/workflows/Preview.yaml
+- [sailpoint-oss/api-specs](https://github.com/sailpoint-oss/api-specs) — .github/workflows/api-linter.yml
+- [sailpoint-oss/telescope](https://github.com/sailpoint-oss/telescope) — .github/workflows/release-go.yml
+- [sajithmankavil/wex-purchase-fx](https://github.com/sajithmankavil/wex-purchase-fx) — .github/workflows/ci.yml
+- [Samashoas/G10_SoftwareAvanzado_ProyectoFases](https://github.com/Samashoas/G10_SoftwareAvanzado_ProyectoFases) — .github/workflows/ci.yml
+- [Samashoas/SA_1S2026](https://github.com/Samashoas/SA_1S2026) — .github/workflows/ci.yml
+- [sambacha/openapi-project-template](https://github.com/sambacha/openapi-project-template) — .github/workflows/pull_request.yml
+- [sambacha/projez](https://github.com/sambacha/projez) — .github/workflows/pull_request.yml
+- [sampleworthy/azure-upload](https://github.com/sampleworthy/azure-upload) — .github/workflows/importapis.yaml, .github/workflows/validate-pr.yaml
+- [sander1095/openapi-spectral-talk](https://github.com/sander1095/openapi-spectral-talk) — .github/workflows/openapi-validation.yml, .spectral.yml
+- [sankaravadivel/gitea](https://github.com/sankaravadivel/gitea) — .github/workflows/files-changed.yml
+- [santomaharaj/backstage](https://github.com/santomaharaj/backstage) — teamdigitale-spectral.yml
+- [saucelabs/sauce-docs](https://github.com/saucelabs/sauce-docs) — .github/workflows/openapi-lint.yml
+- [sbordeyne/vlbackup](https://github.com/sbordeyne/vlbackup) — .github/workflows/lint-openapi.yaml
+- [scalar/scalar](https://github.com/scalar/scalar) — .github/workflows/pr.yml
+- [scoolee/example-service](https://github.com/scoolee/example-service) — .github/workflows/lint-api.yaml
+- [searchable-io/searchable](https://github.com/searchable-io/searchable) — .github/workflows/ci.yml
+- [secs-dev/itmo-dating](https://github.com/secs-dev/itmo-dating) — .github/workflows/gradle.yml
+- [SecureElections/SecureElections](https://github.com/SecureElections/SecureElections) — .github/workflows/openapi.yml
+- [selfpatch/ros2_medkit_clients](https://github.com/selfpatch/ros2_medkit_clients) — .github/workflows/validate-spec.yml
+- [SendLayer/sendlayer-api-docs](https://github.com/SendLayer/sendlayer-api-docs) — .github/workflows/spectral.yml
+- [SentinelOps-CI/provability-fabric](https://github.com/SentinelOps-CI/provability-fabric) — .github/workflows/reusable-ci-go-node.yml, .github/workflows/spec-ai.yaml
+- [SenWangMSFT/api-center-cicd-demo](https://github.com/SenWangMSFT/api-center-cicd-demo) — .github/workflows/register-api.yml
+- [sethdford/lag-secret-assassin-server](https://github.com/sethdford/lag-secret-assassin-server) — .github/workflows/update-openapi.yml
+- [sfpostman/LibraryDemo](https://github.com/sfpostman/LibraryDemo) — .github/workflows/lint.yml
+- [sgajbi/lotus-core](https://github.com/sgajbi/lotus-core) — .github/workflows/quality-baseline.yml
+- [ShaneWoodsy/swtechwr01](https://github.com/ShaneWoodsy/swtechwr01) — .github/workflows/spectral-lint.yml
+- [shanon84/monorepo](https://github.com/shanon84/monorepo) — libs/openapi/openapi-files/src/main/resources/openapi/spectral.yml
+- [sharathyd/accounts-service-aa-demo](https://github.com/sharathyd/accounts-service-aa-demo) — .github/workflows/api-validation.yml
+- [SharonKoch/Gitea_Demo](https://github.com/SharonKoch/Gitea_Demo) — .github/workflows/files-changed.yml
+- [shavo007/api-first-demo](https://github.com/shavo007/api-first-demo) — .github/workflows/ci.yml
+- [shawnhao2017/ApiOps](https://github.com/shawnhao2017/ApiOps) — .github/workflows/run-publisher-with-env.yaml
+- [shhintbw/apiops](https://github.com/shhintbw/apiops) — .github/workflows/run-publisher-with-env.yaml
+- [ShotaYmzk/hojokin-ai](https://github.com/ShotaYmzk/hojokin-ai) — .github/workflows/openapi-lint.yml
+- [shovel-heroes-org/shovel-heroes](https://github.com/shovel-heroes-org/shovel-heroes) — .github/workflows/ci.yml
+- [simpleman2005/apiops](https://github.com/simpleman2005/apiops) — .github/workflows/run-publisher-with-env.yaml
+- [SixPivot/SampleAPI](https://github.com/SixPivot/SampleAPI) — .github/workflows/build.yml
+- [SixPivot/SampleFunctionAPI](https://github.com/SixPivot/SampleFunctionAPI) — .github/workflows/build.yml
+- [skg-if/api](https://github.com/skg-if/api) — .github/workflows/validate_specs_and_jsons.yml
+- [slusset/intention-driven-design](https://github.com/slusset/intention-driven-design) — .github/workflows/idd-check.yml
+- [smalligarjunan/cs-tech-research](https://github.com/smalligarjunan/cs-tech-research) — .github/workflows/validate-api-spec.yml
+- [SmartBear-DevRel/webinar-security-by-design](https://github.com/SmartBear-DevRel/webinar-security-by-design) — .github/workflows/API-Provider-CI.yaml
+- [smileidentity/api-reference](https://github.com/smileidentity/api-reference) — .github/workflows/validate.yml
+- [socraticDevBlog/pastebin](https://github.com/socraticDevBlog/pastebin) — .github/workflows/lint.yml, .spectral.yml
+- [soerenschneider/sc-agent](https://github.com/soerenschneider/sc-agent) — .github/workflows/openapi.yaml
+- [solutions-plug/predictIQ](https://github.com/solutions-plug/predictIQ) — .github/workflows/openapi-validation.yml
+- [solvedac/unofficial-documentation](https://github.com/solvedac/unofficial-documentation) — .github/workflows/deploy.yaml, .github/workflows/lint.yaml
+- [sonic-codex/rootzengine](https://github.com/sonic-codex/rootzengine) — .github/workflows/rootzengine_refactor_prompt.md, 1. Audio Structure Analysis Pipeline, 2. Modern Project Architecture, 3. Audio Analysis Implementation Details, 4. Docker Configuration, 5. Configuration Management, 6. CLI Interface, 7. Integration Points, 8. Testing Strategy, 9. Documentation Requirements, 10. Azure Cloud Integration
+- [Sorcha-Platform/Sorcha](https://github.com/Sorcha-Platform/Sorcha) — .github/workflows/ai-discoverability-check.yml
+- [sound-barrier/recall](https://github.com/sound-barrier/recall) — .github/workflows/ci.yml
+- [SourceOS-Linux/sourceos-spec](https://github.com/SourceOS-Linux/sourceos-spec) — .github/workflows/validate.yml
+- [souzajc0510/apiops](https://github.com/souzajc0510/apiops) — .github/workflows/run-publisher-with-env.yaml, .github/workflows/run-publisher-with-env.yml
+- [Spectral-Flow/Spectral-Clip-Forge](https://github.com/Spectral-Flow/Spectral-Clip-Forge) — .github/workflows/ci.yml
+- [SpectralOps/deep-unpack](https://github.com/SpectralOps/deep-unpack) — .github/workflows/spectral.yaml
+- [SPSCommerce/sps-api-standards](https://github.com/SPSCommerce/sps-api-standards) — .github/workflows/release.yml, sps-api-standards.spectral.yml
+- [stabl1003/ddm-gitea](https://github.com/stabl1003/ddm-gitea) — .github/workflows/files-changed.yml
+- [Stair-Crusher-Club/scc-api](https://github.com/Stair-Crusher-Club/scc-api) — .github/workflows/ci.yaml
+- [statnive/statnive.live](https://github.com/statnive/statnive.live) — .github/workflows/ci.yml
+- [StefanMoCoAt/Meldestelle](https://github.com/StefanMoCoAt/Meldestelle) — .github/workflows/ci-main.yml
+- [Stfndk/vorespantclaude](https://github.com/Stfndk/vorespantclaude) — .github/workflows/apim-deploy.yml
+- [stoplightio/governance-template-repo](https://github.com/stoplightio/governance-template-repo) — .github/workflows/spectral.yml
+- [stoplightio/spectral](https://github.com/stoplightio/spectral) — .github/workflows/commit.yml, .github/workflows/release-nix.yml, .github/workflows/release-windows.yml, .github/workflows/release.yml
+- [stoplightio/spectral-action](https://github.com/stoplightio/spectral-action) — .my-custom.spectral.yml
+- [stoplightio/style-guides-rulebook-series](https://github.com/stoplightio/style-guides-rulebook-series) — .github/workflows/main.yml
+- [straightchlorine/honeywatch](https://github.com/straightchlorine/honeywatch) — .github/workflows/ci.yml
+- [strannikhead/tochka-backend](https://github.com/strannikhead/tochka-backend) — .github/workflows/validate-openapi.yml
+- [suinplayground/validate-openapi-schema-on-github-actions](https://github.com/suinplayground/validate-openapi-schema-on-github-actions) — .github/workflows/ci.yaml, .github/workflows/to-rdjson.js
+- [suva-ch/risk-api](https://github.com/suva-ch/risk-api) — .github/workflows/validate-api-specifications.yaml
+- [Suvie616/Suvie-Search](https://github.com/Suvie616/Suvie-Search) — .github/workflows/check-openapi-file.yml
+- [SwapnilGit-TechBase-Dev/apiops](https://github.com/SwapnilGit-TechBase-Dev/apiops) — .github/workflows/run-publisher-with-env.yaml
+- [sweeney/identity](https://github.com/sweeney/identity) — .github/workflows/ci.yml
+- [sweeney/statehouse](https://github.com/sweeney/statehouse) — .github/workflows/ci.yml
+- [sydlexius/stillwater](https://github.com/sydlexius/stillwater) — .github/workflows/ci.yml
+- [SynapticFour/sc-specs](https://github.com/SynapticFour/sc-specs) — .github/workflows/validate.yml
+- [Synergyscape-V1/skeldir-2.0](https://github.com/Synergyscape-V1/skeldir-2.0) — .github/workflows/contract-validation.yml
+- [SystonTigers/app](https://github.com/SystonTigers/app) — .github/workflows/api-contract.yml
+- [t-granlund/mysa-mail](https://github.com/t-granlund/mysa-mail) — .github/workflows/ci.yml
+- [t-huyeng/datenplattform-darmstadt-api](https://github.com/t-huyeng/datenplattform-darmstadt-api) — .github/workflows/openapi_check.yml
+- [t-huyeng/geoportal-openapis](https://github.com/t-huyeng/geoportal-openapis) — .github/workflows/openapi_check.yml
+- [t-huyeng/hochwasserzentralen-api](https://github.com/t-huyeng/hochwasserzentralen-api) — .github/workflows/deutschland_generator.yml, .github/workflows/openapi_check.yaml
+- [t3hw00t/ARW](https://github.com/t3hw00t/ARW) — .github/workflows/interfaces.yml
+- [tabletop-commons/OpenTabletop](https://github.com/tabletop-commons/OpenTabletop) — .github/workflows/validate-openapi.yml
+- [takaya884/takavel](https://github.com/takaya884/takavel) — .github/workflows/openapi-check.yml
+- [take4mats/openapispec-playground](https://github.com/take4mats/openapispec-playground) — .github/workflows/nodejs.yml
+- [tamen25/CloudOps](https://github.com/tamen25/CloudOps) — .github/workflows/app.yml
+- [TamTunnel/TacticalMesh](https://github.com/TamTunnel/TacticalMesh) — .github/workflows/ci.yml
+- [Tarigseedahmed/aquafarm-pro](https://github.com/Tarigseedahmed/aquafarm-pro) — .github/workflows/backend-ci.yml
+- [teacurran/village-storefront](https://github.com/teacurran/village-storefront) — .github/workflows/README.md
+- [teamdigitale/api-starter-kit-python](https://github.com/teamdigitale/api-starter-kit-python) — .github/workflows/lint.yml
+- [teamdigitale/dati-semantic-backend](https://github.com/teamdigitale/dati-semantic-backend) — .github/workflows/api-check.yml
+- [teamdigitale/dati-semantic-csv-apis](https://github.com/teamdigitale/dati-semantic-csv-apis) — .github/workflows/lint.yml
+- [teamdigitale/dati-semantic-schema-editor](https://github.com/teamdigitale/dati-semantic-schema-editor) — .github/workflows/lint.yml
+- [TechEventsNearMe/Tech-Events-Dataset](https://github.com/TechEventsNearMe/Tech-Events-Dataset) — .spectral.yml
+- [TechSis01/writetech-accelerator-portfolio-Queendoline](https://github.com/TechSis01/writetech-accelerator-portfolio-Queendoline) — .github/workflows/spectral.yml
+- [tellerops/helm-teller](https://github.com/tellerops/helm-teller) — .github/workflows/spectral.yaml
+- [Terminal49/API](https://github.com/Terminal49/API) — .github/workflows/claude.yml, .stoplight/.spectral.yml_original
+- [testthedocs/docs-workshop](https://github.com/testthedocs/docs-workshop) — .github/workflows/spectral.yml
+- [thanhthuong194/recruitment-management-system](https://github.com/thanhthuong194/recruitment-management-system) — .github/workflows/ci.yml
+- [ThawedBuffalo/job-tracker-shared-libs](https://github.com/ThawedBuffalo/job-tracker-shared-libs) — .github/workflows/contract-validation.yml
+- [the-events-calendar/the-events-calendar](https://github.com/the-events-calendar/the-events-calendar) — .github/workflows/tests-php.yml
+- [the-events-calendar/tribe-common](https://github.com/the-events-calendar/tribe-common) — .github/workflows/tests-php.yml
+- [the-foundation-stack/Foundation](https://github.com/the-foundation-stack/Foundation) — .github/workflows/validate.yml
+- [thefloyd77/paypal-rest-api-specifications](https://github.com/thefloyd77/paypal-rest-api-specifications) — .github/workflows/ci.yml
+- [theWatchMasters/specs](https://github.com/theWatchMasters/specs) — .github/workflows/commit-lint.yml
+- [thibmaek/template-openapi-spec](https://github.com/thibmaek/template-openapi-spec) — .github/workflows/release.yaml
+- [thiernodialloAFA/green-api-workshop-final](https://github.com/thiernodialloAFA/green-api-workshop-final) — .github/workflows/pr-green-api.yml
+- [thiernodialloAFA/summicpfautomation](https://github.com/thiernodialloAFA/summicpfautomation) — .github/workflows/ci.yml
+- [tianputao/apiops-test](https://github.com/tianputao/apiops-test) — .github/workflows/run-publisher-with-env.yaml
+- [timdeschryver/Sandbox](https://github.com/timdeschryver/Sandbox) — .github/workflows/ci.yml
+- [toms74209200/holocron](https://github.com/toms74209200/holocron) — .github/workflows/job-spec-lint.yml
+- [toms74209200/openapi-todo-example](https://github.com/toms74209200/openapi-todo-example) — .github/workflows/lint-spec.yml
+- [TomsTech/spotify-genre-sorter](https://github.com/TomsTech/spotify-genre-sorter) — .github/workflows/api-security.yml
+- [Tomvaz11/iabank](https://github.com/Tomvaz11/iabank) — .github/workflows/ci-contracts.yml, .github/workflows/frontend-foundation.yml
+- [Toss-Online-Services/TossErp](https://github.com/Toss-Online-Services/TossErp) — .github/workflows/api-validation.yml.disabled
+- [towre676-cloud/tau_crystal](https://github.com/towre676-cloud/tau_crystal) — .github/workflows/ci-heo-research-spectral.yml, .github/workflows/labs/ds.yml, .github/workflows/labs/phys_guards.yml, .github/workflows/labs/tau_phys_guards.yml, .github/workflows/labs/tau_post_emit.yml, .github/workflows/labs/tau_post_emit_push.yml
+- [tractionguest/guest-api](https://github.com/tractionguest/guest-api) — .github/workflows/pipeline.yaml, .spectral.yml
+- [trakrf/platform](https://github.com/trakrf/platform) — .github/workflows/api-spec.yml, .github/workflows/codegen-smoke.yml
+- [TrangLe1912/FIT4110_lab02_openapi](https://github.com/TrangLe1912/FIT4110_lab02_openapi) — .github/workflows/check-lab02.yml
+- [traPtitech/anke-to](https://github.com/traPtitech/anke-to) — .github/workflows/main.yml
+- [traPtitech/booQ](https://github.com/traPtitech/booQ) — .github/workflows/main.yaml
+- [traPtitech/Checkin-openapi](https://github.com/traPtitech/Checkin-openapi) — .github/workflows/main.yml
+- [traPtitech/Emoine](https://github.com/traPtitech/Emoine) — .github/workflows/server.yml
+- [traPtitech/trap-collection-server](https://github.com/traPtitech/trap-collection-server) — .github/workflows/ci.yaml
+- [traPtitech/traPortfolio](https://github.com/traPtitech/traPortfolio) — .github/workflows/main.yaml
+- [traPtitech/traQ](https://github.com/traPtitech/traQ) — .github/workflows/swagger-change.yml
+- [trebol-ecommerce/api](https://github.com/trebol-ecommerce/api) — .github/workflows/linter.yaml
+- [trento-project/wanda](https://github.com/trento-project/wanda) — .github/workflows/ci.yaml
+- [trento-project/web](https://github.com/trento-project/web) — .github/workflows/ci.yaml
+- [TrevorPLam/aios](https://github.com/TrevorPLam/aios) — .github/workflows/api-spectral.yml
+- [trifork/trireg2-api](https://github.com/trifork/trireg2-api) — .github/workflows/lint.yaml
+- [trmave/todo-ssd-project](https://github.com/trmave/todo-ssd-project) — .github/workflows/ci-check.yml
+- [trolie/spec](https://github.com/trolie/spec) — .github/workflows/owasp.yaml
+- [trqlmao/avp](https://github.com/trqlmao/avp) — .github/workflows/conformance.yml
+- [tus/tus-resumable-upload-protocol](https://github.com/tus/tus-resumable-upload-protocol) — .github/workflows/linter.yml, .spectral.yml
+- [twilio/twilio-oai](https://github.com/twilio/twilio-oai) — .github/workflows/test-and-deploy.yml
+- [TwoDCube/cs2-demo-parser](https://github.com/TwoDCube/cs2-demo-parser) — .github/workflows/ci.yml
+- [Tygertbone/vauntico-server](https://github.com/Tygertbone/vauntico-server) — .github/workflows/openapi-lint.yml
+- [TykTechnologies/tyk-cicd-dev-demo](https://github.com/TykTechnologies/tyk-cicd-dev-demo) — .github/workflows/tyk-lint.yml
+- [tyler-mairose-sp/api-spec-test](https://github.com/tyler-mairose-sp/api-spec-test) — .github/workflows/api-linter.yaml
+- [tylerlong/spectral-demo](https://github.com/tylerlong/spectral-demo) — src/.spectral.yml
+- [ubicloud/ubicloud](https://github.com/ubicloud/ubicloud) — openapi/.spectral.yml
+- [ubill-ge/sdk-generator](https://github.com/ubill-ge/sdk-generator) — .github/workflows/lint.yaml
+- [ukhsa-collaboration/standards-api](https://github.com/ukhsa-collaboration/standards-api) — .github/workflows/fast-forward-pr-merge-privileged.yml, .github/workflows/publish-rules.yml, .github/workflows/spectral-checks.yml
+- [ukma-cs-ssdm-2025/team-badhabits](https://github.com/ukma-cs-ssdm-2025/team-badhabits) — .github/workflows/backend-api-docs.yml.disabled
+- [Umesh-Pagar/api-ops](https://github.com/Umesh-Pagar/api-ops) — .github/workflows/run-publisher-with-env.yaml
+- [UmidYul/Zedly-v2](https://github.com/UmidYul/Zedly-v2) — .github/workflows/backend-contract.yml, .github/workflows/release-gate.yml
+- [unfoldingWord/dcs](https://github.com/unfoldingWord/dcs) — .github/workflows/files-changed.yml
+- [UnicornXOS/bl1nk-stack-builder](https://github.com/UnicornXOS/bl1nk-stack-builder) — .github/workflows/ci.yml
+- [unifesspa-edu-br/uniplus-api](https://github.com/unifesspa-edu-br/uniplus-api) — .github/workflows/ci.yml
+- [URFU2026-NeoMarket/neomarket-protocols](https://github.com/URFU2026-NeoMarket/neomarket-protocols) — .github/workflows/validate-openapi.yml
+- [VadayI/claude-api-contract](https://github.com/VadayI/claude-api-contract) — .github/workflows/contract-ci.yml
+- [vaibhav-jain/spectral-action](https://github.com/vaibhav-jain/spectral-action) — .github/workflows/main.yml
+- [VaillerTeeter/Anime-UI](https://github.com/VaillerTeeter/Anime-UI) — .github/workflows/lint.yml
+- [VaillerTeeter/Example-of-Github-Repo](https://github.com/VaillerTeeter/Example-of-Github-Repo) — .github/workflows/lint.yml
+- [VaillerTeeter/RK3588-Alientek-AAOS](https://github.com/VaillerTeeter/RK3588-Alientek-AAOS) — .github/workflows/lint.yml
+- [vamsi560/API-Lifecycle-Automation-Demo](https://github.com/vamsi560/API-Lifecycle-Automation-Demo) — .github/workflows/azure_api_deployment.yml
+- [vamsi560/App-Orchestration](https://github.com/vamsi560/App-Orchestration) — .github/workflows/main.yml
+- [vanjikumaran/APILintingDemo](https://github.com/vanjikumaran/APILintingDemo) — .github/workflows/LintOnPullRequest.yml
+- [vedprakash-m/kirana](https://github.com/vedprakash-m/kirana) — .github/workflows/deploy.yml
+- [vellankikoti/kubilitics](https://github.com/vellankikoti/kubilitics) — .github/workflows/contract-test.yml
+- [vellankikoti/kubiltics](https://github.com/vellankikoti/kubiltics) — .github/workflows/contract-test.yml
+- [VentoPanel/ventopanel](https://github.com/VentoPanel/ventopanel) — .github/workflows/ci.yml
+- [verlyn13/ds-go](https://github.com/verlyn13/ds-go) — .github/workflows/ci.yml
+- [vex-protocol/vex-protocol](https://github.com/vex-protocol/vex-protocol) — .github/workflows/build.yml
+- [vibexp/vibexp](https://github.com/vibexp/vibexp) — .github/workflows/ci-backend.yml
+- [victorbecerragit/project-payment-gateway](https://github.com/victorbecerragit/project-payment-gateway) — .github/workflows/ci.yml
+- [VictorHueni/template-app](https://github.com/VictorHueni/template-app) — .github/workflows/api-governance.yml
+- [victorrentea/petclinic](https://github.com/victorrentea/petclinic) — .github/workflows/ci.yml
+- [Ville1981/LOVENTIA.APP](https://github.com/Ville1981/LOVENTIA.APP) — .github/workflows/openapi-ci.yml
+- [VilnaCRM-Org/core-service](https://github.com/VilnaCRM-Org/core-service) — .github/workflows/openapi-validator.yml
+- [VilnaCRM-Org/php-service-template](https://github.com/VilnaCRM-Org/php-service-template) — .github/workflows/openapi-validate.yml
+- [VilnaCRM-Org/user-service](https://github.com/VilnaCRM-Org/user-service) — .github/workflows/openapi-validate.yml
+- [vinijmoura/yml-generate-documentation](https://github.com/vinijmoura/yml-generate-documentation) — .github/workflows/pr-check.yml
+- [vinod-soni-microsoft/apiops](https://github.com/vinod-soni-microsoft/apiops) — .github/workflows/run-publisher-with-env.yaml
+- [vishalrastogi13/client-library-gen-workflow](https://github.com/vishalrastogi13/client-library-gen-workflow) — .github/workflows/validate.yml
+- [vlad-vinskevitch/app-afesox](https://github.com/vlad-vinskevitch/app-afesox) — .github/workflows/pull-request-validation.yml
+- [VNG-Realisatie/autorisaties-api](https://github.com/VNG-Realisatie/autorisaties-api) — .github/workflows/ci.yml
+- [VNG-Realisatie/besluiten-api](https://github.com/VNG-Realisatie/besluiten-api) — .github/workflows/ci.yml
+- [VNG-Realisatie/catalogi-api](https://github.com/VNG-Realisatie/catalogi-api) — .github/workflows/ci.yml
+- [VNG-Realisatie/documenten-api](https://github.com/VNG-Realisatie/documenten-api) — .github/workflows/ci.yml
+- [VNG-Realisatie/notificaties-api](https://github.com/VNG-Realisatie/notificaties-api) — .github/workflows/ci.yml
+- [VNG-Realisatie/Regels-bij-activiteiten](https://github.com/VNG-Realisatie/Regels-bij-activiteiten) — .spectral.yml
+- [VNG-Realisatie/VNG-API-Lab](https://github.com/VNG-Realisatie/VNG-API-Lab) — .github/workflows/ci.yml
+- [VNG-Realisatie/zaken-api](https://github.com/VNG-Realisatie/zaken-api) — .github/workflows/ci.yml
+- [vtex/openapi-schemas](https://github.com/vtex/openapi-schemas) — .github/workflows/linter.yml, .spectral.yml
+- [waelkdouh/apiopslab](https://github.com/waelkdouh/apiopslab) — .github/workflows/run-publisher-with-env.yaml
+- [WannaBeDream/openapi-boilerplate](https://github.com/WannaBeDream/openapi-boilerplate) — .github/workflows/linter.yaml
+- [watchings/gitea](https://github.com/watchings/gitea) — .github/workflows/files-changed.yml
+- [web-masters-ke/wasaa-ci](https://github.com/web-masters-ke/wasaa-ci) — .github/workflows/quality-api.yml
+- [WebWakaDOS/webwaka-platform-docs](https://github.com/WebWakaDOS/webwaka-platform-docs) — .github/workflows/generate-openapi.yml
+- [wgutmann/win-podiums-com](https://github.com/wgutmann/win-podiums-com) — .github/workflows/ci.yml, .github/workflows/doc-check.yml
+- [whispir/openapi](https://github.com/whispir/openapi) — .github/workflows/api-style.yml
+- [whitej031788/demo-java-security](https://github.com/whitej031788/demo-java-security) — .github/workflows/build.yml
+- [Whowong/APIOpsSandbox](https://github.com/Whowong/APIOpsSandbox) — .github/workflows/run-publisher-with-env.yaml
+- [win2cot/tasks-webapi](https://github.com/win2cot/tasks-webapi) — .github/workflows/openapi-lint.yml
+- [workbuoy/workbuoy-suite](https://github.com/workbuoy/workbuoy-suite) — .github/workflows/openapi.yml
+- [wot-oss/tmc](https://github.com/wot-oss/tmc) — .github/workflows/go.yml
+- [wuan/klimacontrol](https://github.com/wuan/klimacontrol) — .github/workflows/openapi.yml
+- [wyr-zal/comfy-api-edition](https://github.com/wyr-zal/comfy-api-edition) — .github/workflows/openapi-lint.yml
+- [xilefmusics/worshipviewer](https://github.com/xilefmusics/worshipviewer) — .github/workflows/backend-ci.yml
+- [XinnorLab/xiNAS](https://github.com/XinnorLab/xiNAS) — .github/workflows/ci.yml
+- [xlabtg/tonbankcard-protocol](https://github.com/xlabtg/tonbankcard-protocol) — .github/workflows/openapi-lint.yml
+- [XYHDX/DTS](https://github.com/XYHDX/DTS) — .github/workflows/openapi-lint.yml
+- [yegamble/goimg-datalayer](https://github.com/yegamble/goimg-datalayer) — .github/workflows/ci.yml
+- [yhsomani/startup](https://github.com/yhsomani/startup) — .github/workflows/api-validation-fixed.yml, .github/workflows/api-validation.yml
+- [ymkamat/spectralcgcicdproj1](https://github.com/ymkamat/spectralcgcicdproj1) — .github/workflows/Spectral.yml
+- [yogendratrivedi21/apim](https://github.com/yogendratrivedi21/apim) — .github/workflows/run-publisher-with-env.yaml
+- [yoshioterada/Spec-Driven-Dev](https://github.com/yoshioterada/Spec-Driven-Dev) — .github/workflows/spec-governance.yml
+- [youmorry/expense-tracker](https://github.com/youmorry/expense-tracker) — .github/workflows/backend-ci.yml
+- [ysano/fleet-demo-01](https://github.com/ysano/fleet-demo-01) — .github/workflows/contract-lint.yml
+- [ysano/fleet-demo-09](https://github.com/ysano/fleet-demo-09) — .github/workflows/contract-lint.yml
+- [yspotts/api-style-guide](https://github.com/yspotts/api-style-guide) — spectral.yml
+- [yuankeyang/my-atrust](https://github.com/yuankeyang/my-atrust) — .github/workflows/pr-check.yml
+- [YuantaIT-Siripong/Knowledge2](https://github.com/YuantaIT-Siripong/Knowledge2) — .github/workflows/spectral-lint.yml
+- [yuki-js/quarkus-crud](https://github.com/yuki-js/quarkus-crud) — .github/workflows/ci.yml, .github/workflows/copilot-setup-steps.yml
+- [yuki-js/vagina-server](https://github.com/yuki-js/vagina-server) — .github/workflows/ci.yml, .github/workflows/copilot-setup-steps.yml
+- [yurieastwood/em2devs-apps-todo](https://github.com/yurieastwood/em2devs-apps-todo) — .github/workflows/ci.yml
+- [zahidaramai/MyInvoice-SDK-Middleware](https://github.com/zahidaramai/MyInvoice-SDK-Middleware) — .github/workflows/openapi-lint.yml
+- [zain-jandali/verizon-thingspace-demo](https://github.com/zain-jandali/verizon-thingspace-demo) — .github/workflows/api-tests.yml
+- [ZBE-FRBE/apiops](https://github.com/ZBE-FRBE/apiops) — .github/workflows/run-publisher-with-env.yaml
+- [ZebraDevs/SWS-API_Linting_Ruleset](https://github.com/ZebraDevs/SWS-API_Linting_Ruleset) — .github/workflows/spectral-lint.yml
+- [zeddo123/mlsolid](https://github.com/zeddo123/mlsolid) — .github/workflows/openapi-lint.yaml
+- [zercle/go-angular-spa-template](https://github.com/zercle/go-angular-spa-template) — .github/workflows/ci.yml
+- [zerobias-org/util](https://github.com/zerobias-org/util) — packages/spectral-config/rules/.jsonschema.spectral.yml
+- [zpratt/lousy-api-eval](https://github.com/zpratt/lousy-api-eval) — .github/workflows/api-lint.yml
+- [zs-dima/auth-service-rs](https://github.com/zs-dima/auth-service-rs) — .github/workflows/api-contract.yml
+- [zuplo/rate-my-openapi](https://github.com/zuplo/rate-my-openapi) — .github/workflows/release-service.yaml

@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches-ignore:
+      - deployment
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: checkout
+        uses: actions/checkout@v4
+
+      - name: Use .node-version Node.js version
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: ".node-version"
+
+      - name: am I pretty?
+        shell: bash
+        run: |
+          set -x
+          npm ci
+          npm run pretty:check
+
+      - name: integration tests
+        shell: bash
+        run: |
+          npm run docsTest
+
+      - name: run spectral
+        uses: stoplightio/spectral-action@latest
+        with:
+          file_glob: "./lob-api-public.yml"
+          repo_token: ${{ github.token }}
+          event_name: ${{ github.event_name }}
+
+      - name: run contract tests
+        uses: ./actions/contract_tests
+        continue-on-error: true
+        env:
+          LOB_API_TEST_TOKEN: ${{ secrets.LOB_API_TEST_TOKEN }}
+          LOB_API_LIVE_TOKEN: ${{ secrets.LOB_API_LIVE_TOKEN }}
+
+      - name: invoke build
+        if: ${{ github.ref == 'refs/heads/main' }}
+        uses: benc-uk/workflow-dispatch@v1
+        with:
+          workflow: CD
+          token: ${{ secrets.WORKFLOW_TOKEN }}

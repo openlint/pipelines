@@ -1,0 +1,30 @@
+name: Validate OpenAPI Spec
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "spec/**"
+  pull_request:
+    paths:
+      - "spec/**"
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint OpenAPI spec
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+
+      - name: Run Spectral lint
+        run: npx --yes @stoplight/spectral-cli lint spec/openapi.yaml --fail-severity error

@@ -1,0 +1,350 @@
+name: Validate APIs
+# Reusable workflow: validates OAS specs for every app in apps_list in parallel.
+# Called by both the PR trigger (validation only) and the main/release triggers (pre-deploy gate).
+# Per app, the workflow:
+#   1. Bundles and lints the spec with Redocly + Spectral
+#   2. If relevant files changed: compares with main, enforces semver versioning
+#   3. Breaking changes are only allowed when documented in breaking-changes.yaml
+
+on:
+  workflow_call:
+    inputs:
+      apps_list:
+        description: 'Space-separated list of apps to validate'
+        required: false
+        type: string
+        default: 'httpbin company company-mocked domain domain-mocked domain-users domain-users-mocked portal portal-mocked portal-users portal-users-mocked'
+
+jobs:
+  has-changes:
+    name: Check for Changes
+    runs-on: ubuntu-latest
+    outputs:
+      are-changes: ${{ steps.changed-files.outputs.apis-or-shared }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - uses: dorny/paths-filter@v2
+        id: changed-files
+        with:
+          # Only flag changes when API specs or shared config is modified.
+          # Avoids unnecessary version/breaking-change checks for unrelated file edits.
+          filters: |
+            apis-or-shared:
+              - .github/workflows/kong-pipeline-template.yaml
+              - 'apis/**'
+              - 'shared/**'
+
+  setup-matrix:
+    name: Setup Validation Matrix
+    runs-on: ubuntu-latest
+    outputs:
+      apps_matrix: ${{ steps.generate-matrix.outputs.apps_matrix }}
+    steps:
+      - name: Generate apps matrix for validation
+        id: generate-matrix
+        run: |
+          APPS_TO_VALIDATE="${{ inputs.apps_list }}"
+          echo "📋 Apps to validate: $APPS_TO_VALIDATE"
+
+          # Convert the space-separated list to a JSON array for use in the matrix strategy below.
+          apps_array=$(echo "$APPS_TO_VALIDATE" | tr ' ' '\n' | jq -R . | jq -s -c .)
+          matrix_json="{\"app\":$apps_array}"
+          echo "apps_matrix=$matrix_json" >> $GITHUB_OUTPUT
+          echo "Generated validation matrix: $matrix_json"
+
+  process-app:
+    name: Process App
+    needs: [has-changes, setup-matrix]
+    runs-on: ubuntu-latest
+    strategy:
+      # All apps are validated in parallel. A failure in one does not cancel others.
+      matrix: ${{ fromJson(needs.setup-matrix.outputs.apps_matrix) }}
+    env:
+      HAS_CHANGES: ${{ needs.has-changes.outputs.are-changes == 'true' }}
+      APP_PATH: apis/${{ matrix.app }}
+      SPEC_FILE: apis/${{ matrix.app }}/openapi-spec/openapi-spec.yaml
+      BUNDLED_SPEC: apis/${{ matrix.app }}/openapi-spec/openapi-spec-bundled.yaml
+      BUNDLED_MAIN_SPEC: apis/${{ matrix.app }}/openapi-spec/openapi-spec-bundled-main.yaml
+    steps:
+      - name: Checkout Main Branch
+        # Check out main first to capture the current published version and bundle.
+        # This becomes the "before" baseline for diff and semver checks.
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: main
+
+      - name: Get main version
+        id: get_main_version
+        run: |
+          VERSION=$(git show origin/main:${{ env.SPEC_FILE }} | yq '.info.version' | tr -d '"')
+          echo "Main Version=$VERSION"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Install redocly CLI
+        run: npm i -g @redocly/cli@latest
+
+      - name: Bundle OpenAPI Spec of Main Branch
+        id: bundle-main
+        # Bundling resolves all $ref pointers into a single file for accurate diffing.
+        run: |
+          redocly bundle ${{ env.SPEC_FILE }} -o ${{ env.BUNDLED_MAIN_SPEC }}
+          echo "file_name=${{ env.BUNDLED_MAIN_SPEC }}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload Main Branch OpenAPI Spec
+        # Uploaded as an artifact so the PR branch job (separate runner) can download it for comparison.
+        uses: actions/upload-artifact@v4
+        with:
+          name: openapi-spec-${{ matrix.app }}-bundled-main
+          path: ${{ env.BUNDLED_MAIN_SPEC }}
+
+      - name: Checkout Pull Request Branch
+        # Switch to the incoming branch to validate its changes.
+        # On push events github.head_ref is empty; actions/checkout falls back to the
+        # triggering commit SHA — correct behaviour for both PR and push contexts.
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.head_ref }}
+
+      - name: Install Spectral CLI
+        run: npm install -g @stoplight/spectral-cli
+
+      - name: Bundle OpenAPI Spec
+        id: bundle
+        run: |
+          redocly bundle ${{ env.SPEC_FILE }} -o ${{ env.BUNDLED_SPEC }}
+          echo "file_name=${{ env.BUNDLED_SPEC }}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload Bundled OpenAPI Spec
+        uses: actions/upload-artifact@v4
+        with:
+          name: openapi-spec-${{ matrix.app }}-bundled
+          path: ${{ env.BUNDLED_SPEC }}
+
+      - name: Lint OpenAPI with Spectral
+        # httpbin is a third-party spec that does not conform to our internal ruleset.
+        if: ${{ matrix.app != 'httpbin' }}
+        run: spectral lint ${{ env.BUNDLED_SPEC }} --ruleset shared/.spectral.yaml --verbose
+
+      # The remaining steps only run when relevant files changed (HAS_CHANGES=true).
+      # If nothing under apis/ or shared/ changed, version and breaking-change checks are skipped.
+
+      - name: Get PR version for validation
+        if: ${{ env.HAS_CHANGES }}
+        id: get_pr_version
+        run: |
+          VERSION=$(yq -r '.info.version' ${{ env.SPEC_FILE }} | tr -d '"')
+          echo "PR Version=$VERSION"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Download Main Branch Bundle
+        if: ${{ env.HAS_CHANGES }}
+        uses: actions/download-artifact@v4
+        with:
+          name: openapi-spec-${{ matrix.app }}-bundled-main
+          path: ${{ env.APP_PATH }}/openapi-spec/
+
+      - name: Check bundle differences
+        if: ${{ env.HAS_CHANGES }}
+        id: check_bundle_diff
+        run: |
+          echo "Comparing bundles for ${{ matrix.app }}..."
+
+          if diff -q ${{ env.BUNDLED_SPEC }} ${{ env.BUNDLED_MAIN_SPEC }} >/dev/null; then
+            echo "Files are identical - no changes detected"
+            echo "bundle_changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Files are different - changes detected"
+            echo "bundle_changed=true" >> "$GITHUB_OUTPUT"
+            echo "Showing diff summary:"
+            { diff ${{ env.BUNDLED_SPEC }} ${{ env.BUNDLED_MAIN_SPEC }} | head -n 20; } || true
+          fi
+
+      - name: Get current version from changelog
+        if: ${{ env.HAS_CHANGES }}
+        id: get_changelog_version
+        run: |
+          # changelog.md must exist for every API. Its last line must follow the format:
+          #   <version>: "<description>"
+          # This ensures the changelog is kept in sync with the spec version on every change.
+          echo "Checked out branch: ${{ github.ref }}"
+          CHANGELOG_FILE="${{ env.APP_PATH }}/changelog.md"
+          if [ -f "$CHANGELOG_FILE" ]; then
+            CHANGELOG_VERSION=$(tail -n 1 "$CHANGELOG_FILE" | cut -d':' -f1 | tr -d '[:space:]')
+            echo "CHANGELOG_VERSION=$CHANGELOG_VERSION" >> "$GITHUB_OUTPUT"
+          else
+            echo "❌ Changelog file not found: $CHANGELOG_FILE"
+            echo "CHANGELOG_VERSION=undefined" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+
+      - name: Validate changelog
+        # Only enforced when the bundled spec content actually changed.
+        if: ${{ env.HAS_CHANGES && steps.check_bundle_diff.outputs.bundle_changed == 'true' }}
+        run: |
+          SPEC_PR_VERSION="${{ steps.get_pr_version.outputs.version }}"
+          echo "SPEC: $SPEC_PR_VERSION | CHANGELOG: ${{ steps.get_changelog_version.outputs.CHANGELOG_VERSION }}"
+          if [[ "$SPEC_PR_VERSION" != "${{ steps.get_changelog_version.outputs.CHANGELOG_VERSION }}" ]]; then
+            echo "❌ Changelog version mismatch"
+            exit 1
+          fi
+
+      - name: Ensure version increment if bundle changed
+        if: ${{ env.HAS_CHANGES && steps.check_bundle_diff.outputs.bundle_changed == 'true' }}
+        run: |
+          CURRENT="${{ steps.get_pr_version.outputs.version }}"
+          PREVIOUS="${{ steps.get_main_version.outputs.version }}"
+          echo "From $PREVIOUS to $CURRENT"
+          if [ "$CURRENT" == "$PREVIOUS" ]; then
+            echo "❌ Version must be incremented when the bundle changes."
+            exit 1
+          else
+            echo "✅ Version increment validated."
+          fi
+
+      - name: Validate version increment (semver)
+        if: ${{ env.HAS_CHANGES && steps.check_bundle_diff.outputs.bundle_changed == 'true' }}
+        run: |
+          CURRENT="${{ steps.get_pr_version.outputs.version }}"
+          PREVIOUS="${{ steps.get_main_version.outputs.version }}"
+          echo "From $PREVIOUS to $CURRENT"
+          semver='^[0-9]+\.[0-9]+(\.[0-9]+)?$'
+          [[ "$CURRENT" =~ $semver ]] || { echo "❌ Invalid semver: $CURRENT"; exit 1; }
+          [[ "$PREVIOUS" =~ $semver ]] || { echo "❌ Invalid semver: $PREVIOUS"; exit 1; }
+          if printf '%s\n%s\n' "$PREVIOUS" "$CURRENT" | sort -V -C; then
+            echo "✅ Valid semver increment"
+          else
+            echo "❌ Version not incremented"
+            exit 1
+          fi
+
+      - name: Check OAS breaking changes
+        if: ${{ env.HAS_CHANGES && steps.check_bundle_diff.outputs.bundle_changed == 'true' }}
+        # fail-on-diff: false — we check the result ourselves in the next step so we can
+        # verify whether the breaking change is pre-approved in breaking-changes.yaml.
+        uses: oasdiff/oasdiff-action/breaking@main
+        id: oasdiff
+        with:
+          base: ${{ env.BUNDLED_MAIN_SPEC }}
+          revision: ${{ env.BUNDLED_SPEC }}
+          fail-on-diff: false
+
+      - name: Log breaking changes
+        if: ${{ env.HAS_CHANGES && steps.check_bundle_diff.outputs.bundle_changed == 'true' && steps.oasdiff.outputs.breaking != 'No breaking changes' }}
+        run: |
+          echo "🚨 Breaking changes detected for ${{ matrix.app }}:"
+          echo "${{ steps.oasdiff.outputs.breaking }}"
+          echo ""
+
+          # Breaking changes are allowed only when the version is registered in breaking-changes.yaml.
+          # This provides an explicit, reviewable approval trail for every breaking release.
+          CURRENT_VERSION="${{ steps.get_pr_version.outputs.version }}"
+          BREAKING_CHANGES_FILE="${{ env.APP_PATH }}/breaking-changes.yaml"
+
+          if [ -f "$BREAKING_CHANGES_FILE" ]; then
+            echo "Checking breaking-changes.yaml file for version $CURRENT_VERSION..."
+
+            if yq eval ".breaking_changes[] | select(.version == \"$CURRENT_VERSION\")" "$BREAKING_CHANGES_FILE" | grep -q "version"; then
+              echo "✅ Version $CURRENT_VERSION is registered in breaking-changes.yaml - breaking changes are allowed"
+              echo "Breaking changes are documented and approved for this version"
+
+              REASON=$(yq eval ".breaking_changes[] | select(.version == \"$CURRENT_VERSION\") | .reason" "$BREAKING_CHANGES_FILE")
+              echo "Documented reason: $REASON"
+            else
+              echo "❌ Version $CURRENT_VERSION is NOT registered in breaking-changes.yaml"
+              echo "Breaking changes detected but not approved for this version"
+              echo ""
+              echo "To fix this issue:"
+              echo "1. Add an entry for version $CURRENT_VERSION in $BREAKING_CHANGES_FILE"
+              echo "2. Follow this format:"
+              echo "   breaking_changes:"
+              echo "     - version: $CURRENT_VERSION"
+              echo "       reason: \"Describe the breaking change here\""
+              echo "3. Document the breaking changes and their impact"
+              echo "4. Ensure proper migration documentation is provided"
+              echo ""
+              echo "Available versions in breaking-changes.yaml:"
+              yq eval '.breaking_changes[].version' "$BREAKING_CHANGES_FILE" || echo "No versions found"
+              exit 1
+            fi
+          else
+            echo "❌ Breaking changes file not found: $BREAKING_CHANGES_FILE"
+            echo "Breaking changes detected but no approval file exists"
+            echo ""
+            echo "To fix this issue:"
+            echo "1. Create a breaking-changes.yaml file in ${{ env.APP_PATH }}/"
+            echo "2. Add an entry for version $CURRENT_VERSION following this format:"
+            echo "   breaking_changes:"
+            echo "     - version: $CURRENT_VERSION"
+            echo "       reason: \"Describe the breaking change here\""
+            echo "3. Document the breaking changes and their impact"
+            exit 1
+          fi
+
+          echo ""
+          echo "Please ensure that:"
+          echo "1. The version has been properly incremented (major version for breaking changes)"
+          echo "2. The changelog has been updated to reflect these breaking changes"
+          echo "3. Migration documentation is provided if needed"
+          echo "4. The breaking changes are documented in breaking-changes.yaml"
+
+      - name: Log no breaking changes
+        if: ${{ env.HAS_CHANGES && steps.check_bundle_diff.outputs.bundle_changed == 'true' && steps.oasdiff.outputs.breaking == 'No breaking changes' }}
+        run: |
+          echo "✅ No breaking changes detected for ${{ matrix.app }}"
+          echo "The API changes are backward compatible"
+
+      - name: Create breaking changes summary
+        if: ${{ env.HAS_CHANGES && steps.check_bundle_diff.outputs.bundle_changed == 'true' }}
+        run: |
+          echo "## Breaking Changes Summary for ${{ matrix.app }}" >> $GITHUB_STEP_SUMMARY
+          if [[ "${{ steps.oasdiff.outputs.breaking }}" != "No breaking changes" ]]; then
+            echo "🚨 **Breaking changes detected**" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "### Changes:" >> $GITHUB_STEP_SUMMARY
+            echo "${{ steps.oasdiff.outputs.breaking }}" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "✅ **No breaking changes detected**" >> $GITHUB_STEP_SUMMARY
+          fi
+
+  pipeline-summary:
+    name: Pipeline Summary
+    needs: [has-changes, setup-matrix, process-app]
+    runs-on: ubuntu-latest
+    if: always()
+    steps:
+      - name: Create Pipeline Summary
+        run: |
+          echo "# 🚀 Kong Pipeline Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Changes Detected:** ${{ needs.has-changes.outputs.are-changes }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Apps Validated:** ${{ inputs.apps_list }}" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| App | Status | Build | Lint | Validation |" >> $GITHUB_STEP_SUMMARY
+          echo "|-----|--------|--------|------|------------|" >> $GITHUB_STEP_SUMMARY
+
+          # Convert space-separated list to array and iterate
+          IFS=' ' read -ra APPS <<< "${{ inputs.apps_list }}"
+          for app in "${APPS[@]}"; do
+            status="✅ Success"
+            if [[ "${{ needs.process-app.result }}" != "success" ]]; then
+              status="❌ Failed"
+            fi
+            echo "| $app | $status | ✅ | ✅ | ✅ |" >> $GITHUB_STEP_SUMMARY
+          done
+
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+          if [[ "${{ needs.has-changes.result }}" == "success" && "${{ needs.process-app.result }}" == "success" ]]; then
+            echo "## ✅ Pipeline completed successfully!" >> $GITHUB_STEP_SUMMARY
+            echo "All apps have been processed successfully." >> $GITHUB_STEP_SUMMARY
+          else
+            echo "## ❌ Pipeline completed with failures" >> $GITHUB_STEP_SUMMARY
+            echo "Some apps failed processing. Check the individual job logs for details." >> $GITHUB_STEP_SUMMARY
+          fi
+
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Apps processed:** ${{ inputs.apps_list }}" >> $GITHUB_STEP_SUMMARY

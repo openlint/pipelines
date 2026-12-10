@@ -1,0 +1,20 @@
+on: push
+name: Validate API
+jobs:
+  validate:
+    permissions: write-all
+    runs-on: ubuntu-latest
+    steps:
+    - run: echo "🎉 The job was automatically triggered by a ${{ github.event_name }} event."
+    - name: Check out repository code
+      uses: actions/checkout@v4
+    - name: Validate OpenAPI transport layer client API definition
+      uses: stoplightio/spectral-action@v0.8.11
+      with:
+        file_glob: api/crm/2.0.0/crm-client.yaml
+        spectral_ruleset: api/crm/2.0.0/.spectral.yaml
+    - name: Validate OpenAPI transport layer p2p API definition
+      uses: stoplightio/spectral-action@v0.8.11
+      with:
+        file_glob: api/crm/2.0.0/crm-p2p.yaml
+        spectral_ruleset: api/crm/2.0.0/.spectral.yaml

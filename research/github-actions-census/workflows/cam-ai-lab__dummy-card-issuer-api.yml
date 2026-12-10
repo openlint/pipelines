@@ -1,0 +1,37 @@
+name: API Quality Gates
+
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop]
+
+jobs:
+  spectral-lint:
+    name: Spectral API Linting
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install Spectral CLI
+        run: npm install -g @stoplight/spectral-cli
+
+      - name: Debug - Check files
+        run: |
+          echo "=== Files in workspace ==="
+          ls -la
+          echo "=== Spectral ruleset preview ==="
+          head -20 .spectral.yml
+          echo "=== OpenAPI file preview ==="
+          head -30 openapi.yaml
+
+      - name: Run Spectral Linting
+        run: spectral lint openapi.yaml --ruleset .spectral.yml --fail-severity error

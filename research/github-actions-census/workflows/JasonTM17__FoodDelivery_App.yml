@@ -1,0 +1,47 @@
+### .github/workflows/openapi-validate.yml
+name: OpenAPI Validate
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'docs/openapi.yaml'
+      - 'docs/openapi/.spectral.yaml'
+      - 'web/packages/api-client/**'
+      - 'web/pnpm-lock.yaml'
+      - 'web/pnpm-workspace.yaml'
+      - '.github/workflows/openapi-validate.yml'
+  pull_request:
+    branches: [master]
+    paths:
+      - 'docs/openapi.yaml'
+      - 'docs/openapi/.spectral.yaml'
+      - 'web/packages/api-client/**'
+      - 'web/pnpm-lock.yaml'
+      - 'web/pnpm-workspace.yaml'
+      - '.github/workflows/openapi-validate.yml'
+
+jobs:
+  validate-openapi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '22'
+
+      - uses: pnpm/action-setup@0ebf47130e4866e96fce0953f49152a61190b271 # v6
+        with:
+          version: '11.11.0'
+
+      - name: Lint OpenAPI contract
+        run: pnpm dlx @stoplight/spectral-cli@6.15.0 lint docs/openapi.yaml --ruleset docs/openapi/.spectral.yaml --fail-severity error
+
+      - name: Install web workspace dependencies
+        working-directory: web
+        run: pnpm install --frozen-lockfile
+
+      - name: Type check shared API client
+        working-directory: web
+        run: pnpm --filter @foodflow/api-client typecheck

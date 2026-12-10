@@ -1,0 +1,62 @@
+name: Open API Validation
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+    paths:
+      - 'openapi/**/*.yaml'
+
+  workflow_dispatch:
+
+jobs:
+  swagger-validate:
+    name: Swagger
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Setup Node.js environment
+        uses: actions/setup-node@v3.4.1
+        with:
+          node-version: 16
+          cache: yarn
+
+      - name: Install dependencies
+        run: yarn install
+      
+      - name: Build
+        run: yarn run openapi:build
+
+      - name: Validate
+        run: yarn run openapi:validate
+
+  stoplight-spectral:
+    name: Spectral
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Setup Node.js environment
+        uses: actions/setup-node@v3.4.1
+        with:
+          node-version: 16
+          cache: yarn
+
+      - name: Install dependencies
+        run: yarn install
+      
+      - name: Build
+        run: yarn run openapi:build
+
+      - name: Create rules file
+        run: |
+          echo 'extends: "spectral:oas"' >> .spectral.yaml
+
+      - name: Validate
+        uses: stoplightio/spectral-action@v0.8.8
+        with:
+          file_glob: 'openapi-dist.yaml'

@@ -1,0 +1,261 @@
+# CI workflow — runs on every PR and push to main.
+#
+# Mirrors dev-test.sh / dev-test.ps1: build, unit test, compile policies,
+# merge into APIOps artifacts, lint OpenAPI, diff for breaking changes.
+# Smoke tests are NOT included — they run post-deployment (see ephemeral-apim.yml).
+
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+  id-token: write  # required for OIDC login to Azure (deploy-dev job)
+
+jobs:
+  build-test:
+    name: Build, Test & Compile
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # needed for openapi-diff baseline
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Set up Node.js (for Spectral)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Download Policy Toolkit packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v1.0.0 \
+            --repo Azure/azure-api-management-policy-toolkit \
+            --pattern "*.nupkg" \
+            --dir packages/
+          ls -la packages/*.nupkg
+
+      - name: Restore
+        run: |
+          dotnet restore APIMPolicies.sln
+          dotnet tool restore
+
+      - name: Build
+        run: dotnet build APIMPolicies.sln -c Release --no-restore --nologo
+
+      - name: Unit tests
+        run: |
+          dotnet test APIMPolicies.sln -c Release --no-build --nologo \
+            --filter "FullyQualifiedName!~SmokeTests" \
+            --logger "trx;LogFileName=test-results.trx"
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: "**/TestResults/*.trx"
+
+      - name: Compile policies to XML
+        run: |
+          mkdir -p dist/policies
+          dotnet azure-apim-policy-compiler \
+            --s ./src/Contoso.Apis.Policies/Documents \
+            --o ./dist/policies \
+            --format true
+
+      - name: Merge policies into build output
+        shell: pwsh
+        run: >-
+          ./scripts/merge-policies-to-apiops.ps1
+          -ArtifactsPath ./apim-artifacts
+          -DistPath ./dist/policies
+          -OutputPath ./dist/apim-artifacts
+
+      - name: Upload APIOps artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: apim-artifacts
+          path: dist/apim-artifacts/
+
+      - name: Spectral lint OpenAPI
+        run: |
+          npx --yes @stoplight/spectral-cli lint --ruleset .spectral.yml \
+            "openapi/**/*.{yaml,yml,json}"
+
+      - name: OpenAPI breaking-change diff
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        run: bash scripts/openapi-diff.sh origin/${{ github.base_ref }}
+
+  # ===========================================================================
+  # Deploy to dev — runs after build-test, only on pushes to main.
+  # Uses APIOps publisher to push the merged artifact tree to the dev APIM.
+  # ===========================================================================
+  deploy-dev:
+    name: Deploy to Dev (APIOps)
+    needs: build-test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment: dev
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download APIOps artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: apim-artifacts
+          path: apim-artifacts/
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      # =====================================================================
+      # IaC deploy (Bicep) — runs BEFORE APIOps so the APIM instance, VNet,
+      # private endpoint, and DNS zone exist (or are reconciled) before any
+      # API/policy content is published.
+      #
+      # publicNetworkAccess self-healing:
+      #   The APIM RP only accepts `Disabled` AFTER a private endpoint
+      #   exists, so we can't hardcode `Disabled` in Bicep (first deploy
+      #   would fail) nor `Enabled` (every re-run would re-open the public
+      #   endpoint). Instead we read the live value here and pass it back
+      #   into the template, defaulting to `Enabled` when the service
+      #   doesn't exist yet.
+      # Docs: https://learn.microsoft.com/azure/api-management/private-endpoint#optionally-disable-public-network-access
+      # =====================================================================
+      - name: Detect current publicNetworkAccess
+        id: pna
+        run: |
+          value=$(az apim show \
+            --name apim-poc-8fdc26ac \
+            --resource-group rg-apim-poc \
+            --query publicNetworkAccess \
+            -o tsv 2>/dev/null || echo "Enabled")
+          if [ -z "$value" ]; then value="Enabled"; fi
+          echo "value=$value" >> "$GITHUB_OUTPUT"
+          echo "Current publicNetworkAccess: $value"
+
+      - name: Deploy infra (Bicep)
+        id: infra
+        uses: azure/arm-deploy@v2
+        with:
+          scope: resourcegroup
+          subscriptionId: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          resourceGroupName: rg-apim-poc
+          template: infra/main.bicep
+          parameters: >-
+            apimName=apim-poc-8fdc26ac
+            publisherEmail=${{ secrets.APIM_PUBLISHER_EMAIL }}
+            publisherName=Contoso
+            sku=StandardV2
+            capacity=1
+            deployVirtualNetwork=true
+            publicNetworkAccess=${{ steps.pna.outputs.value }}
+            enableObservability=true
+            enableDelegation=false
+          failOnStdErr: false
+
+      # Per the APIM private-endpoint docs, `publicNetworkAccess` can only
+      # be set to `Disabled` AFTER a private endpoint is in place — which the
+      # Bicep deploy above ensures. Run unconditionally; it's a no-op when
+      # already `Disabled`. The detect step above then preserves this value
+      # on every subsequent Bicep run, so no flap.
+      #
+      # NB: We use a direct REST PATCH instead of `az apim update`. The CLI
+      # pins an older api-version that the APIM RP rejects for v2 SKUs with:
+      #   (OperationSupportedInSkuForApiVersions) Operation on StandardV2 SKU
+      #   is only supported in the api-versions 2023-03-01-preview, ..., 2024-05-01, ...
+      - name: Lock down APIM (disable public network access)
+        env:
+          AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+        run: |
+          set -euo pipefail
+          uri="https://management.azure.com/subscriptions/${AZURE_SUBSCRIPTION_ID}/resourceGroups/rg-apim-poc/providers/Microsoft.ApiManagement/service/apim-poc-8fdc26ac?api-version=2024-05-01"
+          az rest --method patch --uri "$uri" \
+            --body '{"properties":{"publicNetworkAccess":"Disabled"}}' \
+            --output none
+          echo "PATCH submitted; polling provisioningState (timeout 20 min)…"
+          # APIM v2 PATCH is async; the next workflow step (APIOps publish)
+          # PATCHes Microsoft.ApiManagement/service/* children, which the RP
+          # rejects with 409 while the parent service is `Updating`. Wait
+          # for the service to settle before continuing.
+          for i in $(seq 1 40); do
+            state=$(az apim show \
+              --name apim-poc-8fdc26ac \
+              --resource-group rg-apim-poc \
+              --query provisioningState -o tsv)
+            echo "  [$i/40] provisioningState=$state"
+            case "$state" in
+              Succeeded) echo "Lockdown complete."; exit 0 ;;
+              Failed|Canceled) echo "::error::APIM provisioningState=$state"; exit 1 ;;
+            esac
+            sleep 30
+          done
+          echo "::error::Timed out waiting for APIM lockdown to complete (20 min)"
+          exit 1
+
+      - name: Download APIOps publisher
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v7.0.3 --repo Azure/apiops \
+            --pattern "publisher-linux-x64.zip" --dir /tmp/apiops
+          cd /tmp/apiops && unzip publisher-linux-x64.zip && chmod +x publisher
+          echo "/tmp/apiops" >> $GITHUB_PATH
+
+      - name: Publish to dev APIM
+        env:
+          AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          AZURE_RESOURCE_GROUP_NAME: rg-apim-poc
+          API_MANAGEMENT_SERVICE_OUTPUT_FOLDER_PATH: ${{ github.workspace }}/apim-artifacts
+          CONFIGURATION_YAML_PATH: ${{ github.workspace }}/apim-artifacts/configuration.dev.yaml
+          COMMIT_ID: ${{ github.sha }}
+        run: publisher
+
+      - name: Reconcile APIM drift
+        continue-on-error: true
+        shell: pwsh
+        run: >-
+          ./scripts/reconcile-apim.ps1
+          -ArtifactsPath ./apim-artifacts
+          -SubscriptionId ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          -ResourceGroup rg-apim-poc
+          -ServiceName apim-poc-8fdc26ac
+          -AllowListPath ./apim-artifacts/reconcile-allowlist.dev.yaml
+          -Delete
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Smoke tests
+        env:
+          APIM_GATEWAY_URL: ${{ secrets.APIM_GATEWAY_URL }}
+          APIM_SUBSCRIPTION_KEY: ${{ secrets.APIM_SUBSCRIPTION_KEY }}
+        run: |
+          dotnet test tests/Contoso.Apis.SmokeTests/Contoso.Apis.SmokeTests.csproj \
+            -c Release --nologo --logger "trx;LogFileName=smoke-results.trx"
+
+      - name: Upload smoke test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-test-results
+          path: "**/TestResults/smoke-results.trx"

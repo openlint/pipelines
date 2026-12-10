@@ -1,0 +1,11 @@
+﻿extends: [ [ "spectral:oas", "recommended" ], "https://unpkg.com/@stoplight/spectral-owasp-ruleset/dist/ruleset.mjs" ]
+
+rules:
+  request-GET-no-body:
+    description: "A 'GET' request MUST NOT accept a 'body' parameter"
+    severity: error
+    given: $.paths..get.parameters..in
+    then:
+      function: pattern
+      functionOptions:
+        notMatch: "/^body$/"

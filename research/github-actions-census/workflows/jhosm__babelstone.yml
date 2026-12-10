@@ -1,0 +1,1072 @@
+name: CI
+
+# Path-scoped CI (ADR-PC-019 §P1; Consequences #1: "CI must be path-scoped from
+# the start"). The `changes` job detects which top-level subtree a PR touches;
+# each downstream job runs only for its path. Real build/test steps land with each
+# subtree's own build task — this skeleton wires the path-scoping, which must exist
+# from day one so a naïve "build everything on every push" never takes root.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read  # dorny/paths-filter calls the list-PR-files API on pull_request events
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      engine: ${{ steps.filter.outputs.engine }}
+      pack_validate: ${{ steps.filter.outputs.pack_validate }}
+      families: ${{ steps.filter.outputs.families }}
+      contracts: ${{ steps.filter.outputs.contracts }}
+      orchestrator: ${{ steps.filter.outputs.orchestrator }}
+      acl: ${{ steps.filter.outputs.acl }}
+      mcp_server: ${{ steps.filter.outputs.mcp_server }}
+      notification: ${{ steps.filter.outputs.notification }}
+      lifecycle: ${{ steps.filter.outputs.lifecycle }}
+      product_configs: ${{ steps.filter.outputs.product_configs }}
+      packs: ${{ steps.filter.outputs.packs }}
+      rate_sheets: ${{ steps.filter.outputs.rate_sheets }}
+      infra: ${{ steps.filter.outputs.infra }}
+      docs: ${{ steps.filter.outputs.docs }}
+      docs_gen: ${{ steps.filter.outputs.docs_gen }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          filters: |
+            engine: ['engine/**', '.github/scripts/coverage-floor-cobertura.py']
+            pack_validate: ['pack-validate/**']
+            families: ['families/**']
+            contracts: ['contracts/**', 'scripts/avro-compat-check.sh', 'scripts/asyncapi-catalog-validate.sh', 'scripts/asyncapi-catalog-reconcile.sh', 'scripts/openapi-catalog-validate.sh', 'scripts/openapi-catalog-reconcile.sh', '.spectral.yaml', 'infra/kong/kong.yml', 'scripts/gen-saga-topics.py', 'scripts/gen-saga-topics-check.sh', 'families/term-deposit/src/Babelstone.Families.TermDeposit.Orchestration/FamilyIntegrationTopics.g.cs']
+            orchestrator: ['orchestrator/**']
+            acl: ['acl/**']
+            mcp_server: ['mcp-server/**']
+            notification: ['notification/**']
+            lifecycle: ['lifecycle-driver/**']
+            product_configs: ['product-configs/**']
+            packs: ['packs/**']
+            # Every input the rate-sheets job's validation step reads (ci.yml `rate-sheets` job):
+            #   - rate-sheets/**                       the rate-sheet BODY data (numerical TANs)
+            #   - packs/**/rate-sheet-refs/**          the version-pinned rate-sheet REFS it cue-vets
+            #   - contracts/cue/pack/pack.cue          the #RateSheetRefs schema the refs vet against
+            # The refs + schema are also subsumed by the broad `packs`/`contracts` filters the job's
+            # `if:` already ORs in, but naming them here makes this filter a faithful, self-documenting
+            # picture of the job's input surface — so the job keeps a correct trigger even if those
+            # broad filters are later narrowed (no silent false-negative). Glob, not exact path, for
+            # pack.cue so a rename within that file's directory is still caught (bd 2t16.22).
+            rate_sheets:
+              - 'rate-sheets/**'
+              - 'packs/**/rate-sheet-refs/**'
+              - 'contracts/cue/pack/**'
+            infra: ['infra/**', 'scripts/kong-config-check.sh', 'scripts/grafana-rbac-check.sh', 'mise.toml']
+            docs: ['docs/**', 'infra/docs/**', '*.md', '.github/workflows/ci.yml', '.github/scripts/diagram-render-check.sh']
+            # Every input scripts/docs-gen/generate.py reads to render docs/product-docs/reference/
+            # (ADR-PC-022 §P2). Kept FAITHFUL so any source change re-runs `make docs-verify`, and in
+            # sync with the .githooks/pre-commit `staged_docs_src` list that regenerates the same tree
+            # locally — the rate_sheets-filter discipline above (self-documenting input surface, bd sfnt.27):
+            #   events/                        <- contracts/avro/**/*.avsc               (via contracts/**)
+            #   family-schemas/ + pack-format/ <- contracts/cue/**                       (via contracts/**)
+            #   mcp-tools/                     <- mcp-server/src/babelstone_mcp/server.py (via mcp-server/**)
+            #   adr-index/                     <- docs/**/adrs/ADR-*.md AND .../adrs/retired/ADR-*.md
+            #                                     (the renderer globs retired/ too — the bare **/adrs/ADR-*.md
+            #                                      glob does NOT match a retired/ subdir, so it is named)
+            #   engine-primitives/             <- engine VerifiedPack.cs + DayCount.cs   (the day-count
+            #                                     formula_ref set the engine implements — were MISSING; sfnt.27)
+            #   glossary.md                    <- scripts/docs-gen/glossary-source.md     (via scripts/docs-gen/**)
+            #   docfx/index.md                 <- docs/product-docs/README.md             (the DocFX home page, ADR-PC-026 §P3)
+            # Plus docs/product-docs/reference/** and docfx/index.md themselves, so hand-tampering with a generated file is caught.
+            docs_gen:
+              - 'scripts/docs-gen/**'
+              - 'docs/product-docs/reference/**'
+              - 'docs/product-docs/README.md'
+              - 'docfx/index.md'
+              - 'contracts/**'
+              - 'mcp-server/**'
+              - 'docs/product-management/**/adrs/ADR-*.md'
+              - 'docs/product-management/**/adrs/retired/ADR-*.md'
+              - 'engine/src/Babelstone.Packs/VerifiedPack.cs'
+              - 'engine/src/Babelstone.FinancialMath/DayCount.cs'
+              - 'Makefile'
+
+  engine:
+    needs: changes
+    # Also on packs/contracts changes: the engine STRICTLY parses the pack YAML (Babelstone.Packs,
+    # no IgnoreUnmatchedProperties) and embeds the Avro .avsc (Babelstone.Engine.Avro). A packs/** or
+    # contracts/** change can therefore break the engine WITHOUT touching engine/**, and a path-scoped
+    # engine job would miss it (it merges red-on-main, surfacing only on the next engine PR — the
+    # babelstone-fk7m.2 / permitted_for incident). So the engine build+tests run on these too.
+    if: ${{ needs.changes.outputs.engine == 'true' || needs.changes.outputs.families == 'true' || needs.changes.outputs.packs == 'true' || needs.changes.outputs.contracts == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # Pin the toolchain from mise.toml (the single source of truth, ADR-PC-010
+      # .NET 10 LTS) so CI builds against the same SDK as every dev machine — no
+      # second version pin in this YAML to drift from it.
+      - uses: jdx/mise-action@v4
+        with:
+          # TEMP pin: mise v2026.6.7 shipped with NO linux-x64 asset (jdx/mise broken release),
+          # so mise-action fetching "latest" 404s on any cache-miss. Pin to the last good release.
+          # Remove once upstream restores a working latest (this is the mise CLI itself, which
+          # mise.toml cannot pin -- not a tool version, so the no-YAML-pin convention does not apply).
+          version: "2026.6.6"
+      - name: Cache NuGet packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('engine/**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+      - name: Restore local .NET tools (dotnet-coverage for the coverage merge)
+        # engine/.config/dotnet-tools.json pins dotnet-coverage (and stryker); restore it
+        # so the merge step below resolves the tool deterministically (Q.y, babelstone-2t16.13).
+        working-directory: engine
+        run: dotnet tool restore
+      - name: Build + unit/analyser tests (ADR-PC-010, ADR-IC-009 unit tier)
+        # restore + build (warnings-as-errors via Directory.Build.props) + all test
+        # projects, incl. the Roslyn Money analysers. Needs no infrastructure, so it
+        # excludes the Testcontainers-backed Integration tier (real PostgreSQL).
+        # The Docker-free observability fitness tests land here too (K.1): ResourceAttributeTests
+        # (OBS_RESOURCE_ATTRS / OBS-1) and TelemetrySpanTests (OBS_SPAN_PRODUCT_SEMANTICS / OBS-2)
+        # in Babelstone.Engine.Tests run in this step — no new CI job. OBS-4 (traceparent over the
+        # bus) is the deferred Integration tier (E.6 lane), per the commitment catalogue.
+        #
+        # Q.y (babelstone-2t16.13): line/branch coverage via the XPlat VSTest data collector
+        # (coverlet.collector, pinned centrally). The collector route is deliberate — the
+        # CLR-profiler "dotnet-coverage collect" route silently emits an empty line-rate=1
+        # cobertura on .NET 10. engine/coverlet.runsettings excludes the two pure-kernel
+        # modules from instrumentation so it does not break the ADR-PC-010 §P5 determinism
+        # gate (KernelPurityTests reads the on-disk kernel bytes). Per-project cobertura
+        # files land under coverage/unit/.
+        # `&Category!=Fuzz` keeps the fuzz suites OUT of the per-PR lane — they run only in fuzz.yml
+        # (maintainer directive). The Category=Fuzz trait tags AvroDecodeFuzzTests, InboxWireFormatFuzzTests,
+        # and EngineApiJsonEnvelopeFuzzTests (all unit-tier) so this filter excludes them here.
+        run: dotnet test engine/Babelstone.slnx --configuration Release --nologo --filter "Category!=Integration&Category!=Fuzz" --collect:"XPlat Code Coverage" --settings engine/coverlet.runsettings --results-directory coverage/unit
+      - name: Integration tests (Testcontainers tier — E.6, ADR-IC-009)
+        # The complementary `--filter "Category=Integration"` lane the unit step
+        # above excludes: real PostgreSQL + Redpanda + OpenBao. Testcontainers
+        # self-manages those (random host ports, no `services:` block), and the
+        # ubuntu-latest runner ships Docker — so the EventStore append+outbox suite
+        # (from A.1 on), the Redpanda outbox round-trip (E.4), and the
+        # constitute→mature API E2E all run here without `make up`. Wiring this lane
+        # is what lets ES_ATOMIC_APPEND_OUTBOX flip Planned→Live in the commitment
+        # catalogue (archie-2jum / E.6). Coverage from this tier lifts the baseline
+        # the unit tier alone cannot reach (e.g. Engine.Api, EventStore.Migrations).
+        # `&Category!=Fuzz` excludes any Fuzz-tagged integration test (none today on the engine side,
+        # but keeps the lane consistent with the directive: fuzz runs only in fuzz.yml).
+        run: dotnet test engine/Babelstone.slnx --configuration Release --nologo --filter "Category=Integration&Category!=Fuzz" --collect:"XPlat Code Coverage" --settings engine/coverlet.runsettings --results-directory coverage/integration
+      - name: Merge per-project cobertura into one report (Q.y)
+        # dotnet-coverage merge stitches every per-project coverage.cobertura.xml (both
+        # tiers) into one repo-wide cobertura. The tool expands the ** glob itself
+        # (cross-platform), so no shell globstar dependency. The merged report is what
+        # the artifact + summary below consume and what the fail-closed floor gate
+        # (Phase 2, "Coverage floor gate — .NET" below) reads.
+        if: ${{ always() }}
+        working-directory: engine
+        run: |
+          if compgen -G "../coverage/*/*/coverage.cobertura.xml" > /dev/null; then
+            dotnet tool run dotnet-coverage merge "../coverage/**/coverage.cobertura.xml" \
+              -f cobertura -o ../coverage/merged.cobertura.xml
+          else
+            echo "::warning::no per-project cobertura reports found — coverage merge skipped"
+          fi
+      - name: Coverage summary (ReportGenerator → step summary)
+        # The human-readable per-assembly breakdown rendered into the job's GitHub step
+        # summary. always() so the numbers are visible even on a red run — including the
+        # case where the fail-closed floor gate below trips, so a reviewer sees exactly
+        # which assemblies pulled the total under the floor.
+        if: ${{ always() }}
+        run: |
+          dotnet tool install --global dotnet-reportgenerator-globaltool --version 5.4.7 || true
+          export PATH="$PATH:$HOME/.dotnet/tools"
+          reportgenerator \
+            -reports:coverage/merged.cobertura.xml \
+            -targetdir:coverage/report \
+            -reporttypes:"MarkdownSummaryGithub;Cobertura" || echo "reportgenerator summary skipped"
+          if [ -f coverage/report/SummaryGithub.md ]; then
+            cat coverage/report/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: "Coverage floor gate — .NET (Q.y Phase 2: line ≥ 85%, branch ≥ 75%)"
+        # Fail-closed floor on the MERGED cobertura. This step lives INSIDE the
+        # path-scoped `engine` job, which already feeds the always-run `CI gate`
+        # aggregator (ADR-PC-019 §P1) — so a breach fails this job → fails the gate →
+        # blocks the PR, with NO new required check added to main-protect.json (the
+        # destabilisation risk the Phase-1 PR flagged for a fresh required gate). The
+        # script reads the de-duplicated root counts and fails CLOSED on an empty/absent
+        # report (never a silent pass). No explicit `if:` → default success(): the floor
+        # is enforced only on an otherwise-green run, so a red test run is not buried
+        # under a second, confusing coverage error. The live full-suite (unit+Integration,
+        # kernel-excluded per engine/coverlet.runsettings) merged number measured from
+        # this branch's CI run 27474645928 is 94.51% line (2446/2588) / 81.89% branch
+        # (529/646) — so 85/75 leave ~9.5pt / ~6.9pt of headroom.
+        run: python3 .github/scripts/coverage-floor-cobertura.py coverage/merged.cobertura.xml 0.85 0.75
+      - name: Publish merged coverage artifact (Q.y)
+        # The merged cobertura (and the ReportGenerator HTML/markdown) as a downloadable
+        # CI artifact — the deliverable for Phase 1 (emit + publish). always() so a red
+        # test run still publishes the coverage measured up to the failure.
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-dotnet
+          path: |
+            coverage/merged.cobertura.xml
+            coverage/report/
+          if-no-files-found: warn
+
+  pack-validate:
+    needs: changes
+    # Also runs on contracts/packs changes: the validator's accept/reject tests
+    # resolve against the live /contracts/cue schemas and packs/pt.2026.1, so a
+    # schema or pack change must re-prove the validator still classifies them.
+    if: ${{ needs.changes.outputs.pack_validate == 'true' || needs.changes.outputs.contracts == 'true' || needs.changes.outputs.packs == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v4 # pins Go + cue from mise.toml (ADR-PC-006)
+        with:
+          # TEMP pin: mise v2026.6.7 shipped with NO linux-x64 asset (jdx/mise broken release),
+          # so mise-action fetching "latest" 404s on any cache-miss. Pin to the last good release.
+          # Remove once upstream restores a working latest (this is the mise CLI itself, which
+          # mise.toml cannot pin -- not a tool version, so the no-YAML-pin convention does not apply).
+          version: "2026.6.6"
+      - name: Build + test the Go validator (ADR-PC-006)
+        # Reproducible build from the pinned go.mod (Open Action #2); the test
+        # suite carries the PACK_VALIDATE_DEPTH_BUDGETS fitness function and the
+        # versioned JSON-contract test. Run from the module dir so fixture paths
+        # resolve to /contracts/cue and /packs.
+        #
+        # Q.y (babelstone-2t16.13): statement coverage via `go test -coverprofile`
+        # (Go has no native branch coverage — statement coverage only). The
+        # `go tool cover -func` total is echoed into the GitHub step summary, and the
+        # fail-closed floor gate below enforces a minimum on that same total; the
+        # profile is published as an artifact too. -coverpkg=./... so the profile
+        # attributes coverage to every package in the module, not just the one under test.
+        working-directory: pack-validate
+        run: |
+          go build -trimpath -ldflags "-X main.Version=${GITHUB_SHA::12}" ./...
+          go test -coverprofile=coverage.out -covermode=atomic -coverpkg=./... ./...
+          echo "### Go coverage (pack-validate)" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          go tool cover -func=coverage.out | tail -1 >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+      - name: "Coverage floor gate — Go (Q.y Phase 2: statements ≥ 78%)"
+        # Fail-closed statement-coverage floor (Go has no native branch coverage). Runs
+        # inside the path-scoped `pack-validate` job → already part of the always-run
+        # `CI gate` aggregator (ADR-PC-019 §P1), so a breach blocks the PR with no new
+        # required check. Default success(): only enforced when the test step above was
+        # green (a failed `go test` already fails the job). Floor 78% sits below the
+        # 2026-06-10 baseline (81.6% statements) for headroom.
+        working-directory: pack-validate
+        run: |
+          floor=78.0
+          total="$(go tool cover -func=coverage.out | awk '/^total:/ {print $NF}' | tr -d '%')"
+          echo "Go statement coverage: ${total}%  (floor ${floor}%)"
+          if [ -z "$total" ]; then
+            echo "::error::could not read Go coverage total from coverage.out — failing closed"
+            exit 1
+          fi
+          awk -v t="$total" -v f="$floor" 'BEGIN { exit !(t + 0 >= f + 0) }' \
+            || { echo "::error::Go statement coverage ${total}% < floor ${floor}%"; exit 1; }
+          echo "OK: Go coverage floor satisfied"
+      - name: Publish Go coverage artifact (Q.y)
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-go
+          path: pack-validate/coverage.out
+          if-no-files-found: warn
+      - name: Go vulnerability scan (govulncheck — Go-native SCA gate, ADR-IC-014 Q.7c)
+        # The Go twin of .NET's NuGetAudit (which gates the engine build). Reachability-based:
+        # fails only on advisories actually called from this module's code, so it is low-noise
+        # (the baseline was triaged to clean first — go 1.26.4 + golang.org/x/net v0.55.0 fixed
+        # the three reachable findings). Pinned and run via `go run` to avoid GOBIN/PATH
+        # variance; the vuln DB is fetched from vuln.go.dev at runtime. This blocks via the
+        # pack-validate job (→ `CI gate`); a newly-published advisory on unchanged code is
+        # backstopped by Dependabot's weekly gomod alerts.
+        working-directory: pack-validate
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.3.0 ./...
+
+  contracts:
+    needs: changes
+    if: ${{ needs.changes.outputs.contracts == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # Pin CUE (and the rest) from mise.toml — same single source of truth as
+      # every dev machine (CUE 0.16.1, ADR-PC-006), no second pin to drift from.
+      - uses: jdx/mise-action@v4
+        with:
+          # TEMP pin: mise v2026.6.7 shipped with NO linux-x64 asset (jdx/mise broken release),
+          # so mise-action fetching "latest" 404s on any cache-miss. Pin to the last good release.
+          # Remove once upstream restores a working latest (this is the mise CLI itself, which
+          # mise.toml cannot pin -- not a tool version, so the no-YAML-pin convention does not apply).
+          version: "2026.6.6"
+      - name: CUE family-schema soundness (ADR-PC-006)
+        # fmt + compile + accept-valid / reject-invalid fixtures, incl. the
+        # closed-struct "no DSL escape hatch" guarantee. Same script dev runs
+        # via `make contracts-check`.
+        run: ./contracts/cue/check.sh
+      - name: Fetch origin/main (the Avro compat baseline)
+        # actions/checkout@v7 leaves only the PR ref; the §P3 gate compares each
+        # .avsc against its previously-published version (origin/main), so make
+        # that ref resolvable. --depth=1 is enough — the gate reads files at a
+        # single ref (git show origin/main:<path>), not history.
+        run: git fetch --depth=1 origin main
+      - name: Avro schema compatibility (ADR-IC-002 §P1/§P2/§P3)
+        # The residual SR compatibility gate (G.3, bd babelstone-c3bq): §P1 path
+        # mirrors namespace+name, §P2 null-first unions (static), and §P3 each
+        # schema is BACKWARD-compatible with its origin/main version — checked by
+        # registering the baseline into a throwaway Redpanda built-in SR (the
+        # ADR-IC-002 POC registry) and asking its /compatibility endpoint. An
+        # incompatible evolution introduced in a PR fails here, not in prod.
+        # Same script dev runs via `make avro-compat-check`. The ubuntu-latest
+        # runner ships Docker (the engine job's Testcontainers tier relies on it).
+        run: ./scripts/avro-compat-check.sh
+      - name: AsyncAPI catalogue gate (ADR-IC-015 §P1–§P6, validate-only PR lane)
+        # G.4 (bd babelstone-ymav): the FAST, HERMETIC gate. ADR-IC-015 supersedes
+        # ADR-IC-008 (EventCatalog → Backstage); the AsyncAPI governance format and
+        # the §P1–§P6 checks carry forward unchanged. Validates the
+        # contracts/catalog/events/*.asyncapi.yaml set with the Apache-2.0 AsyncAPI
+        # CLI — NO live Schema Registry, NO running portal (ADR-IC-015 + the
+        # CI-fragility residual risk). It enforces §P1 (validity + required
+        # governance fields), §P2 (orphan check), §P3 (tombstone contract on compacted
+        # topics), §P4 (breaking-change diff vs the origin/main baseline fetched
+        # above), §P5 (deprecation notice ≥180d), §P6 (subject reconstructs from the
+        # .avsc) and §9 (the Backstage catalog-info.yaml descriptor is well-formed
+        # YAML). The §P6 *live* registry reconciliation is the main-lane `--reconcile`
+        # step below, deliberately split out so this PR step never touches the
+        # registry. The .avsc payload $refs resolve on disk, so no network. Same
+        # script dev runs via `make asyncapi-catalog-validate`. npx pulls the pinned
+        # @asyncapi/cli; the ubuntu-latest runner ships Node.
+        run: ./scripts/asyncapi-catalog-validate.sh
+      - name: OpenAPI catalogue gate (ADR-IC-020 — Spectral + oasdiff + Kong reconcile, PR lane)
+        # bd babelstone-ax0b.2: the FAST, HERMETIC OpenAPI gate — the REST mirror of the
+        # AsyncAPI catalogue gate above. For every contracts/openapi/specs/*.openapi.yaml it
+        # runs (1) Spectral lint (the built-in `oas` ruleset + the FROZEN .spectral.yaml
+        # governance-field rules: info.x-owner / x-owner-contact / x-status enum /
+        # x-gdpr-legal-basis / x-authorized-consumers — the mirror of the AsyncAPI §P1 set),
+        # (2) an oasdiff `breaking` diff vs the origin/main baseline fetched above (a breaking
+        # change fails unless info.x-breaking-change-approved:true, the §P4 mirror), and
+        # (3) Kong-route <-> spec reconciliation against infra/kong/kong.yml (FORWARD: every
+        # public route has a spec; REVERSE: every spec is a public route; NEGATIVE: POST
+        # /v1/deposits and the mTLS-only command channels never appear as public specs — the
+        # mcp-server routes are excluded, ADR-IC-010). Spectral runs via npx (pinned) and
+        # oasdiff via a pinned Docker image (the runner ships both, as avro-compat-check relies
+        # on). NO live gateway. Same script dev runs via `make openapi-catalog-validate`.
+        run: ./scripts/openapi-catalog-validate.sh
+      - name: OpenAPI catalogue gate self-test (negative fixtures MUST fail, ADR-IC-020)
+        # The executable proof the gate actually rejects a missing governance field, a spec path
+        # that is not a public Kong route, a public route with no spec, and a spec describing the
+        # internal POST /v1/deposits command surface. Builds a throwaway spec set from the good
+        # baseline + each negative fixture under contracts/openapi/_selftest/ and asserts the gate
+        # fails on each. Same check dev runs via `make openapi-catalog-selftest`.
+        run: ./scripts/openapi-catalog-validate.sh --self-test
+      - name: Saga integration-topic manifest matches the catalogue (ADR-IC-003, bd babelstone-9w2k.4)
+        # The catalogue-derived saga-subscription gate. The orchestrator's sagas subscribe to the
+        # engine's family-integration topic, which == the AsyncAPI catalogue channel (topic ==
+        # aggregate_type, OutboxDrainer). The subscription is derived from the catalogue into a
+        # checked-in generated manifest (FamilyIntegrationTopics.g.cs); this re-derives it from the
+        # working-tree catalogue and FAILS the build if the committed manifest drifts — a missed
+        # channel would be a saga that silently never advances, so it is caught here at build time,
+        # not as a runtime stall (the exhaustive-and-correct-at-startup constraint, ADR-IC-003).
+        # Hermetic + stdlib-only (no broker, no registry, no PyYAML); python3 is on PATH via the
+        # mise-action toolchain above. Same check dev runs via `make gen-saga-topics-check`.
+        run: ./scripts/gen-saga-topics-check.sh
+      - name: AsyncAPI catalogue ↔ Schema Registry reconciliation (ADR-IC-015 §8, main only)
+        # The LIVE reconciliation, main lane only (never on PRs — keeps the gate above
+        # hermetic). Registers the working-tree .avsc set into a throwaway Redpanda
+        # built-in SR (the same POC registry the Avro gate uses) and asserts every
+        # x-schema-registry-subject the catalog references resolves there — so the
+        # catalog can never document an event whose subject is absent from the
+        # registry. Runs on push to main, not pull_request.
+        if: ${{ github.event_name == 'push' }}
+        run: ./scripts/asyncapi-catalog-reconcile.sh
+      - name: OpenAPI catalogue live reconciliation (ADR-IC-020 main lane, main only)
+        # The LIVE reconciliation, main lane only (never on PRs — keeps the gate above
+        # hermetic). Loads infra/kong/kong.yml into a throwaway DB-less Kong (the pinned
+        # kong:3.9.1 image kong-config-check uses) and confirms Kong actually MATERIALISES the
+        # public routes — so a config that parses on disk but fails to load its routes into a
+        # running gateway can never pass silently — then delegates the full spec<->route
+        # reconciliation to the hermetic validate script. Runs on push to main, not pull_request.
+        if: ${{ github.event_name == 'push' }}
+        run: ./scripts/openapi-catalog-reconcile.sh
+
+  orchestrator:
+    needs: changes
+    if: ${{ needs.changes.outputs.orchestrator == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # Pin the toolchain from mise.toml (the single source of truth, ADR-PC-010
+      # .NET 10 LTS; the orchestrator runtime is ADR-IC-003 §S2 ".NET, same as the
+      # engine") so CI builds against the same SDK as every dev machine — no second
+      # version pin in this YAML to drift from it.
+      - uses: jdx/mise-action@v4
+        with:
+          # TEMP pin: mise v2026.6.7 shipped with NO linux-x64 asset (jdx/mise broken release),
+          # so mise-action fetching "latest" 404s on any cache-miss. Pin to the last good release.
+          # Remove once upstream restores a working latest (this is the mise CLI itself, which
+          # mise.toml cannot pin -- not a tool version, so the no-YAML-pin convention does not apply).
+          version: "2026.6.6"
+      - name: Cache NuGet packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('orchestrator/**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+      - name: Build + unit/analyser tests (ADR-IC-003, ADR-IC-009 unit tier)
+        # restore + build (warnings-as-errors + NuGetAudit via the csproj's own
+        # TreatWarningsAsErrors — the orchestrator carries its build settings inline,
+        # not via the engine's Directory.Build.props, since it is extraction-ready per
+        # ADR-PC-019 §P2) + the Docker-free test lane. The state-machine fitness tests
+        # (ConstitutionProcessTests — "the state machine is the specification",
+        # ADR-IC-003 §P2) run here; the Testcontainers-backed Integration tier (real
+        # PostgreSQL) is excluded by the same Category!=Integration convention as the
+        # engine job. `dotnet test` takes ONE path — the single test project.
+        run: |
+          dotnet build orchestrator/src/Babelstone.Orchestrator/Babelstone.Orchestrator.csproj --configuration Release --nologo
+          # `&Category!=Fuzz` keeps SagaInboxHeaderFuzzTests out of the per-PR lane (fuzz runs only in
+          # fuzz.yml, maintainer directive).
+          dotnet test orchestrator/tests/Babelstone.Orchestrator.Tests/Babelstone.Orchestrator.Tests.csproj --configuration Release --nologo --filter "Category!=Integration&Category!=Fuzz"
+      - name: Integration tests (Testcontainers tier — E.6, ADR-IC-009)
+        # The complementary `--filter "Category=Integration"` lane: the saga
+        # persistence + role/privilege suites (SagaAdvanceIntegrationTests,
+        # RolePrivilegeIntegrationTests) against a real PostgreSQL. Testcontainers
+        # self-manages it (random host ports, no `services:` block) and the
+        # ubuntu-latest runner ships Docker, so no `make up` is needed — the same
+        # convention the engine Integration tier uses. NB: a contract-test project
+        # (ADR-IC-013 boundary contracts) does not yet exist for the orchestrator;
+        # add a leg here when one lands.
+        # `&Category!=Fuzz` excludes the edge-body fuzz (A_malformed_constitute_body…, tagged Fuzz on top
+        # of the class Integration trait) from the per-PR integration lane — it runs only in fuzz.yml.
+        run: dotnet test orchestrator/tests/Babelstone.Orchestrator.Tests/Babelstone.Orchestrator.Tests.csproj --configuration Release --nologo --filter "Category=Integration&Category!=Fuzz"
+
+  acl:
+    needs: changes
+    if: ${{ needs.changes.outputs.acl == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # BLOCKED — leave stubbed: /acl is still a Dockerfile + README stub with 0 .cs
+      # (no buildable source). Per bd babelstone-1oia, do NOT fabricate build/test steps
+      # for a service that has no source — a `dotnet build` here would have nothing to
+      # compile. Fill this leg (dotnet build + contract tests, mirroring the orchestrator
+      # + notification unit tiers) when the ACL service gains source via its own build task.
+      - name: Build + contract tests (ADR-IC-012, ADR-IC-013)
+        run: echo "TODO - dotnet build plus contract tests; awaits the ACL service gaining source (its build task)"
+
+  mcp-server:
+    needs: changes
+    if: ${{ needs.changes.outputs.mcp_server == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v4 # pins Python from mise.toml (3.14, ADR-IC-010)
+        with:
+          # TEMP pin: mise v2026.6.7 shipped with NO linux-x64 asset (jdx/mise broken release),
+          # so mise-action fetching "latest" 404s on any cache-miss. Pin to the last good release.
+          # Remove once upstream restores a working latest (this is the mise CLI itself, which
+          # mise.toml cannot pin -- not a tool version, so the no-YAML-pin convention does not apply).
+          version: "2026.6.6"
+      - name: Build + contract tests (ADR-IC-010, ADR-IC-013)
+        # Q.y (babelstone-2t16.13): line + branch coverage via pytest-cov
+        # (--cov --cov-branch). Cobertura XML is emitted for the artifact below and the
+        # term report is printed. The fail-closed floor is pytest-cov's own
+        # `--cov-fail-under=80`: it compares the COMBINED line+branch total (the "Cover"
+        # column) and exits non-zero below 80%, failing this path-scoped `mcp-server`
+        # job → the always-run `CI gate` aggregator (ADR-PC-019 §P1), with no new
+        # required check. 80% sits just below the 2026-06-10 baseline (81% combined);
+        # coverage.xml is still written before the fail-under check, so the artifact
+        # step below (always()) uploads the report even on a breach.
+        working-directory: mcp-server
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install --upgrade pip
+          .venv/bin/python -m pip install -e ".[dev]"
+          .venv/bin/python -m pytest -q \
+            --cov=babelstone_mcp --cov-branch --cov-fail-under=80 \
+            --cov-report=xml:coverage.xml --cov-report=term
+      - name: Publish Python coverage artifact (Q.y)
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-python
+          path: mcp-server/coverage.xml
+          if-no-files-found: warn
+
+  notification:
+    needs: changes
+    if: ${{ needs.changes.outputs.notification == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # Pin the toolchain from mise.toml (the single source of truth, ADR-PC-010
+      # .NET 10 LTS; the notification runtime is ADR-IC-011 ".NET, stack-coherent
+      # with the engine") so CI builds against the same SDK as every dev machine —
+      # no second version pin in this YAML to drift from it.
+      - uses: jdx/mise-action@v4
+        with:
+          # TEMP pin: mise v2026.6.7 shipped with NO linux-x64 asset (jdx/mise broken release),
+          # so mise-action fetching "latest" 404s on any cache-miss. Pin to the last good release.
+          # Remove once upstream restores a working latest (this is the mise CLI itself, which
+          # mise.toml cannot pin -- not a tool version, so the no-YAML-pin convention does not apply).
+          version: "2026.6.6"
+      - name: Cache NuGet packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('notification/**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+      - name: Build + unit/analyser tests (ADR-IC-011, ADR-IC-009 unit tier)
+        # restore + build (warnings-as-errors via each csproj's own TreatWarningsAsErrors —
+        # the notification subtree carries its build settings inline, not via the engine's
+        # Directory.Build.props, since it is extraction-ready per ADR-PC-019 §P2) + the
+        # Docker-free test lane. Building the HOST (bd babelstone-9u70 §D4 split) transitively
+        # builds the family-agnostic core LIBRARY and the family notification contribution it
+        # composes. The NOTIFICATION_FAMILY_AGNOSTIC fitness tests (NotificationFamilyAgnosticTests
+        # — the core references no families/** or engine-spine project AND embeds no family
+        # literal, ADR-IC-019 §D2/§P2 + Amendment 2026-06-24) and the ADR-PC-027 read-client tests
+        # (DepositReadClientTests) run here; both need no infrastructure, so the Category!=Integration
+        # convention the engine + orchestrator jobs use excludes any future Testcontainers tier.
+        # `dotnet test` takes ONE path — the core test project here; the family notification
+        # contribution's MaturityReminderRuleTests run in the engine job via engine/Babelstone.slnx.
+        #
+        # NB: there is NO notification contract-test project (ADR-IC-013 boundary
+        # contracts) and NO Testcontainers Integration tier yet. Add a contract-test leg
+        # and a `--filter "Category=Integration"` lane here when those land (the
+        # NotificationDue emission child, bd babelstone-60n8.3), mirroring the
+        # orchestrator job's two-tier shape.
+        run: |
+          dotnet build notification/src/Babelstone.Notification.Host/Babelstone.Notification.Host.csproj --configuration Release --nologo
+          dotnet test notification/tests/Babelstone.Notification.Tests/Babelstone.Notification.Tests.csproj --configuration Release --nologo --filter "Category!=Integration"
+
+  lifecycle:
+    needs: changes
+    if: ${{ needs.changes.outputs.lifecycle == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # Pin the toolchain from mise.toml (the single source of truth, ADR-PC-010
+      # .NET 10 LTS; the lifecycle-driver runtime is ADR-IC-011 ".NET, stack-coherent
+      # with the engine") so CI builds against the same SDK as every dev machine —
+      # no second version pin in this YAML to drift from it.
+      - uses: jdx/mise-action@v4
+        with:
+          # TEMP pin: mise v2026.6.7 shipped with NO linux-x64 asset (jdx/mise broken release),
+          # so mise-action fetching "latest" 404s on any cache-miss. Pin to the last good release.
+          # Remove once upstream restores a working latest (this is the mise CLI itself, which
+          # mise.toml cannot pin -- not a tool version, so the no-YAML-pin convention does not apply).
+          version: "2026.6.6"
+      - name: Cache NuGet packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('lifecycle-driver/**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+      - name: Build + unit/analyser tests (ADR-PC-036, ADR-IC-009 unit tier)
+        # restore + build (warnings-as-errors via each csproj's own TreatWarningsAsErrors —
+        # the lifecycle-driver subtree carries its build settings inline, not via the engine's
+        # Directory.Build.props, since it is extraction-ready per ADR-PC-019 §P2) + the
+        # Docker-free test lane. Building the HOST transitively builds the Babelstone.Lifecycle
+        # core LIBRARY, the shared Babelstone.Cadence machinery, and the Babelstone.Engine.Hosting
+        # seam (for the server-derived, number-pinned LifecycleCommandKey it references — LCD-1).
+        # The dispatch-ledger re-tick no-op (LifecycleDispatchLedgerTests), the per-tick pass's
+        # dedupe + check-then-POST-then-record ordering (LifecycleSchedulePassTests), and the
+        # command sink's end-to-end POST through a fake HttpMessageHandler (HttpLifecycleCommandSinkTests)
+        # run here; all need no infrastructure, so the Category!=Integration convention the engine +
+        # orchestrator + notification jobs use excludes any future Testcontainers tier.
+        #
+        # `dotnet test` takes ONE path — the core test project here. The lifecycle projects are ALSO
+        # in engine/Babelstone.slnx, so the engine job's coverage tier measures the core when an engine
+        # change runs; this path-scoped job keeps lifecycle-driver/**-only changes green (the engine
+        # job's filter does not include lifecycle-driver/**), mirroring the notification job's shape.
+        run: |
+          dotnet build lifecycle-driver/src/Babelstone.Lifecycle.Host/Babelstone.Lifecycle.Host.csproj --configuration Release --nologo
+          dotnet test lifecycle-driver/tests/Babelstone.Lifecycle.Tests/Babelstone.Lifecycle.Tests.csproj --configuration Release --nologo --filter "Category!=Integration"
+
+  product-configs:
+    needs: changes
+    # Also on pack_validate/contracts changes: the variants are validated BY the
+    # binary against the schemas, so a change to either must re-validate them.
+    if: ${{ needs.changes.outputs.product_configs == 'true' || needs.changes.outputs.pack_validate == 'true' || needs.changes.outputs.contracts == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v4 # pins Go + cue from mise.toml
+        with:
+          # TEMP pin: mise v2026.6.7 shipped with NO linux-x64 asset (jdx/mise broken release),
+          # so mise-action fetching "latest" 404s on any cache-miss. Pin to the last good release.
+          # Remove once upstream restores a working latest (this is the mise CLI itself, which
+          # mise.toml cannot pin -- not a tool version, so the no-YAML-pin convention does not apply).
+          version: "2026.6.6"
+      - name: Validate every variant through depths 1–4 (ADR-PC-006, 01 §3)
+        # Build the validator once, then run the full depths-1→4 `validate` over
+        # each committed variant against the pack it pins. v1 ships one pack
+        # (pt.2026.1); when a second lands, derive --pack from the variant's
+        # `pack:` field. No variants yet ⇒ a logged no-op (never a silent pass).
+        run: |
+          go -C pack-validate build -trimpath -o "$RUNNER_TEMP/pack-validate" .
+          shopt -s nullglob
+          found=0
+          for v in product-configs/*.yaml; do
+            found=1
+            echo "== $v =="
+            "$RUNNER_TEMP/pack-validate" validate "$v" --pack packs/pt.2026.1
+          done
+          [ "$found" -eq 1 ] || echo "no variants in product-configs/ yet — nothing to validate"
+
+  packs:
+    needs: changes
+    # Also runs on contracts changes: a pack bundles the /contracts/cue family
+    # schemas, so a schema change must re-validate every pack.
+    if: ${{ needs.changes.outputs.packs == 'true' || needs.changes.outputs.contracts == 'true' }}
+    runs-on: ubuntu-latest
+    services:
+      # A throwaway, plain-HTTP OCI registry so the cosign sign→verify loop below
+      # can run against a REAL registry digest (cosign signs a registry ref, not the
+      # offline oci-layout `pack.sh build` produces). It holds nothing past the job.
+      # The ubuntu-latest runner ships Docker; the service is reachable at
+      # localhost:5000 from job steps.
+      registry:
+        image: registry:2
+        ports:
+          - 5000:5000
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v4 # pins cue + oras + cosign + go from mise.toml
+        with:
+          # TEMP pin: mise v2026.6.7 shipped with NO linux-x64 asset (jdx/mise broken release),
+          # so mise-action fetching "latest" 404s on any cache-miss. Pin to the last good release.
+          # Remove once upstream restores a working latest (this is the mise CLI itself, which
+          # mise.toml cannot pin -- not a tool version, so the no-YAML-pin convention does not apply).
+          version: "2026.6.6"
+      - name: Validate the pack's variants through depths 1–4 (ADR-PC-006 §P3)
+        # Q.3: the static validator depths over the pack's own products. Build the
+        # Go validator once, then run the full depths-1→4 `validate` (syntactic →
+        # type → pack-compliance → regulatory) over every committed /product-configs
+        # variant against this pack — the depths-1–4 half of "validate depths 1–5".
+        # Depth 5 is the engine-side simulation (next step's note). A depth-N failure
+        # rejects here, exactly as the per-variant product-configs job does.
+        run: |
+          go -C pack-validate build -trimpath -o "$RUNNER_TEMP/pack-validate" .
+          shopt -s nullglob
+          found=0
+          for v in product-configs/*.yaml; do
+            found=1
+            echo "== depths 1–4: $v =="
+            "$RUNNER_TEMP/pack-validate" validate "$v" --pack packs/pt.2026.1
+          done
+          [ "$found" -eq 1 ] || echo "no variants in product-configs/ yet — nothing to validate at depths 1–4"
+      - name: Build + verify the pack by digest (ADR-PC-006, ADR-PC-007)
+        # stage schemas + cue-vet manifest/data (incl. the rate-sheet-ref files the
+        # manifest declares, against #RateSheetRefs), oras push to an OCI layout,
+        # then pull strictly by sha256 digest and re-validate (§P2). This is the
+        # offline OCI smoke: build → push-by-digest → pull-by-digest → re-validate.
+        # The digest is exported for the cosign sign→verify step below.
+        run: |
+          DIGEST="$(mise exec -- ./packs/pack.sh build packs/pt.2026.1)"
+          mise exec -- ./packs/pack.sh verify packs/pt.2026.1 --digest "$DIGEST"
+          echo "PACK_DIGEST=$DIGEST" >> "$GITHUB_ENV"
+      - name: cosign sign + verify the signed pack by digest (Q.3, ADR-PC-007 §P2)
+        # Q.3 "cosign verify" criterion: exercise the WHOLE signature-verification
+        # mechanism end-to-end, not just the by-digest OCI smoke above. push the built
+        # pack into the throwaway localhost:5000 registry (by digest, oras cp), cosign
+        # sign that registry digest, then assert pack.sh verify-signature PASSES on the
+        # signed digest and FAILS on an unsigned one — so the gate can genuinely fail
+        # (no theatre).
+        #
+        # CI-ONLY AFFORDANCE — NOT the production path: this uses an EPHEMERAL cosign
+        # key pair (generate-key-pair + COSIGN_PASSWORD) because cosign keyless OIDC
+        # needs a real OIDC identity provider that a self-contained CI job cannot
+        # stand up. PRODUCTION signing is cosign KEYLESS OIDC (ADR-PC-007 §P2);
+        # this loop tests the verify MECHANISM, it does not replace that path.
+        # --allow-insecure-registry (via COSIGN_EXTRA) + --plain-http target the
+        # local plain-HTTP registry only; production signs a TLS registry by OIDC.
+        env:
+          COSIGN_PASSWORD: ci-ephemeral-not-a-secret
+        run: |
+          set -euo pipefail
+          # Resolve the cosign binary path up-front (cwd-independent): `cosign
+          # generate-key-pair` writes to the CURRENT dir, so we cd into a scratch
+          # dir to keep the throwaway keys out of the tree — but `mise exec` resolves
+          # tools from the mise.toml found upward of cwd, which a /tmp dir lacks. The
+          # absolute path sidesteps that. pack.sh's own cosign/oras calls run via
+          # `mise exec --` from the workspace, where resolution works normally.
+          COSIGN_BIN="$(mise which cosign)"
+          WORK="$(mktemp -d)"; ( cd "$WORK" && "$COSIGN_BIN" generate-key-pair )
+          export COSIGN_KEY="$WORK/cosign.key"
+          export COSIGN_EXTRA="--allow-insecure-registry"
+
+          REG=localhost:5000/babelstone-packs/pt-deposit
+          # Copy the BUILT oci-layout into the registry, by digest (digest preserved).
+          SIGNED_REF="$(mise exec -- ./packs/pack.sh push packs/pt.2026.1 \
+            --registry "$REG" --digest "$PACK_DIGEST" --plain-http)"
+          echo "signed-ref: $SIGNED_REF"
+
+          # POSITIVE: sign the digest, then verify-signature MUST pass.
+          mise exec -- ./packs/pack.sh sign "$SIGNED_REF"
+          echo "== positive: verify the SIGNED digest (must PASS) =="
+          mise exec -- ./packs/pack.sh verify-signature "$SIGNED_REF"
+
+          # NEGATIVE: push a SECOND, UNSIGNED copy under a different tag and assert
+          # verify FAILS on it. If it unexpectedly PASSES, fail the job — a gate that
+          # cannot fail is theatre (ADR-PC-007 fail-loud / ADR-PC-020 §D3).
+          UNSIGNED_REG=localhost:5000/babelstone-packs/pt-deposit-unsigned
+          UNSIGNED_REF="$(mise exec -- ./packs/pack.sh push packs/pt.2026.1 \
+            --registry "$UNSIGNED_REG" --digest "$PACK_DIGEST" --plain-http)"
+          echo "== negative: verify the UNSIGNED digest (must FAIL) =="
+          if mise exec -- ./packs/pack.sh verify-signature "$UNSIGNED_REF" 2>/dev/null; then
+            echo "::error::cosign verify PASSED on an unsigned digest — the signature gate is not enforcing"
+            exit 1
+          fi
+          echo "negative check OK: verify correctly rejected the unsigned digest"
+      # Depth-5 simulation (C.3, ADR-PC-006 §P4, PACK_SIM_DEPTH5_BUDGET): the engine-
+      # side smoke-load+rehydrate of the pack's sealed test corpus runs as the
+      # PackSimulationDepth5Tests Integration test in the `engine` job's Testcontainers
+      # lane — that job already triggers on packs/** + contracts/** changes (see its
+      # `if:`), so a pack or schema change re-runs depth 5 without a second container
+      # here. It loads pt.2026.1, constitutes each canonical instance through the
+      # hand-rolled append/replay substrate, cold-replays it, and asserts the event
+      # sequence in < 30 s. The cosign sign→verify loop above exercises the §P2
+      # signature-verification MECHANISM with an ephemeral key (a CI-only test of the
+      # verify path); PRODUCTION pack signing is cosign keyless OIDC (ADR-PC-007 §P2),
+      # whose bank-internal OIDC wiring is out of scope for this self-contained job.
+
+  rate-sheets:
+    needs: changes
+    # Also runs on packs/contracts changes: a pack carries version-pinned rate-sheet
+    # REFS (rate-sheet-refs/*.yaml) validated against the #RateSheetRefs CUE schema,
+    # so a pack or schema change must re-check that the refs still conform.
+    if: ${{ needs.changes.outputs.rate_sheets == 'true' || needs.changes.outputs.packs == 'true' || needs.changes.outputs.contracts == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v4 # pins cue from mise.toml
+        with:
+          # TEMP pin: mise v2026.6.7 shipped with NO linux-x64 asset (jdx/mise broken release),
+          # so mise-action fetching "latest" 404s on any cache-miss. Pin to the last good release.
+          # Remove once upstream restores a working latest (this is the mise CLI itself, which
+          # mise.toml cannot pin -- not a tool version, so the no-YAML-pin convention does not apply).
+          version: "2026.6.6"
+      - name: Validate rate-sheet refs + committed sheet body shape (ADR-PC-008)
+        # Q.3 rate-sheet schema validation. Two artefacts, two checks:
+        #   • The pack's rate-sheet REFS (the version-pinned pointers the engine resolves at
+        #     constitution) are CUE-validated against #RateSheetRefs in pack/pack.cue.
+        #   • The committed rate-sheet BODY YAML under /rate-sheets (the treasury-authored source the
+        #     deploy serialises 1:1 into the rate_sheets table — ADR-PC-008 §P1) is shape-validated by
+        #     scripts/rate-sheet-check.sh against the deploy contract: envelope fields, well-shaped
+        #     half-open bands, contiguity/exhaustiveness with exactly one open-ended top band, and the
+        #     pack-declared TAN ceiling (§P2). It re-expresses the engine's own RateSheetValidator rules
+        #     in a hermetic pinned-Node check, so a malformed sheet fails on the PR, not at deploy. This
+        #     is the README's promised "rate-sheet schema validation" — no longer a logged no-op now
+        #     that a sheet body and the deploy API (bd babelstone-alfy) exist.
+        # Never a silent pass: an absent ref/sheet is reported, a present one is validated.
+        run: |
+          set -euo pipefail
+          echo "== rate-sheet refs (pack #RateSheetRefs) =="
+          # Vet against the WHOLE pack/ CUE package (contracts/cue/pack/*.cue), not a hardcoded
+          # pack.cue — so this step matches the path-filter's globbed `contracts/cue/pack/**` and
+          # survives a rename of pack.cue within its directory (the filter's rename-resilience claim
+          # would otherwise trigger the job while a hardcoded path 404'd). The files are all
+          # `package pack`, so the glob loads them as one schema unit (bd 2t16.22).
+          for ref in packs/*/rate-sheet-refs/*.yaml; do
+            [ -e "$ref" ] || continue
+            echo "  vet $ref"
+            mise exec -- cue vet -d '#RateSheetRefs' "$ref" contracts/cue/pack/*.cue
+          done
+          echo "== rate-sheet body shape (/rate-sheets, ADR-PC-008 §P1/§P2) =="
+          # The script recurses /rate-sheets, serialises each sheet with pinned js-yaml (npx — Node is
+          # preinstalled on ubuntu-latest), and asserts the deploy-contract shape. Exits 0 on an empty
+          # tree (reported, not a silent pass), non-zero on any malformed sheet.
+          ./scripts/rate-sheet-check.sh
+
+  infra:
+    needs: changes
+    if: ${{ needs.changes.outputs.infra == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # Pin kustomize + kubeconform + deck from mise.toml — the same single source of
+      # truth as every dev machine (no second pin in this YAML to drift from).
+      - uses: jdx/mise-action@v4
+        with:
+          # TEMP pin: mise v2026.6.7 shipped with NO linux-x64 asset (jdx/mise broken release),
+          # so mise-action fetching "latest" 404s on any cache-miss. Pin to the last good release.
+          # Remove once upstream restores a working latest (this is the mise CLI itself, which
+          # mise.toml cannot pin -- not a tool version, so the no-YAML-pin convention does not apply).
+          version: "2026.6.6"
+      - name: Validate Kong edge config (deck + kong config parse + ADR-IC-006 assertions, I.3)
+        # The ADR-IC-006 §P1 declarative-config gate: Kong's ENTIRE edge config is the
+        # one git-tracked infra/kong/kong.yml (DB-less). A malformed route, a mistyped
+        # plugin config, or a silently-dropped edge policy fails HERE, not in prod. The
+        # script runs `deck file validate` (pinned deck), `kong config parse` on the
+        # pinned kong:3.9.1 image (Docker is available on ubuntu-latest), and the
+        # edge-contract fitness assertions (routes present, SSE settings, edge policies,
+        # and the engine COMMAND surface NOT publicly exposed — ADR-IC-006 §P5).
+        run: ./scripts/kong-config-check.sh
+      - name: Grafana observability-plane RBAC enforcement (ADR-IC-016 §7 / ADR-IC-007 §P6, M.3)
+        # The observability-plane access-control gate (OBS_PLANE_RBAC / catalogue SEC-2,
+        # bd babelstone-njt2.7). The trace/log store is a searchable database of every
+        # financial operation, so it must not be open to all engineers and every access to
+        # a financially-attributed trace must itself be logged (doc 10 Boundary 7). The
+        # script stands up the pinned grafana/otel-lgtm:0.28.0 appliance (Docker is
+        # available on ubuntu-latest, the same lane the engine Testcontainers + Avro-compat
+        # steps use) with the infra/grafana/rbac/ overlay, and asserts END-TO-END that an
+        # anonymous Tempo query is refused (401), a NOC-class token without datasources:query
+        # is refused the trace read (403) while engineer/admin succeed (200), and the
+        # authorised read is recorded user-attributed in Grafana's dataproxy access log —
+        # plus static assertions that the provisioned config still expresses the §P6 role
+        # split + Tempo lock (ADR-PC-020 §D3: no silent divergence). Same check dev runs via
+        # `make grafana-rbac-check`.
+        run: ./scripts/grafana-rbac-check.sh
+      - name: Validate K8s manifests (kustomize build + kubeconform, P.6 / P.7)
+        # The base configMapGenerator reads ../../kong/kong.yml and
+        # ../../otel/collector.yaml (the single config source the Compose stack
+        # also mounts), which sit above the kustomization root — hence
+        # --load-restrictor=LoadRestrictionsNone. kubeconform -strict catches
+        # schema drift against the pinned Kubernetes 1.31.0 API surface.
+        # All renderings are validated: `base` (the single-replica, non-HA
+        # backing-infra rendering — the dev-shaped seam the two overlays diverge
+        # from), `ha` (the P.7 production-shaped topology — 3-node Redpanda + PG
+        # warm standby), and `staging` (the always-on demo box — single-replica +
+        # durable hcloud storage + the public Traefik/cert-manager TLS edge; bd
+        # babelstone-zla1).
+        run: |
+          for target in base overlays/ha overlays/staging; do
+            echo "== kubeconform: $target =="
+            mise exec -- kustomize build --load-restrictor=LoadRestrictionsNone "infra/k8s/$target" \
+              | mise exec -- kubeconform -strict -summary -kubernetes-version 1.31.0
+          done
+      - name: Assert ADR commitments in rendered manifests (P.6)
+        # Mechanical fitness checks on the rendered output — divergence from
+        # these ADRs must fail CI, not land silently (ADR-PC-020 §D3).
+        run: |
+          set -euo pipefail
+          rendered="$(mise exec -- kustomize build --load-restrictor=LoadRestrictionsNone infra/k8s/base)"
+          # ADR-IC-006: Kong runs DB-less (KONG_DATABASE=off).
+          if ! echo "$rendered" | grep -A1 'name: KONG_DATABASE' | grep -q 'value: "off"'; then
+            echo "::error::ADR-IC-006 violation: Kong KONG_DATABASE is not 'off'"; exit 1
+          fi
+          # ADR-IC-007 §P1: the grafana-lgtm Service must NOT expose OTLP
+          # (4317/4318) — the OTel Collector is the single OTLP entry point.
+          grafana_svc="$(echo "$rendered" | awk 'BEGIN{RS="\n---\n"} /kind: Service/ && /name: grafana-lgtm/')"
+          if [ -z "$grafana_svc" ]; then
+            echo "::error::assertion error: grafana-lgtm Service not found in rendered output"; exit 1
+          fi
+          if echo "$grafana_svc" | grep -Eq 'port: (4317|4318)'; then
+            echo "::error::ADR-IC-007 §P1 violation: grafana-lgtm Service exposes OTLP (4317/4318)"; exit 1
+          fi
+          echo "ADR assertions passed (ADR-IC-006 Kong DB-less; ADR-IC-007 §P1 OTLP single-entry)"
+      - name: Assert HA-topology commitments in the ha overlay (P.7)
+        # The ha overlay is the production-shaped topology ADR-PC-005 §P1
+        # mandates. These mechanical checks fail CI if the overlay stops
+        # expressing the load-bearing guarantees (ADR-PC-020 §D3: no silent
+        # divergence). They assert SHAPE in the rendered manifests, not runtime
+        # behaviour — a real cluster, failover, and the sync-replication
+        # append-latency benchmark are Q.6 / M.4 / L.3, out of scope here.
+        run: |
+          set -euo pipefail
+          ha="$(mise exec -- kustomize build --load-restrictor=LoadRestrictionsNone infra/k8s/overlays/ha)"
+          fail() { echo "::error::$1"; exit 1; }
+          # ADR-IC-001: Redpanda is a real 3-node quorum (replicas: 3), not the
+          # single-node dev broker.
+          rp_sts="$(echo "$ha" | awk 'BEGIN{RS="\n---\n"} /kind: StatefulSet/ && /(^|\n)  name: redpanda(\n|$)/')"
+          [ -n "$rp_sts" ] || fail "redpanda StatefulSet not found in rendered ha overlay"
+          echo "$rp_sts" | grep -Eq '^  replicas: 3$' \
+            || fail "ADR-IC-001/P.7 violation: redpanda StatefulSet is not 3 replicas"
+          # The 3-node cluster must NOT carry the single-node dev-container mode.
+          echo "$rp_sts" | grep -q 'mode=dev-container' \
+            && fail "P.7 violation: redpanda still uses --mode=dev-container (single-node)"
+          # ADR-PC-005 §P1: SYNCHRONOUS replication on the primary — committed
+          # events durable on two nodes before ack (RPO ~ 0). Assert both the
+          # synchronous_commit and the NAMED standby are present on the primary.
+          pg_primary="$(echo "$ha" | awk 'BEGIN{RS="\n---\n"} /kind: StatefulSet/ && /(^|\n)  name: postgres(\n|$)/')"
+          [ -n "$pg_primary" ] || fail "postgres primary StatefulSet not found in rendered ha overlay"
+          echo "$pg_primary" | grep -q 'synchronous_commit=on' \
+            || fail "ADR-PC-005 §P1 violation: primary missing synchronous_commit=on"
+          echo "$pg_primary" | grep -q 'synchronous_standby_names=standby1' \
+            || fail "ADR-PC-005 §P1 violation: primary missing synchronous_standby_names (no named standby → not synchronous)"
+          # ADR-PC-005 §P1: the off-site warm standby exists as its own
+          # StatefulSet streaming from the primary via the named slot.
+          pg_standby="$(echo "$ha" | awk 'BEGIN{RS="\n---\n"} /kind: StatefulSet/ && /(^|\n)  name: postgres-standby(\n|$)/')"
+          [ -n "$pg_standby" ] || fail "ADR-PC-005 §P1 violation: postgres-standby (warm standby) StatefulSet not found"
+          echo "$pg_standby" | grep -q 'primary_slot_name=standby1_slot' \
+            || fail "ADR-PC-005 §P1 violation: standby missing primary_slot_name (not attached to the replication slot)"
+          # Off-site intent: standby kept in a different zone from the primary.
+          echo "$pg_standby" | grep -q 'topology.kubernetes.io/zone' \
+            || fail "ADR-PC-005 §P1 violation: standby missing zone anti-affinity (off-site not expressed)"
+          echo "HA assertions passed (ADR-IC-001 3-node Redpanda; ADR-PC-005 §P1 synchronous off-site warm standby)"
+      - name: Assert resource limits in the staging overlay (bd babelstone-zla1.4)
+        # The staging box is one fixed 16 vCPU / 32 GB node, and the locked
+        # staging-env priority is "no OOM mid-demo". Every workload container in the
+        # staging render MUST therefore declare a memory limit (a runaway pod is
+        # capped, not allowed to take the node down). Each base pod is single-
+        # container, so a per-document check suffices. Fails CI if a future change
+        # adds an unsized container — the sizing stays an invariant, not a one-off.
+        run: |
+          set -euo pipefail
+          staging="$(mise exec -- kustomize build --load-restrictor=LoadRestrictionsNone infra/k8s/overlays/staging)"
+          missing="$(echo "$staging" | awk '
+            BEGIN{RS="\n---\n"}
+            /kind: (Deployment|StatefulSet)/ && (!/limits:/ || !/memory:/){
+              n="?"; if (match($0,/\n  name: [a-z0-9-]+/)) n=substr($0,RSTART+9,RLENGTH-9)
+              print n
+            }')"
+          if [ -n "$missing" ]; then
+            echo "::error::staging sizing violation: workload container(s) lack a memory limit (bd babelstone-zla1.4): $missing"; exit 1
+          fi
+          echo "staging sizing assertion passed (every workload container declares a memory limit)"
+      - name: Assert the event-store migration ConfigMap lists every Sql file (bd babelstone-zla1.5.1)
+        # The apps/ migration Job applies the event-store SQL via a configMapGenerator that
+        # lists each engine/src/.../Sql/0*.sql file by hand (a flat ConfigMap can't glob a
+        # directory). If a new 00NN_*.sql migration lands but isn't added to that list, the
+        # engine would boot against a half-migrated DB — silently. Fail CI on that drift.
+        run: |
+          set -euo pipefail
+          sqldir="engine/src/Babelstone.EventStore.Migrations/Sql"
+          kfile="infra/k8s/apps/kustomization.yaml"
+          missing=""
+          for f in "$sqldir"/0*.sql; do
+            base="$(basename "$f")"
+            grep -qF "Sql/$base" "$kfile" || missing="$missing $base"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::event-store migration list out of date — add to $kfile:$missing"; exit 1
+          fi
+          echo "event-store migration list is complete (every Sql/0*.sql is referenced)"
+
+  docs:
+    needs: changes
+    if: ${{ needs.changes.outputs.docs == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # Relative/anchor cross-link integrity (the dominant link type per CLAUDE.md's
+      # link conventions). --offline skips http(s) so the per-PR gate never flakes on
+      # a slow external host; external-URL checking is left for a future nightly.
+      - name: Markdown link check (offline)
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: "--offline --no-progress docs/**/*.md infra/docs/**/*.md ./*.md"
+          fail: true
+      # Graphviz + a JRE from apt; PlantUML itself is pinned (not apt's) — the
+      # apt package on ubuntu-24.04 ships a C4 bundled-stdlib too old to resolve
+      # `!include <C4/C4_Component>`, so every C4 macro errors. The render-check
+      # is version-tolerant by design (SVG isn't byte-stable), so we just need a
+      # release new enough to carry the C4 stdlib; pin a recent one for a
+      # reproducible runner (current at time of writing; bump freely).
+      - name: Install Graphviz + JRE
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends graphviz default-jre-headless
+      - name: Install pinned PlantUML
+        env:
+          PLANTUML_VERSION: 1.2026.4
+        run: |
+          sudo curl -fsSL -o /usr/local/lib/plantuml.jar \
+            "https://github.com/plantuml/plantuml/releases/download/v${PLANTUML_VERSION}/plantuml-${PLANTUML_VERSION}.jar"
+          printf '#!/usr/bin/env bash\nexec java -jar /usr/local/lib/plantuml.jar "$@"\n' \
+            | sudo tee /usr/local/bin/plantuml >/dev/null
+          sudo chmod +x /usr/local/bin/plantuml
+          plantuml -version
+      - name: Diagram render-check (each committed .puml renders to its SVG)
+        run: bash .github/scripts/diagram-render-check.sh
+
+  docs-verify:
+    needs: changes
+    # The generated reference/ tree (ADR-PC-022 §P2) is rendered from the Avro /
+    # CUE / MCP / ADR sources, so it can drift WITHOUT touching docs/** — a
+    # contracts/** or mcp-server/** change re-renders it. Gate on every reference
+    # source (plus the generator + Makefile) so a stale commit fails here, the same
+    # structural guarantee ADR-IC-008 gives the EventCatalog. Flips
+    # DOCS_REFERENCE_NO_DRIFT / DOCS_REFERENCE_BANNERED Planned→Live (ADR-PC-022).
+    if: ${{ needs.changes.outputs.docs_gen == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v4 # pins Python + CUE from mise.toml (ADR-PC-006/022)
+        with:
+          # TEMP pin: mise v2026.6.7 shipped with NO linux-x64 asset (jdx/mise broken release),
+          # so mise-action fetching "latest" 404s on any cache-miss. Pin to the last good release.
+          # Remove once upstream restores a working latest (this is the mise CLI itself, which
+          # mise.toml cannot pin -- not a tool version, so the no-YAML-pin convention does not apply).
+          version: "2026.6.6"
+      - name: Reference is up to date with its sources (ADR-PC-022 §P2)
+        # Regenerate into memory and diff against the committed tree; a non-empty
+        # diff fails. Same check dev runs via `make docs-verify`.
+        run: make docs-verify
+      - name: Every reference page carries the generated banner (DOCS_REFERENCE_BANNERED)
+        run: |
+          set -euo pipefail
+          missing=0
+          while IFS= read -r -d '' f; do
+            if ! head -1 "$f" | grep -q 'DO NOT EDIT — generated'; then
+              echo "::error file=$f::reference page is missing the generated banner (ADR-PC-022 §P2)"
+              missing=1
+            fi
+          done < <(find docs/product-docs/reference -name '*.md' -print0)
+          test "$missing" -eq 0 && echo "all reference pages are bannered"
+
+  gate:
+    # Always-run aggregator (Q.7, archie-j72w). The per-subtree jobs above are
+    # path-scoped (ADR-PC-019 §P1) — they SKIP on unrelated PRs. GitHub branch
+    # rulesets treat a skipped required check as unsatisfied, so requiring those jobs
+    # directly would block every PR that doesn't touch their path. Instead the ruleset
+    # requires this ONE always-present job, which passes iff every job that *did* run
+    # succeeded. Treats `skipped` (path not touched) and `success` as OK; fails on
+    # `failure` or `cancelled`. (CodeQL has its own always-run gate in codeql.yml.)
+    #
+    # Fitness-gate coverage (Q.7 close-out, archie-j72w): every fitness gate Q.7 set out
+    # to require is ALREADY enforced through a job this aggregator `needs:`, so no new
+    # required check (and no new `needs:` entry) is owed:
+    #   • DETERMINISM_GATE (A.7, archie-k03q) — the HandlerPurity analyser + fixture-replay
+    #     determinism test run in the `engine` job's non-Integration tier.
+    #   • no-PII / emit-contract (G.6, archie-2eo0) — NoPiiTelemetryAttributeAnalyzerTests,
+    #     BabelstonePiiGuardTests, ClientPseudonymTests, and EmitContractFitnessTests all
+    #     live in engine/Babelstone.slnx test projects, run by the `engine` job's
+    #     non-Integration tier (no separate job to wire).
+    #   • code-coverage floor (Q.y, archie-2t16.13) — the fail-closed coverage-floor STEPS
+    #     run inside the `engine` (.NET), `pack-validate` (Go), and `mcp-server` (Python)
+    #     jobs, all already in `needs:` — by design no new required check (the Phase-1
+    #     destabilisation note).
+    # The acceptance gate (L.3, archie-2e6q) is the SEPARATE load-gate.yml workflow on
+    # RC-tag cadence (push of a v*-rc* tag): it never runs on pull_request, so it is
+    # deliberately NOT a per-PR required status check (a never-reported required check
+    # would deadlock every PR — the same skipped-required-check footgun this aggregator
+    # exists to avoid). Its enforcement is at the RC, per ADR-PC-011 §8.4; see
+    # .github/rulesets/README.md for that disposition.
+    name: CI gate
+    needs:
+      - changes
+      - engine
+      - pack-validate
+      - contracts
+      - orchestrator
+      - acl
+      - mcp-server
+      - notification
+      - lifecycle
+      - product-configs
+      - packs
+      - rate-sheets
+      - infra
+      - docs
+      - docs-verify
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every triggered CI job to have passed (skipped is OK)
+        env:
+          # Controlled enum values (success/failure/skipped/cancelled) — safe to expand.
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "upstream job results: $RESULTS"
+          for r in $RESULTS; do
+            case "$r" in
+              success|skipped) ;;
+              *) echo "::error::a required CI job did not pass (result=$r)"; exit 1 ;;
+            esac
+          done
+          echo "all triggered CI jobs passed"
