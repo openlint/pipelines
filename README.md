@@ -31,3 +31,7 @@ Full method, caveats and pattern examples: [research/github-actions-census/METHO
 2. **Integrations:** an OpenLint GitHub Action and CI templates that do the above by default.
 3. **Pipeline auditing:** score a repository's pipeline and suggest fixes ("lint your linting").
 4. **Linting pipelines as a format:** rulesets for GitHub Actions workflow files themselves.
+
+## License
+
+[Apache-2.0](LICENSE), code and data.
